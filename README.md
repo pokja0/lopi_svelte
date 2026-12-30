@@ -110,3 +110,9 @@ Workflow `.github/workflows/deploy.yml` membangun aplikasi dengan `BASE_PATH=/lo
 Sekali saja, buka **Settings → Pages** di repositori `pokja0/lopi_svelte`, lalu pilih **Source: GitHub Actions**. Setelah workflow selesai, dasbor tersedia di:
 
 `https://pokja0.github.io/lopi_svelte/`
+
+## Deploy Vercel
+
+Repositori juga siap di-deploy ke Vercel (tanpa konfigurasi tambahan). File `vercel.json` menetapkan `framework: null`, `installCommand: bun install`, `buildCommand: bun run build`, dan `outputDirectory: build` karena hasil `adapter-static` ditulis ke folder `build/`. Di Vercel, aplikasi tersaji di akar domain (`/`) sehingga `BASE_PATH` tidak perlu diisi.
+
+Jika muncul pesan `No Output Directory named "public" found`, pastikan `vercel.json` ikut ter-commit dan pengaturan **Project Settings → Build & Development Settings → Output Directory** tidak menimpanya (biarkan memakai konfigurasi dari `vercel.json`).
