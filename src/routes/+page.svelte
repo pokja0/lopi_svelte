@@ -5,6 +5,7 @@
 	import { muatData } from '../lib/data';
 	import { judul, LINGKUP_NAMA, angka } from '../lib/engine';
 	import Modal from '../lib/components/Modal.svelte';
+	import FilterSelect from '../lib/components/FilterSelect.svelte';
 	import Ikhtisar from '../lib/menus/Ikhtisar.svelte';
 	import Peta from '../lib/menus/Peta.svelte';
 	import Pengaman from '../lib/menus/Pengaman.svelte';
@@ -189,37 +190,24 @@
 		</div>
 
 		<div class="saringan {app.pendukung ? 'pendukung' : ''}">
-			<label class="saring-item">
-				<span class="control-label">Provinsi</span>
-				<select value={app.prov} onchange={(e) => app.ubahProv(e.currentTarget.value)} aria-label="Provinsi">
-					{#each opsiProv as o}<option value={o.value}>{o.label}</option>{/each}
-				</select>
-			</label>
-			<label class="saring-item">
-				<span class="control-label">Kabupaten/kota</span>
-				<select value={app.kab} onchange={(e) => app.ubahKab(e.currentTarget.value)} aria-label="Kabupaten/kota">
-					{#each opsiKab as o}<option value={o.value}>{o.label}</option>{/each}
-				</select>
-			</label>
-			<label class="saring-item">
-				<span class="control-label">Kecamatan</span>
-				<select value={app.kode} onchange={(e) => (app.kode = e.currentTarget.value)} aria-label="Kecamatan">
-					{#each opsiKec as o}<option value={o.value}>{o.label}</option>{/each}
-				</select>
-			</label>
+			<FilterSelect label="Provinsi" value={app.prov} options={opsiProv} onchange={(v) => app.ubahProv(v)} />
+			<FilterSelect label="Kabupaten/kota" value={app.kab} options={opsiKab} onchange={(v) => app.ubahKab(v)} />
+			<FilterSelect label="Kecamatan" value={app.kode} options={opsiKec} onchange={(v) => (app.kode = v)} />
 			{#if !app.pendukung}
-				<label class="saring-item">
-					<span class="control-label">Batas tahun pensiun</span>
-					<select value={app.periode} onchange={(e) => (app.periode = Number(e.currentTarget.value))} aria-label="Batas tahun pensiun">
-						{#each [2027, 2028, 2029, 2030, 2031] as th}<option value={th}>Hingga {th}</option>{/each}
-					</select>
-				</label>
-				<label class="saring-item">
-					<span class="control-label">Lingkup penempatan</span>
-					<select value={app.lingkup} onchange={(e) => (app.lingkup = Number(e.currentTarget.value))} aria-label="Lingkup penempatan">
-						{#each LINGKUP_NAMA as nm, i}<option value={i}>{nm}</option>{/each}
-					</select>
-				</label>
+				<FilterSelect
+					label="Batas tahun pensiun"
+					value={app.periode}
+					options={[2027, 2028, 2029, 2030, 2031].map((th) => ({ value: th, label: `Hingga ${th}` }))}
+					onchange={(v) => (app.periode = Number(v))}
+					searchable={false}
+				/>
+				<FilterSelect
+					label="Lingkup penempatan"
+					value={app.lingkup}
+					options={LINGKUP_NAMA.map((nm, i) => ({ value: i, label: nm }))}
+					onchange={(v) => (app.lingkup = Number(v))}
+					searchable={false}
+				/>
 			{/if}
 		</div>
 
