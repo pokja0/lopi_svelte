@@ -1,0 +1,46 @@
+# Data dasbor LOPI PKB versi Svelte
+
+Folder ini berisi seluruh data yang dibaca aplikasi, semuanya **agregat wilayah Non-PII**: tidak ada nama, NIP, NIK, tanggal lahir, nomor register, atau data pribadi lain. Data mentah SIGA/K/0 tidak disertakan dan tidak boleh ditambahkan ke repositori ini.
+
+Sumber: `dashboard-shiny/data/` commit `0990b30`, diekspor ulang dengan `tools/ekspor_data_svelte.R`.
+
+## CSV agregat (`csv/`)
+
+| Berkas | Baris | Isi pokok |
+|---|---:|---|
+| `kecamatan_1026.csv` | 1.026 | Tabel dasar kecamatan; `k26`–`k31` = ASN mencapai BUP 2026–2031; `verifikasi` terisi untuk 19 kecamatan yang ditahan dari simulasi; `lon`/`lat` untuk pemilihan tujuan terdekat |
+| `beban_kb.csv` | 1.026 | Agregat beban petugas per kecamatan: `pus`, `baru`, `kelompok_desa`, `kelompok_pus` (dari `konteks.rds$beban_kb`) |
+| `rawan_desa.csv` | 3.060 | Desa yang memerlukan petugas pengganti per periode TAPIS: `kode`, `tahun`, `rawan`, `pus` |
+| `desa_non_asn.csv` | 821 | `desa_non` (desa hanya dibina Non-ASN), `mandiri` (PUS) per kecamatan, cakupan Juni 2026 |
+| `profil_petugas.csv` | 1.101 | Rekap petugas per wilayah: `total`, `non`, `tanpa_kip`, `kosong`, `motor_non`, `android_non`, `motor`, `android`, `lintas`, `periksa` |
+| `pensiun_jenjang.csv` | 867 | `awal` (BUP hingga 2026), `lanjut` (2027–2031), `jabatan` per wilayah |
+| `mutu_desa.csv` | 1.026 | Kualitas pencocokan desa: `tersambung`, `belum`, `parsial` per `kode` |
+| `sdm.csv` | 1.581 | Agregat SDM per wilayah dan `status`: jumlah, usia valid/anomali, pendidikan, prodi, pelatihan, perlengkapan, desa binaan |
+| `sdm_usia.csv` | 9.663 | Sebaran usia teragregasi per wilayah, status, dan usia; tanpa tanggal lahir |
+| `capaian_kecamatan.csv` | 1.026 | Agregat layanan kecamatan: `pus`, `pa`, `pa_modern`, `kbpp`, `kb_baru`, `unmet`, `mkjp`, `fte_asn`, `fte_nonpns` |
+| `domisili.csv` | 2.270 | Jumlah petugas per wilayah dan `kelas` jarak alamat–wilayah tugas |
+| `capaian_domisili.csv` | 1.007 | Agregat kecamatan untuk analisis domisili: `asn`, `local_asn`, `pus`, `kb`, `mc`, `un`, `ppn` |
+| `model_domisili.csv` | 5 | Ringkasan model hubungan domisili dan capaian KB |
+| `cpns_2026.csv` | 15 | Formasi CPNS 2026 per `prov`, `kelompok`, `kategori`, `jumlah` |
+| `peta_jabatan_provinsi.csv` | 6 | Konteks Peta Jabatan 2026 per provinsi |
+| `jenjang_jabatan.csv` | 7 | Urutan nama jenjang jabatan untuk grafik pensiun |
+
+## GeoJSON (`geojson/`)
+
+- `batas_kecamatan.geojson` — 1.026 poligon kecamatan, atribut `kode`.
+- `batas_provinsi.geojson` — 6 poligon provinsi, atribut `PROVINSI`.
+
+## Dokumen sumber (`sumber/`)
+
+- `SUMBER_BATAS_WILAYAH.md` — sumber, lisensi MIT, dan pencocokan batas wilayah.
+- `CPNS_2026.md` dan `spf_kemendukbangga_2026.csv` — sumber dan ekstrak publik formasi CPNS 2026 Kemendukbangga/BKKBN.
+- `kec_code_map.csv` — pemetaan kode wilayah.
+
+## Sumber dan batas data
+
+- Komposisi dan penugasan petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII).
+- Layanan KB: SIGA Januari–November 2026, 1.026 kecamatan; KBPP dan KB baru mengikuti lokasi fasilitas kesehatan.
+- Peta Jabatan 2026: dokumen 203/KEP/B2/2026 (konteks, belum direkonsiliasi dengan K/0).
+- CPNS 2026: SSCASN per 28 Desember 2026.
+- Batas wilayah: MIT; lihat `sumber/SUMBER_BATAS_WILAYAH.md`.
+- Ambang simulasi, definisi indikator, dan cara membaca dasbor ada di `../README.md` (versi Svelte) dan README versi R Shiny.

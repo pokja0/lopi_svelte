@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="judul">
+  <title id="judul">LOPI PKB</title>
+  <!-- Huruf L membentuk tiang dan lambung dalam satu bidang. -->
+  <path fill="#0B1A3A" d="M6 4H17V45C32 46 49 43 61 38C55 52 43 59 27 59H18Q6 59 6 47Z"/>
+  <!-- Satu layar dengan lipatan emas di sisi luar. -->
+  <path fill="#0339C8" d="M22 6C37 11 49 22 53 35Q40 41 22 40Z"/>
+  <path fill="#D2AC47" d="M22 6C37 11 49 22 53 35Q47.28 37.64 40.592 38.925Q39 22 22 6Z"/>
+</svg>
