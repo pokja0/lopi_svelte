@@ -230,7 +230,7 @@
 	const catatanJenis = $derived(
 		{
 			kab: 'Total dari kecamatan dalam simulasi di kabupaten/kota terpilih.',
-			kec: 'ASN dan pensiun mengikuti K/0. Kebutuhan minimum dibatasi jumlah desa/kelurahan; kecamatan diprioritaskan jika kebutuhan PUS melebihi batas. Tanda — berarti hasil simulasi tidak tersedia untuk kecamatan perlu verifikasi.',
+			kec: 'ASN dan pensiun mengikuti K/0. Kebutuhan minimum dibatasi jumlah desa/kelurahan; kecamatan diprioritaskan jika kebutuhan PUS melebihi batas. Kolom Dipindahkan 0 tidak berarti tidak berlebih: jika tidak ada kecamatan kekurangan dalam lingkup terpilih, kelebihan tetap di kecamatan asal dan tercantum di panel Kemampuan ASN kecamatan. Tanda — berarti hasil simulasi tidak tersedia untuk kecamatan perlu verifikasi.',
 			arus: 'Pemindahan ASN aktif dari kecamatan yang masih berlebih setelah dikurangi pensiun s.d. tahun terpilih ke kecamatan yang kekurangan; tahun 2027 mencakup BUP hingga 2026. Kecamatan asal tidak turun di bawah kebutuhan minimum.',
 			cek: 'Empat pensiun hingga 2031 di Sulawesi perlu verifikasi; lokasi setiap pensiunan belum dapat dipastikan.'
 		}[jenis]
