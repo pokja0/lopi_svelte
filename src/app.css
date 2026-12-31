@@ -143,7 +143,7 @@ i.bi { line-height: 1; }
 	.nav-toggle { display: block; }
 	.nav-menu {
 		display: none; flex-direction: column; align-items: stretch; gap: 2px;
-		width: 100%; padding-bottom: 10px;
+		flex: 1 0 100%; width: 100%; padding-bottom: 10px;
 	}
 	.nav-menu.terbuka { display: flex; }
 	.nav-link { padding: 11px 14px; border: 0; border-radius: 8px; font-size: 15px; }
@@ -729,8 +729,8 @@ i.bi { line-height: 1; }
 	.kendali-panel { width: 100%; gap: 8px; }
 	.kendali-mini { flex: 1 1 120px; min-width: 0; }
 	.kendali-mini select, .kendali-mini input { min-width: 0; width: 100%; }
-	.kendali-tabel .kendali-mini { width: 100%; }
-	.kendali-tabel .kendali-mini input { width: 100%; }
+	.kendali-tabel .kendali-mini { flex: 1 0 100%; width: 100%; }
+	.kendali-tabel .kendali-mini input { width: 100%; min-width: 0; }
 	.paginasi { margin-left: 0; }
 	.dt-cari input { width: 100%; }
 	.dt-cari { flex: 1; }
