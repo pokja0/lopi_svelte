@@ -115,12 +115,12 @@
 			<svg class="muat-ombak ombak-belakang" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
 				<path d="M0 24 Q 25 10 50 24 T 100 24 T 150 24 T 200 24 V 40 H 0 Z" />
 			</svg>
-			<img class="logo-lopi berlayar" src={asset('logo/lopi.svg')} alt="" width="136" height="136" />
+			<img class="logo-lopi berlayar" src={asset('logo/lopi.svg')} alt="" width="176" height="176" />
 			<svg class="muat-ombak ombak-depan" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
 				<path d="M0 27 Q 25 15 50 27 T 100 27 T 150 27 T 200 27 V 40 H 0 Z" />
 			</svg>
 		</div>
-		<div class="muat-indikator"><span class="spinner"></span> Berlayar menuju optimalisasi</div>
+		<div class="muat-indikator"><span class="spinner"></span> Berlayar Menuju Optimalisasi</div>
 	</div>
 {:else if app.error}
 	<div class="muat-layar" transition:fade={{ duration: 250 }}>
