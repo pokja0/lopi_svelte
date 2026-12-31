@@ -426,10 +426,11 @@
 							{/if}
 						</div>
 						<h3>Bantuan dari kecamatan lain</h3>
+						<div class="keterangan">Salah satu lingkup, tidak dijumlahkan.</div>
 						{#each detail.kemampuan.lingkup as l}
 							{#if l.lingkup > 0}
 								<div class="lintasan">
-									<span>{l.nama}</span>
+									<span>Jika lingkup: {l.nama}</span>
 									<strong>{l.masuk > 0 ? `${angka(l.masuk)} ASN diterima · sisa ${angka(l.sisa)}` : `Belum ada · sisa ${angka(l.sisa)}`}</strong>
 								</div>
 							{/if}
