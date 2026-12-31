@@ -13,10 +13,9 @@
 	} from '../ui';
 	import Panel from '../components/Panel.svelte';
 	import PlainTable from '../components/PlainTable.svelte';
-	import DataTable from '../components/DataTable.svelte';
 
 	let mode = $state('sisa');
-	let jenis = $state('kec');
+	let jenis = $state('kab');
 	let cari = $state('');
 	let halaman = $state(1);
 	let kodeAktif = $state(null);
@@ -68,7 +67,7 @@
 		const t = app.resetToken;
 		if (t >= 0) {
 			mode = 'sisa';
-			jenis = 'kec';
+			jenis = 'kab';
 			cari = '';
 			halaman = 1;
 			kodeAktif = null;
@@ -205,41 +204,14 @@
 		setTimeout(() => document.querySelector('.kendali-tabel')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
 	}
 
-	const kolomRekap = [
-		{ key: 'prov', label: 'Provinsi' },
-		{ key: 'kab', label: 'Kabupaten/kota' },
-		{ key: 'asn', label: LABEL_FORMASI.asn, align: 'right' },
-		{ key: 'perlu', label: LABEL_FORMASI.perlu, align: 'right' },
-		{ key: 'pensiun', label: LABEL_FORMASI.pensiun, align: 'right' },
-		{ key: 'alih', label: LABEL_FORMASI.alih, align: 'right' },
-		{ key: 'masuk', label: LABEL_FORMASI.masuk, align: 'right' },
-		{ key: 'awal', label: LABEL_FORMASI.awal, align: 'right' },
-		{ key: 'pasca', label: LABEL_FORMASI.pasca, align: 'right' },
-		{ key: 'sisa', label: LABEL_FORMASI.sisa, align: 'right' }
+	const kolomProv = [
+		'Provinsi', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
+		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
 	];
-	const rekapKab = $derived.by(() => {
-		if (!app.model) return [];
-		const w2 = { prov: app.w.prov, kab: app.w.kab };
-		return ringkas(saring(app.model.d, w2), ['prov', 'kab'])
-			.map((r) => ({
-				prov: judul(r.prov), kab: judul(r.kab),
-				asn: r.asn, perlu: r.perlu, pensiun: r.pensiun,
-				alih: r.alih, masuk: r.masuk, awal: r.awal, pasca: r.pasca, sisa: r.sisa
-			}))
-			.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal) || a.kab.localeCompare(b.kab, 'id'));
-	});
-	const totalRekap = $derived({
-		prov: 'Total',
-		kab: `${rekapKab.length} kabupaten/kota`,
-		asn: rekapKab.reduce((s, r) => s + r.asn, 0),
-		perlu: rekapKab.reduce((s, r) => s + r.perlu, 0),
-		pensiun: rekapKab.reduce((s, r) => s + r.pensiun, 0),
-		alih: rekapKab.reduce((s, r) => s + r.alih, 0),
-		masuk: rekapKab.reduce((s, r) => s + r.masuk, 0),
-		awal: rekapKab.reduce((s, r) => s + r.awal, 0),
-		pasca: rekapKab.reduce((s, r) => s + r.pasca, 0),
-		sisa: rekapKab.reduce((s, r) => s + r.sisa, 0)
-	});
+	const kolomKab = [
+		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
+		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+	];
 	const kolomKec = [
 		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
 		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan', 'Verifikasi'
@@ -248,6 +220,17 @@
 
 	const daftar = $derived.by(() => {
 		if (!app.data || !app.model) return [];
+		const w2 = { prov: app.w.prov, kab: app.w.kab };
+		if (jenis === 'prov') {
+			const x = ringkas(saring(app.model.d, { prov: app.w.prov }), ['prov'])
+				.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
+			return keputusan(x);
+		}
+		if (jenis === 'kab') {
+			const x = ringkas(saring(app.model.d, w2), ['prov', 'kab'])
+				.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
+			return keputusan(x);
+		}
 		if (jenis === 'kec') {
 			const z = app.lok;
 			const hasilMap = new Map(app.hasil.map((r) => [r.kode, r]));
@@ -294,7 +277,7 @@
 	const potongan = $derived(daftarCari.slice((hal - 1) * perHal, (hal - 1) * perHal + perHal));
 
 	const kolomTabel = $derived.by(() => {
-		const labels = jenis === 'kec' ? kolomKec : kolomCek;
+		const labels = jenis === 'prov' ? kolomProv : jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : kolomCek;
 		const numerik = new Set([
 			'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun', 'Dipindahkan ke kecamatan lain',
 			'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
@@ -366,6 +349,7 @@
 		<Panel
 			title="Kemampuan ASN kecamatan"
 			hint="Status mampu/perlu bantuan setelah pensiun."
+			cls="peta-detail"
 		>
 			{#if detail}
 				<div class="ket-atas">
@@ -391,7 +375,7 @@
 							<strong style="color:var(--hijau)">Lebih {angka(detail.kemampuan.lebih_pasca)} ASN</strong>
 						{:else}
 							<strong style={detail.lingkupAktif && detail.lingkupAktif.sisa === 0 ? 'color:var(--hijau)' : 'color:var(--jingga)'}>
-								Sisa {angka(detail.lingkupAktif ? detail.lingkupAktif.sisa : detail.kemampuan.pasca)} ASN
+								Kekurangan {angka(detail.lingkupAktif ? detail.lingkupAktif.sisa : detail.kemampuan.pasca)} ASN
 							</strong>
 						{/if}
 					</div>
@@ -420,7 +404,7 @@
 							{#if detail.lingkupAktif && detail.lingkupAktif.masuk > 0 && detail.lingkupAktif.sisa === 0}
 								<i class="bi bi-check-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun, sudah dipenuhi bantuan {angka(detail.lingkupAktif.masuk)} ASN dari kecamatan lain.
 							{:else if detail.lingkupAktif && detail.lingkupAktif.masuk > 0}
-								<i class="bi bi-exclamation-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun; menerima {angka(detail.lingkupAktif.masuk)} ASN, sisa {angka(detail.lingkupAktif.sisa)} ASN.
+								<i class="bi bi-exclamation-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun; menerima {angka(detail.lingkupAktif.masuk)} ASN, kekurangan {angka(detail.lingkupAktif.sisa)} ASN.
 							{:else}
 								<i class="bi bi-exclamation-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun dan belum ada bantuan pada lingkup ini.
 							{/if}
@@ -431,7 +415,7 @@
 							{#if l.lingkup > 0}
 								<div class="lintasan">
 									<span>Jika lingkup: {l.nama}</span>
-									<strong>{l.masuk > 0 ? `${angka(l.masuk)} ASN diterima · sisa ${angka(l.sisa)}` : `Belum ada · sisa ${angka(l.sisa)}`}</strong>
+									<strong>{l.masuk > 0 ? `${angka(l.masuk)} ASN diterima · kekurangan ${angka(l.sisa)}` : `Belum ada · kekurangan ${angka(l.sisa)}`}</strong>
 								</div>
 							{/if}
 						{/each}
@@ -447,9 +431,6 @@
 							<div class="keterangan">Tidak ada ASN dari kecamatan lain yang dapat dipindahkan pada semua lingkup.</div>
 						{/if}
 					{/if}
-
-					<h3>Kemampuan per tahun</h3>
-					<PlainTable columns={kolomTahunDetail} rows={detail.barisTahun} cls="tabel-tahun-kec" />
 
 					<details class="rincian-lipat">
 						<summary>Cara menghitung kebutuhan minimum</summary>
@@ -471,18 +452,21 @@
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada wilayah pada filter ini.</span></div>
 			{/if}
 		</Panel>
-	</div>
 
-	<Panel
-		title="Rekap kabupaten/kota"
-		hint="Ringkasan menurut kabupaten/kota."
-	>
-		{#if !rekapKab.length}
-			<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada wilayah pada filter ini.</span></div>
-		{:else}
-			<DataTable columns={kolomRekap} rows={rekapKab} totalRow={totalRekap} pageSizeDefault={10} />
-		{/if}
-	</Panel>
+		<Panel
+			title="Kemampuan ASN per tahun"
+			hint="Pensiun kumulatif dan ASN tersisa per tahun."
+			cls="peta-tahun"
+		>
+			{#if !detail}
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada wilayah pada filter ini.</span></div>
+			{:else if detail.verifikasi}
+				<div class="kosong kecil"><i class="bi bi-info-circle"></i><span>{LABEL_VERIFIKASI}</span></div>
+			{:else}
+				<PlainTable columns={kolomTahunDetail} rows={detail.barisTahun} cls="tabel-tahun-kec" />
+			{/if}
+		</Panel>
+	</div>
 
 	<Panel
 		title="Lembar Keputusan"
@@ -498,6 +482,8 @@
 			<label class="kendali-mini">
 				<span>Tampilan</span>
 				<select bind:value={jenis} aria-label="Tampilan Lembar Keputusan">
+					<option value="kab">Rekap kabupaten/kota</option>
+					<option value="prov">Rincian Provinsi</option>
 					<option value="kec">Rincian kecamatan</option>
 					<option value="cek">Perlu verifikasi</option>
 				</select>

@@ -236,6 +236,7 @@ i.bi { line-height: 1; }
 .saringan {
 	display: grid; grid-template-columns: 1.05fr 1.18fr 1.15fr 0.86fr 1.15fr;
 	gap: 10px; margin: 0 0 var(--gap);
+	position: relative; z-index: 1100;
 }
 .saringan.pendukung { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .saring-item {
@@ -314,7 +315,13 @@ i.bi { line-height: 1; }
 .pasang { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pasang.atas { grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); }
 .pasang.bawah, .pasang.peta-grid { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); }
-.pasang.peta-grid { align-items: start; }
+.pasang.peta-grid {
+	grid-template-areas: "peta detail" "tahun detail";
+	align-items: start;
+}
+.peta-panel { grid-area: peta; }
+.peta-detail { grid-area: detail; }
+.peta-tahun { grid-area: tahun; }
 .pasang.setara { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .penuh { grid-column: 1 / -1; }
 
@@ -693,7 +700,10 @@ i.bi { line-height: 1; }
 	.k-label { font-size: 14px; }
 }
 @media (max-width: 1279px) {
-	.pasang.peta-grid { grid-template-columns: minmax(0, 1fr); }
+	.pasang.peta-grid {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: "peta" "detail" "tahun";
+	}
 }
 @media (max-width: 991px) {
 	:root { --gap: 14px; --gutter: 18px; }
