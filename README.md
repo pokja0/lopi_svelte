@@ -2,7 +2,7 @@
 
 **Langkah Optimalisasi Penataan Insan ASN PKB/PLKB**
 
-Dasbor Penataan Formasi Kosong karena Pensiun PKB/PLKB untuk enam provinsi Sulawesi. Pensiun tidak membuka lowongan, melainkan menambah beban kerja ASN yang tersisa; kebiasaan umum, beban itu langsung ditanggung ASN di kecamatan yang sama, dan dasbor ini menguji kemungkinan pemerataan beban. Repositori ini adalah versi **Svelte** dari dasbor R Shiny [pokja0/lopi_shiny](https://github.com/pokja0/lopi_shiny), dengan mesin simulasi, data agregat, dan kelima menu yang sama.
+Dasbor simulasi pemindahan ASN aktif setelah memperhitungkan pensiun untuk enam provinsi Sulawesi. Pensiun mengurangi ASN yang tersedia; ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dipindahkan ke kecamatan yang kekurangan sampai tahun terpilih. Repositori ini adalah versi **Svelte** dari LOPI PKB. Mesin simulasi Svelte kini memakai model pemindahan ASN aktif dan tidak lagi sama dengan `dashboard-shiny` yang masih memakai model lama (pengalihan formasi kosong karena pensiun).
 
 Aplikasi dasbor berjalan di peramban, ditambah asisten AI **Tanya Data** melalui endpoint server `/api/chat` (Vercel Serverless Function) sehingga API key tetap aman di server.
 
@@ -14,21 +14,33 @@ Butuh [Bun](https://bun.sh) (diuji dengan Bun 1.4.4).
 bun install
 bun run dev        # pratinjau pengembangan di http://localhost:5173
 bun run build      # build Vercel (adapter-vercel, .vercel/output)
-bun test           # 42 tes: paritas mesin simulasi R + tools/validasi Tanya Data
+bun test           # 32 tes: mesin simulasi + tools/validasi Tanya Data
 bun run check      # svelte-check (0 error, 0 warning)
 ```
 
 Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` dari workspace OpenCode Go Anda. Tanpa kunci, dasbor tetap berjalan dan panel Tanya Data menampilkan pesan konfigurasi.
 
+## Model simulasi
+
+1. Kebutuhan minimum tiap kecamatan dihitung dari ambang PUS dan desa/kelurahan per ASN: `min(desa, max(1, ceil(PUS/ambang_PUS), ceil(desa/ambang_desa)))`.
+2. Pensiun kumulatif dihitung dari 2027 sampai tahun terpilih. Tahun 2027 memasukkan tunggakan BUP hingga 2026.
+3. ASN tersisa setelah pensiun = `ASN tercatat − pensiun kumulatif`.
+4. Kecamatan sumber: ASN aktif yang dapat dipindahkan = `ASN tersisa − kebutuhan minimum` bila positif.
+5. Kecamatan tujuan: kekurangan setelah pensiun = `kebutuhan minimum − ASN tersisa` bila positif.
+6. Pemindahan dilakukan bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, jarak terdekat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data.
+7. Sisa kekurangan = `kekurangan setelah pensiun − ASN yang diterima dari kecamatan lain`. Kecamatan asal tidak turun di bawah kebutuhan minimum; penerima tidak melebihi kebutuhan minimum.
+
+Yang dipindahkan adalah **ASN aktif**, bukan pegawai yang pensiun. Simulasi tidak mengubah data mentah dan hanya memakai agregat Non-PII di `static/data/`.
+
 ## Kelima menu
 
-1. **Ringkasan Formasi** — keputusan utama (sisa kekurangan, kekurangan awal, diusulkan ke kecamatan lain, kekurangan yang teratasi), grafik sisa kekurangan menurut lingkup penempatan (dapat diklik), tren tahunan 2026–2031, tabel kebutuhan minimum menurut wilayah, panel pembagian formasi kosong karena pensiun (diisi oleh ASN di kecamatan asal, diusulkan ke kecamatan lain, dan jalurnya), grafik divergen kekurangan–kelebihan (mode Sebelum/Sesudah, tingkat provinsi/kabupaten/kota/kecamatan, grafik/tabel lengkap), serta diagram Sankey asal–tujuan usulan penempatan formasi (provinsi/kabupaten/kota/kecamatan) dan tabel lengkap.
-2. **Peta dan Rincian** — peta Leaflet luring (warna kekurangan 0–≥4 dan abu-abu perlu verifikasi; mode Sebelum/Sesudah; klik poligon untuk rincian), rincian kecamatan (cara menghitung kebutuhan minimum, rincian BUP per tahun), dan **Lembar Keputusan** dengan empat tampilan (rekap kabupaten/kota, rincian kecamatan, asal dan tujuan usulan penempatan formasi, perlu verifikasi), pencarian, paginasi, dan **Unduh CSV**.
+1. **Ringkasan Formasi** — keputusan utama (sisa kekurangan, kekurangan setelah pensiun, ASN dipindahkan, kekurangan yang teratasi), grafik sisa kekurangan menurut lingkup pemindahan (dapat diklik), tren tahunan 2026–2031, tabel kebutuhan minimum dan kekurangan menurut wilayah dengan baris total, panel pemindahan ASN dari kecamatan berlebih (jalur dan sisa kelebihan), grafik divergen kekurangan–kelebihan (Sebelum/Sesudah), serta diagram Sankey asal–tujuan pemindahan ASN (provinsi/kabupaten/kota/kecamatan) dan tabel lengkap.
+2. **Peta dan Rincian** — peta Leaflet luring (warna kekurangan 0–≥4 dan abu-abu perlu verifikasi; mode Sebelum/Sesudah; klik poligon untuk rincian), panel **Kemampuan ASN kecamatan** (status mampu/perlu bantuan setelah pensiun, bantuan dari kecamatan lain per lingkup, daftar pendonor, tabel kemampuan per tahun 2027–2031, dan uji skenario jumlah pensiun pada tahun terpilih), serta **Lembar Keputusan** dengan empat tampilan (rekap kabupaten/kota, rincian kecamatan, asal dan tujuan pemindahan ASN, perlu verifikasi), pencarian, paginasi, dan **Unduh CSV**.
 3. **Desa dan Petugas** — desa yang memerlukan petugas pengganti (TAPIS), pensiun menurut jenjang jabatan, tabel pelatihan dan perlengkapan petugas, serta data yang perlu verifikasi.
 4. **Layanan dan Data** — KPI layanan KB, Peta Jabatan dan CPNS 2026, domisili dan wilayah tugas, formasi CPNS menurut kategori, ringkasan dan model hubungan domisili–capaian KB, serta grafik KB baru menurut beban petugas (zona Optimal/Jenuh/Kritis).
 5. **Non-ASN** — KPI Non-ASN, catatan kandidat prioritas PPPK, perbandingan capaian layanan Non-ASN vs ASN, grafik usia, grafik pendidikan dan pelatihan, serta tabel Non-ASN menurut wilayah (provinsi/kabupaten/kota/kecamatan).
 
-Filter wilayah (provinsi → kabupaten/kota → kecamatan) dan filter simulasi (batas tahun pensiun 2027–2031, lingkup penempatan, PUS per ASN 700–2.000, desa/kelurahan per ASN 1–10) tersedia di bagian atas. Pilihan disimpan di URL (`?menu=...&prov=...&pus=...&desa=...`) sehingga dapat dibagikan.
+Filter wilayah (provinsi → kabupaten/kota → kecamatan) dan filter simulasi (batas tahun pensiun 2027–2031, lingkup pemindahan, PUS per ASN 700–2.000, desa/kelurahan per ASN 1–10) tersedia di bagian atas. Pilihan disimpan di URL (`?menu=...&prov=...&pus=...&desa=...&tahun=...&lingkup=...`) sehingga dapat dibagikan.
 
 ## Teknologi
 
@@ -47,11 +59,12 @@ lopi_svelte/
 │   ├── app.html
 │   ├── env.ts                # skema env server-only (OPENCODE_API_KEY, CHAT_MODEL, OPENCODE_GO_BASE_URL)
 │   ├── lib/
-│   │   ├── engine.ts         # porting R/data.R: kebutuhan minimum, alokasi jarak terdekat, ringkas, arus
+│   │   ├── engine.ts         # model pemindahan ASN aktif + pensiun, kemampuan kecamatan, ringkas, arus
 │   │   ├── data-core.ts      # parser CSV + bangun DataBundle (dipakai klien & server)
 │   │   ├── data.ts           # pemuat CSV/GeoJSON di klien
 │   │   ├── state.svelte.ts   # filter, parameter simulasi, cache 4 lingkup, sinkronisasi URL
 │   │   ├── ui.ts             # warna, label, konstanta, unduh CSV
+│   │   ├── tooltip.js        # tooltip kustom untuk tombol info
 │   │   ├── server/           # model.ts (OpenCode Go), tools.ts, assistant.ts (prompt+tools), validasi.ts, data.server.ts
 │   │   ├── components/       # Panel, Kpi, EChart, DataTable, PlainTable, Modal, FilterSelect, TanyaData, ChatMarkdown
 │   │   └── menus/            # Ikhtisar, Peta, Pengaman, Analisis, NonAsn
@@ -62,47 +75,29 @@ lopi_svelte/
 │   ├── data/sumber/          # dokumen sumber batas wilayah dan CPNS 2026
 │   ├── fonts/                # Rubik + lisensi OFL
 │   └── logo/lopi.svg
-├── tools/ekspor_data_svelte.R # penyalin data + ekspor beban_kb + pembuat fixture uji
-├── tests/engine.test.ts      # uji paritas terhadap R (27 tes)
-├── tests/tools.test.ts       # uji tools Tanya Data + validasi payload (15 tes)
-├── tests/fixtures/           # fixture acuan dari R (commit 0990b30)
+├── tools/ekspor_data_svelte.R # penyalin data + ekspor beban_kb
+├── tests/engine.test.ts      # uji model pemindahan ASN aktif + pensiun
+├── tests/tools.test.ts       # uji tools Tanya Data + validasi payload
+├── tests/fixtures/           # data acuan dasar (info wilayah dan judul)
 ├── .env.example              # daftar variabel lingkungan (tanpa rahasia)
 ├── vercel.json               # install/build command untuk Vercel
 └── .github/workflows/deploy.yml # CI: bun install/test/check/build
 ```
 
-## Sumber data dan paritas perhitungan
+## Sumber data dan angka acuan
 
-- Acuan implementasi: `dashboard-shiny` commit **0990b30** ("Tambahkan spinner saat grafik dan peta dimuat", 31 Desember 2026).
-- Mesin simulasi adalah porting langsung `R/data.R`: urutan alokasi **prioritas kapasitas PUS → jarak terdekat (`lon`/`lat`) → rasio kebutuhan/stok → PUS terbesar → urutan data sumber**, dengan batas kebutuhan minimum tidak melebihi jumlah desa/kelurahan.
-- `bun test` memeriksa 19 kasus acuan (empat lingkup penempatan, lima tahun, tujuh skenario ambang), 1.007 kecamatan, 1026 baris wilayah, 19 kecamatan verifikasi, tabel `keputusan`, `arus_kab`, `bupTahunan`, dan `judul()` terhadap `tools::toTitleCase` R (27 tes), ditambah 15 tes tools Tanya Data dan validasi payload. Seluruh **42 tes lulus**.
+- Data petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII). Layanan KB: SIGA Januari–November 2026. Peta Jabatan 2026: 203/KEP/B2/2026. CPNS 2026: SSCASN 28 Desember 2026. Batas wilayah: `cahyadsn/wilayah_boundaries` dan `ardian28/GeoJson-Indonesia-38-Provinsi` (MIT).
+- **Hanya agregat wilayah Non-PII** yang ada di repositori ini. Data mentah SIGA/K/0 yang memuat data pribadi tidak disertakan dan tidak boleh ditambahkan.
+- `bun test` memeriksa 1.007 kecamatan dalam basis (1.026 baris wilayah, 19 kecamatan perlu verifikasi), invarian model (ASN tidak di bawah kebutuhan di sumber, penerima tidak melebihi kebutuhan, total akhir = ASN − pensiun, total dipindahkan = total diterima), angka acuan, penilaian kemampuan kecamatan, skenario, arus tahap, `bupTahunan`, dan `judul()`, ditambah tes tools Tanya Data serta validasi payload. Seluruh **32 tes lulus**.
 - Angka acuan utama:
-  - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: kebutuhan 4.136 ASN; kekurangan awal 1.014; diusulkan ke kecamatan lain 299; diisi oleh ASN di kecamatan asal 437; diterima dari kecamatan lain 299; sisa kekurangan 715 di 301 kecamatan.
-  - Skenario pembanding 1.000 PUS / 5 desa: kebutuhan 3.490; 736 formasi kosong karena pensiun; 348 diusulkan ke kecamatan lain (75/120/153 jalur); sisa 245 di 134 kecamatan.
-  - Sulawesi Barat pada pengaturan awal: 38 formasi kosong karena pensiun diusulkan ke kecamatan lain, 11 formasi kosong karena pensiun diterima dari kecamatan lain, 11 dari 11 kekurangan teratasi (100%).
-  - Istilah resmi UI: **formasi kosong karena pensiun** (pensiun menambah beban, bukan membuka lowongan), **diisi oleh ASN di kecamatan asal**, **diusulkan ke kecamatan lain**, **diterima dari kecamatan lain**, dan lingkup **tanpa pengalihan**.
-  - Gorontalo → Kabupaten Gorontalo → Tabongo: 26 → 7 → 2 formasi kosong karena pensiun hingga 2031.
-
-### Sumber dan batasan
-
-- Komposisi dan penugasan petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII).
-- Layanan KB: SIGA Januari–November 2026 (1.026 kecamatan).
-- Peta Jabatan 2026: dokumen 203/KEP/B2/2026 (konteks, belum direkonsiliasi dengan K/0).
-- CPNS 2026: SSCASN per 28 Desember 2026.
-- Batas wilayah: `cahyadsn/wilayah_boundaries` dan `ardian28/GeoJson-Indonesia-38-Provinsi` (lisensi MIT; lihat `static/data/sumber/SUMBER_BATAS_WILAYAH.md`).
-- **Hanya agregat wilayah Non-PII** yang ada di repositori ini. Data mentah SIGA/K/0 yang memuat data pribadi tidak disertakan dan tidak boleh ditambahkan. Data `beban_kb.csv` diekspor dari `konteks.rds` (belum tersedia di ekspor CSV versi Shiny).
-
-## Memperbarui data
-
-Jika data di `dashboard-shiny` berubah:
-
-```bash
-# dari folder lopi_svelte; sesuaikan path Rscript bila perlu
-Rscript --vanilla tools/ekspor_data_svelte.R ../dashboard-shiny
-bun test
-```
-
-Skrip menyalin CSV/GeoJSON/dokumen sumber, mengekspor ulang `beban_kb.csv`, dan menulis ulang `tests/fixtures/referensi-simulasi.json` dari `dashboard-shiny/R/data.R`. Setelah itu periksa kembali bila ada angka/istilah yang berubah di README.
+  - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: ASN 3.747; kebutuhan 4.136; kekurangan awal 1.014; pensiun 736; ASN tersisa 3.011; kekurangan setelah pensiun 1.451; dipindahkan 326; diterima 326; sisa kekurangan 1.125 di 454 kecamatan; kelebihan setelah pemindahan 0.
+  - Sisa kekurangan menurut lingkup pada pengaturan awal: tanpa pemindahan 1.451; dalam kabupaten/kota 1.294; dalam provinsi 1.202; antarprovinsi 1.125. Jumlah dipindahkan: 0; 157; 249; 326.
+  - Skenario pembanding 1.000 PUS / 5 desa, antarprovinsi, 2031: kebutuhan 3.490; kekurangan awal 593; kekurangan setelah pensiun 981; pensiun 736; dipindahkan 502; sisa 479 di 237 kecamatan.
+  - Sulawesi Barat default 2031: ASN 406; kebutuhan 278; pensiun 51; ASN tersisa 355; kekurangan setelah pensiun 24; dipindahkan 101; diterima 24; sisa 0. Sulawesi Barat satu-satunya provinsi pengirim neto (77 ASN ke luar provinsi).
+  - Tabongo (Gorontalo): 3 ASN; pensiun 2 s.d. 2031 (1 pada 2027 termasuk tunggakan 2026, 1 pada 2030); kebutuhan minimum 3.
+  - Biringkanaya 2027: 2 pensiun; ASN 10 → tersisa 8; kebutuhan minimum 11 → perlu bantuan 3 ASN; lingkup dalam kabupaten/kota belum ada pendonor, lingkup dalam provinsi/antarprovinsi menerima 3 ASN dari Tompo Bulu.
+  - Pamboang 2027: 2 pensiun; ASN 15 → tersisa 13; kebutuhan minimum 5 → masih mampu, kelebihan 8 ASN.
+- Istilah resmi UI: **kekurangan awal**, **pensiun s.d. tahun**, **ASN tersisa setelah pensiun**, **kekurangan setelah pensiun**, **kelebihan setelah pensiun**, **dipindahkan ke kecamatan lain**, **diterima dari kecamatan lain**, **sisa kekurangan**, **kekurangan yang teratasi**, dan lingkup **tanpa pemindahan**, **dalam kabupaten/kota**, **dalam provinsi**, **antarprovinsi**.
 
 ## Deploy Vercel
 
@@ -121,16 +116,16 @@ Catatan build lokal di Windows: `adapter-vercel` membuat symlink untuk fungsi Ve
 
 ## Tanya Data (asisten AI)
 
-Tombol mengapung **Tanya Data** di kanan bawah membuka panel chat streaming. Asisten memakai OpenCode Go + DeepSeek dan menjawab berdasarkan data agregat Non-PII serta mesin simulasi yang sama dengan dasbor melalui 7 tool server:
+Tombol mengapung **Tanya Data** di kanan bawah membuka panel chat streaming. Asisten memakai OpenCode Go + DeepSeek dan menjawab berdasarkan data agregat Non-PII serta mesin simulasi yang sama dengan dasbor melalui 8 tool server:
 
-- `cari_wilayah`, `hitung_simulasi`, `rincian_kecamatan`, `peringkat_wilayah` - simulasi penempatan formasi kosong karena pensiun (default 1.250 PUS/3 desa, antarprovinsi, hingga 2031).
+- `cari_wilayah`, `hitung_simulasi`, `rincian_kecamatan`, `cek_kemampuan_kecamatan`, `peringkat_wilayah` — simulasi pemindahan ASN aktif setelah pensiun (default 1.250 PUS/3 desa, antarprovinsi, hingga 2031). `cek_kemampuan_kecamatan` menjawab pertanyaan per kecamatan/tahun dan skenario, misalnya “jika Pamboang ada 2 pensiun pada 2027, masih mampu?” atau “jika 14 pensiun pada 2027, dari kecamatan mana bantuannya?”.
 - `statistik_petugas`, `statistik_layanan`, `statistik_nonasn` — statistik menu Desa dan Petugas, Layanan dan Data, serta Non-ASN.
 
-Konteks filter yang sedang aktif (menu, wilayah, PUS, desa, tahun, lingkup) ikut dikirim agar pertanyaan seperti “di wilayah ini” dipahami. System prompt mewajibkan pemanggilan tool untuk setiap angka, pelabelan sumber/konteks, istilah resmi LOPI PKB (formasi kosong karena pensiun, diisi oleh ASN di kecamatan asal, diusulkan ke kecamatan lain, diterima dari kecamatan lain, tanpa pengalihan) dan paradigma bahwa pensiun menambah beban, bukan membuka lowongan, dan penolakan permintaan di luar data. Data server dibundel ke fungsi `/api/chat` dari `static/data/csv/` (tanpa akses data mentah/PII). Payload chat divalidasi (maks. 24 pesan, 16.000 karakter, hanya bagian teks) dan stream dibatasi 12 langkah tool, 6.000 token keluaran, serta dapat dihentikan pengguna. Bila jawaban tidak terbentuk (mis. proses terlalu panjang), panel menampilkan tombol **Coba lagi**.
+Konteks filter yang sedang aktif (menu, wilayah, PUS, desa, tahun, lingkup) ikut dikirim agar pertanyaan seperti “di wilayah ini” dipahami. System prompt mewajibkan pemanggilan tool untuk setiap angka, pelabelan sumber/konteks, istilah resmi model pemindahan ASN aktif, dan penolakan permintaan di luar data. Data server dibundel ke fungsi `/api/chat` dari `static/data/csv/` (tanpa akses data mentah/PII). Payload chat divalidasi (maks. 24 pesan, 16.000 karakter, hanya bagian teks) dan stream dibatasi 12 langkah tool, 6.000 token keluaran, serta dapat dihentikan pengguna. Bila jawaban tidak terbentuk (mis. proses terlalu panjang), panel menampilkan tombol **Coba lagi**.
 
 Panel Tanya Data juga menyediakan:
 - **Simpan PDF** — tombol ikon PDF di header membuka dialog cetak peramban; pilih **Save as PDF / Simpan sebagai PDF** untuk menyimpan percakapan (logo LOPI PKB di header, judul, konteks filter, tanggal, pertanyaan, jawaban, tabel, dan catatan kaki) dengan tata letak A4.
 - **Kontrol ukuran baca** — tombol `A−`/`A+` (tiga tingkat: normal, besar, sangat besar) dan tombol **perbesar panel** untuk membaca lebih lega; pilihan disimpan di `localStorage`.
 - **Indikator berpikir** — status “Sedang berpikir…”, status tool yang berjalan, dan penghitung detik selama menunggu jawaban.
 
-Untuk pengembangan lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` (file `.env` sudah di-ignore). Uji otomatis tools/validasi: `bun test` (42 tes).
+Untuk pengembangan lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` (file `.env` sudah di-ignore). Uji otomatis: `bun test` (32 tes).

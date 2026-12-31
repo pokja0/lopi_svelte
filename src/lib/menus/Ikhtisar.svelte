@@ -37,16 +37,20 @@
 	// --- Kartu keputusan ---
 	const ring = $derived({
 		awal: jumlah(d, 'awal'),
+		pasca: jumlah(d, 'pasca'),
 		sisa: jumlah(d, 'sisa'),
 		masuk: jumlah(d, 'masuk'),
-		bup: jumlah(d, 'bup'),
+		pensiun: jumlah(d, 'pensiun'),
 		alih: jumlah(d, 'alih'),
+		lebihPasca: jumlah(d, 'lebih_pasca'),
+		lebihAkhir: jumlah(d, 'lebih_akhir'),
 		nAwal: d.filter((r) => r.awal > 0).length,
+		nPasca: d.filter((r) => r.pasca > 0).length,
 		nSisa: d.filter((r) => r.sisa > 0).length
 	});
-	const teratasi = $derived(ring.awal > 0 ? (100 * (ring.awal - ring.sisa)) / ring.awal : null);
+	const teratasi = $derived(ring.pasca > 0 ? (100 * (ring.pasca - ring.sisa)) / ring.pasca : null);
 
-	// --- Grafik lingkup penempatan ---
+	// --- Grafik lingkup pemindahan ---
 	const nilaiLingkup = $derived(
 		app.semua ? app.semua.map((m) => jumlah(saring(m.d, app.w), 'sisa')) : [0, 0, 0, 0]
 	);
@@ -178,35 +182,35 @@
 			.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
 		return x.map((r) => ({
 			wilayah: judul(String(r[kolWilayah])),
-			awal: r.awal, masuk: r.masuk, sisa: r.sisa, asn: r.asn, perlu: r.perlu
+			awal: r.awal, pasca: r.pasca, masuk: r.masuk, sisa: r.sisa, perlu: r.perlu
 		}));
 	});
 	const kolomWilayah = $derived([
 		{ key: 'wilayah', label: TINGKAT[kolWilayah] },
 		{ key: 'awal', label: LABEL_FORMASI.awal, align: 'right' },
+		{ key: 'pasca', label: LABEL_FORMASI.pasca, align: 'right' },
 		{ key: 'masuk', label: LABEL_FORMASI.masuk, align: 'right' },
 		{ key: 'sisa', label: LABEL_FORMASI.sisa, align: 'right' },
-		{ key: 'asn', label: LABEL_FORMASI.asn, align: 'right' },
 		{ key: 'perlu', label: LABEL_FORMASI.perlu, align: 'right' }
 	]);
 	const totalWilayah = $derived({
 		wilayah: 'Total',
 		awal: barisWilayah.reduce((s, r) => s + r.awal, 0),
+		pasca: barisWilayah.reduce((s, r) => s + r.pasca, 0),
 		masuk: barisWilayah.reduce((s, r) => s + r.masuk, 0),
 		sisa: barisWilayah.reduce((s, r) => s + r.sisa, 0),
-		asn: barisWilayah.reduce((s, r) => s + r.asn, 0),
 		perlu: barisWilayah.reduce((s, r) => s + r.perlu, 0)
 	});
 
-	// --- Panel jalur penempatan ---
+	// --- Panel jalur pemindahan ---
 	const jalur = $derived.by(() => {
-		if (!app.model || !d.length) return { n: [0, 0, 0], b: 0, t: 0, alih: 0, tetap: 0 };
+		if (!app.model || !d.length) return { n: [0, 0, 0], lebih: 0, alih: 0, sisaLebih: 0 };
 		const kodeSet = new Set(d.map((r) => r.kode));
 		const n = [0, 0, 0];
 		for (const a of app.model.arus) {
 			if (kodeSet.has(app.model.d[a.asal].kode)) n[a.tahap - 1] += 1;
 		}
-		return { n, b: ring.bup, t: jumlah(d, 'tetap'), alih: ring.alih, tetap: jumlah(d, 'tetap') };
+		return { n, lebih: ring.lebihPasca, alih: ring.alih, sisaLebih: ring.lebihAkhir };
 	});
 
 	// --- Divergen ---
@@ -215,11 +219,11 @@
 		if (!d.length) return null;
 		const mode = modeLebih;
 		const level = divergenLevel;
-		const label = mode === 'awal' ? 'Sebelum simulasi (data K/0)' : 'Sesudah simulasi';
+		const label = mode === 'awal' ? 'Sebelum simulasi (K/0 2026)' : 'Sesudah simulasi (pensiun dan pemindahan ASN)';
 		const z = d.map((r) => ({
 			...r,
 			kurang: mode === 'awal' ? r.awal : r.sisa,
-			lebih: mode === 'awal' ? Math.max(0, r.asn - r.perlu) : Math.max(0, r.akhir - r.perlu)
+			lebih: mode === 'awal' ? Math.max(0, r.asn - r.perlu) : r.lebih_akhir
 		}));
 		let zz;
 		if (level === 'prov') {
@@ -289,8 +293,8 @@
 			z.map((r) => {
 				const nilai = arah === 'kurang' ? -r.kurang : r.lebih;
 				const baris = arah === 'kurang'
-					? `${LABEL_FORMASI[x.mode]}: ${angka(r.kurang)} formasi`
-					: `${LABEL_ASN.lebih}: ${angka(r.lebih)}`;
+					? `${LABEL_FORMASI[x.mode]}: ${angka(r.kurang)} ASN`
+					: `${LABEL_ASN.lebih}: ${angka(r.lebih)} ASN`;
 				const tip = `<b>${r.nama}</b>${r.sub ? `<br>${r.sub}` : ''}<br>${baris}<br>Kebutuhan minimum: ${angka(r.perlu)} · ASN tercatat: ${angka(r.asn)}${x.mode === 'sisa' ? ` · ${LABEL_ASN.akhir}: ${angka(r.akhir)}` : ''}${x.level !== 'kec' ? ` · ${angka(r.n_kec)} kecamatan` : ''}`;
 				return {
 					name: r.chart_name,
@@ -336,7 +340,7 @@
 				textStyle: { color: '#fff', fontSize: 14, fontFamily: 'Rubik, sans-serif' },
 				formatter: (p) => p.data.tip
 			},
-			series: [{ name: 'Formasi', type: 'bar', barMaxWidth: 18, data: items }]
+			series: [{ name: 'ASN', type: 'bar', barMaxWidth: 18, data: items }]
 		};
 	});
 	const kolomDivergen = $derived([
@@ -373,10 +377,10 @@
 			const key = `${asal_key}\u0000${tujuan_key}\u0000${asal}\u0000${tujuan}`;
 			let row = map.get(key);
 			if (!row) {
-				row = { formasi: 0, asal, tujuan, asal_key, tujuan_key, from: `Asal · ${asal}`, to: `Tujuan · ${tujuan}` };
+				row = { asn: 0, asal, tujuan, asal_key, tujuan_key, from: `Asal · ${asal}`, to: `Tujuan · ${tujuan}` };
 				map.set(key, row);
 			}
-			row.formasi += 1;
+			row.asn += 1;
 		}
 		const x = [...map.values()].sort((p, q) =>
 			p.asal_key !== q.asal_key ? (p.asal_key < q.asal_key ? -1 : 1) :
@@ -402,15 +406,15 @@
 				label: { position: 'right', color: WARNA.tinta, fontSize: fs, fontFamily: 'Rubik, Arial', width: kiriKanan - 16, overflow: 'break', lineHeight: lh }
 			}))
 		];
-		const links = x.map((r) => ({ source: r.from, target: r.to, value: r.formasi }));
+		const links = x.map((r) => ({ source: r.from, target: r.to, value: r.asn }));
 		const nNode = Math.max(asalUnik.length, tujuanUnik.length, 1);
 		const tinggi = Math.max(480, 30 + nNode * (nodeGap + lh + 8));
 		return {
 			level, nama_tingkat: TINGKAT[level], nodes, links,
-			formasi: x.reduce((s, r) => s + r.formasi, 0),
+			asn: x.reduce((s, r) => s + r.asn, 0),
 			total: model.arus.length,
 			n_link: x.length,
-			tabel: x.map((r) => ({ asal: r.asal, tujuan: r.tujuan, formasi: r.formasi })),
+			tabel: x.map((r) => ({ asal: r.asal, tujuan: r.tujuan, asn: r.asn })),
 			tinggi, kiriKanan, nodeGap, fs
 		};
 	});
@@ -427,8 +431,8 @@
 				textStyle: { color: '#fff', fontSize: 13.5, fontFamily: 'Rubik, sans-serif' },
 				formatter: (p) =>
 					p.dataType === 'edge'
-						? `${p.data.source} → ${p.data.target}<br>${formatId(p.value)} formasi`
-						: `${p.name}<br>${formatId(p.value ?? 0)} formasi`
+						? `${p.data.source} → ${p.data.target}<br>${formatId(p.value)} ASN`
+						: `${p.name}<br>${formatId(p.value ?? 0)} ASN`
 			},
 			series: [
 				{
@@ -459,7 +463,7 @@
 	const kolomSankey = [
 		{ key: 'asal', label: 'Asal' },
 		{ key: 'tujuan', label: 'Tujuan' },
-		{ key: 'formasi', label: 'Formasi', align: 'right' }
+		{ key: 'asn', label: 'ASN', align: 'right' }
 	];
 </script>
 
@@ -477,31 +481,33 @@
 					<div class="keputusan-progres-isi" style="width:{teratasi === null ? 0 : Math.min(100, Math.max(0, teratasi))}%"></div>
 				</div>
 				<div class="keputusan-ket">
-					Kekurangan yang teratasi <strong>{persen(ring.awal - ring.sisa, ring.awal)}</strong>
-					{#if ring.awal > 0} · {angka(ring.awal - ring.sisa)} dari {angka(ring.awal)} formasi{:else} · Tidak ada kekurangan awal{/if}
+					Kekurangan yang teratasi <strong>{persen(ring.pasca - ring.sisa, ring.pasca)}</strong>
+					{#if ring.pasca > 0} · {angka(ring.masuk)} dari {angka(ring.pasca)} ASN terpenuhi{:else} · Tidak ada kekurangan setelah pensiun{/if}
 				</div>
 			</div>
 			<div class="keputusan-pendukung">
 				<div class="keputusan-alur">
 					<span>Kekurangan awal <strong>{angka(ring.awal)}</strong></span>
 					<i class="bi bi-arrow-right"></i>
+					<span>Setelah pensiun <strong>{angka(ring.pasca)}</strong></span>
+					<i class="bi bi-arrow-right"></i>
 					<span>Diterima dari kecamatan lain <strong>{angka(ring.masuk)}</strong></span>
 					<i class="bi bi-arrow-right"></i>
 					<span>Sisa kekurangan <strong>{angka(ring.sisa)}</strong></span>
 				</div>
 				<div class="kumpulan keputusan-tiga">
-					<Kpi label={LABEL_FORMASI.awal} value={angka(ring.awal)} sub="{angka(ring.nAwal)} kecamatan" icon="bi-people" tone="biru" hint="Formasi yang diperlukan agar setiap kecamatan mencapai kebutuhan minimum sebelum simulasi." />
-					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="dari {angka(ring.bup)} formasi kosong karena pensiun" icon="bi-arrow-left-right" tone="emas" hint="Formasi kosong karena pensiun yang diusulkan ke kecamatan lain, dihitung di kecamatan asal." />
-					<Kpi label={LABEL_TERATASI} value={persen(ring.awal - ring.sisa, ring.awal)} sub={ring.awal > 0 ? `${angka(ring.awal - ring.sisa)} dari ${angka(ring.awal)} terpenuhi` : 'Tidak ada kekurangan awal'} icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan awal yang dapat dipenuhi dari formasi kosong karena pensiun yang diterima dari kecamatan lain; — bila kekurangan awal nol." />
+					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="{angka(ring.nPasca)} kecamatan" icon="bi-people" tone="biru" hint="Kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum pemindahan ASN." />
+					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="dari {angka(ring.lebihPasca)} ASN berlebih setelah pensiun" icon="bi-arrow-left-right" tone="emas" hint="ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih, dipindahkan ke kecamatan yang kekurangan sesuai lingkup." />
+					<Kpi label={LABEL_TERATASI} value={persen(ring.pasca - ring.sisa, ring.pasca)} sub={ring.pasca > 0 ? `${angka(ring.masuk)} dari ${angka(ring.pasca)} terpenuhi` : 'Tidak ada kekurangan setelah pensiun'} icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang diterima dari kecamatan lain; — bila kekurangan setelah pensiun nol." />
 				</div>
 			</div>
 		</div>
 	{/if}
 
 	<div class="pasang atas">
-		<Panel title="Sisa kekurangan menurut lingkup penempatan" hint="Pilih batang untuk mengganti lingkup penempatan. Batang lebih pendek berarti sisa kekurangan lebih kecil." cls="panel-banding">
+		<Panel title="Sisa kekurangan menurut lingkup pemindahan" hint="Pilih batang untuk mengganti lingkup pemindahan. Batang lebih pendek berarti sisa kekurangan lebih kecil." cls="panel-banding">
 			{#snippet action()}
-				<span class="tanda">Formasi</span>
+				<span class="tanda">ASN</span>
 			{/snippet}
 			{#if kosongVerifikasi}
 				<div class="chart-kosong" style="height:232px">Wilayah perlu verifikasi</div>
@@ -510,7 +516,7 @@
 					<EChart
 						option={opsiBanding}
 						height={232}
-						ariaLabel="Sisa kekurangan menurut lingkup penempatan"
+						ariaLabel="Sisa kekurangan menurut lingkup pemindahan"
 						onZrClick={(ev, chart) => {
 							const v = chart.convertFromPixel({ yAxisIndex: 0 }, ev.offsetY);
 							if (v >= 0 && v <= 3) app.pilihLingkup(Math.round(v));
@@ -520,7 +526,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: hasil lingkup tanpa pengalihan, yaitu semua formasi kosong karena pensiun diisi oleh ASN di kecamatan asal.">
+		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: sisa kekurangan setelah pensiun tanpa pemindahan ASN.">
 			{#if kosongVerifikasi || !opsiTren}
 				<div class="chart-kosong" style="height:201px">Wilayah perlu verifikasi</div>
 			{:else}
@@ -528,7 +534,7 @@
 			{/if}
 			<div class="legenda legenda-kunci">
 				<span><i class="garis-putus"></i>{LINGKUP_NAMA[0]}</span>
-				<span><i style="background:{WARNA.biru}"></i>Lingkup penempatan terpilih</span>
+				<span><i style="background:{WARNA.biru}"></i>Lingkup pemindahan terpilih</span>
 			</div>
 		</Panel>
 	</div>
@@ -542,41 +548,43 @@
 			{/snippet}
 			{#if !kosongVerifikasi}
 				<DataTable columns={kolomWilayah} rows={barisWilayah} totalRow={totalWilayah} pageSizeDefault={6} pageSizes={[6, 12, 24]} cellClass={(r, c) => (c.key === 'sisa' && r.sisa > 0 ? 'sisa-ada' : '')} />
-				<div class="keterangan">{LABEL_FORMASI.perlu} {angka(jumlah(d, 'perlu'))} ASN · {angka(jumlah(d, 'asn'))} ASN tercatat</div>
+				<div class="keterangan">{LABEL_FORMASI.perlu} {angka(jumlah(d, 'perlu'))} ASN · {angka(jumlah(d, 'asn'))} ASN tercatat · {angka(ring.pensiun)} pensiun</div>
 			{:else}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
 			{/if}
 		</Panel>
 
-		<Panel title="Penempatan formasi kosong karena pensiun" hint="Pensiun menambah beban, bukan membuka lowongan. Formasi kosong karena pensiun di kecamatan asal diisi oleh ASN di kecamatan asal atau diusulkan ke kecamatan lain.">
+		<Panel title="Pemindahan ASN dari kecamatan berlebih" hint="ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dapat dipindahkan ke kecamatan yang kekurangan. Kecamatan asal tidak turun di bawah kebutuhan minimum.">
 			{#if kosongVerifikasi}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
 			{:else}
-				<div class="rincian-total"><span>Formasi kosong karena pensiun di wilayah asal</span><strong>{angka(jalur.b)}</strong></div>
-				<div class="isi-bar">
-					<div style="width:{100 * jalur.t / Math.max(1, jalur.b)}%;background:{WARNA.abu}"></div>
-					<div style="width:{100 * (jalur.b - jalur.t) / Math.max(1, jalur.b)}%;background:{WARNA.biru}"></div>
-				</div>
-				<div class="duo">
-					<div class="bagian"><span><i style="background:{WARNA.abu}"></i>{LABEL_FORMASI.tetap}</span><strong>{angka(jalur.t)}</strong></div>
-					<div class="bagian"><span><i style="background:{WARNA.biru}"></i>{LABEL_FORMASI.alih}</span><strong>{angka(jalur.b - jalur.t)}</strong></div>
-				</div>
-				<h3>Diusulkan ke kecamatan lain menurut jalur</h3>
+				<div class="rincian-total"><span>ASN berlebih setelah pensiun di wilayah asal</span><strong>{angka(jalur.lebih)}</strong></div>
+				{#if jalur.lebih > 0}
+					<div class="isi-bar">
+						<div style="width:{100 * jalur.alih / Math.max(1, jalur.lebih)}%;background:{WARNA.biru}"></div>
+						<div style="width:{100 * jalur.sisaLebih / Math.max(1, jalur.lebih)}%;background:{WARNA.abu}"></div>
+					</div>
+					<div class="duo">
+						<div class="bagian"><span><i style="background:{WARNA.biru}"></i>{LABEL_FORMASI.alih}</span><strong>{angka(jalur.alih)}</strong></div>
+						<div class="bagian"><span><i style="background:{WARNA.abu}"></i>Masih berlebih di asal</span><strong>{angka(jalur.sisaLebih)}</strong></div>
+					</div>
+				{/if}
+				<h3>Dipindahkan menurut jalur</h3>
 				{#each JALUR as label, j}
 					<div class="lintasan">
 						<span>{label}<button type="button" class="info" title={PIHAK[j]} aria-label="Keterangan"><i class="bi bi-info-circle"></i></button></span>
 						<strong>{angka(jalur.n[j])}</strong>
 					</div>
 				{/each}
-				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} formasi kosong diterima dari kecamatan lain</div>
-				<div class="keterangan"><i class="bi bi-info-circle"></i>Formasi kosong karena pensiun yang diusulkan ke kecamatan lain hanya berasal dari kelebihan ASN di atas kebutuhan minimum kecamatan asal sehingga tidak menambah kekurangan di kecamatan asal. Kecamatan tujuan tidak perlu memiliki pensiunan; syaratnya kekurangan ASN. Sisa kekurangan menjadi dasar usulan penambahan formasi/ASN baru.</div>
+				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} ASN diterima dari kecamatan lain</div>
+				<div class="keterangan"><i class="bi bi-info-circle"></i>Yang dipindahkan adalah ASN aktif, bukan pegawai yang pensiun. Kecamatan asal harus masih berlebih setelah dikurangi pensiun sampai tahun terpilih. Kecamatan tujuan cukup memiliki kekurangan setelah pensiun; tidak perlu memiliki pensiunan. Sisa kekurangan menjadi dasar usulan penambahan formasi/ASN baru.</div>
 			{/if}
 		</Panel>
 	</div>
 
 	<Panel
 		title="Kekurangan dan kelebihan menurut wilayah"
-		hint="“Sebelum” = kekurangan awal; “Sesudah” = sisa kekurangan. Delapan wilayah terbesar tiap sisi; pilih Tabel lengkap untuk semua wilayah. Kelebihan ASN sesudah simulasi adalah sisa kelebihan yang tidak disertai formasi kosong karena pensiun; pegawai aktif tidak dipindahkan."
+		hint="“Sebelum” = kondisi K/0 2026; “Sesudah” = setelah pensiun s.d. tahun terpilih dan pemindahan ASN. Delapan wilayah terbesar tiap sisi; pilih Tabel lengkap untuk semua wilayah."
 		cls="penuh"
 	>
 		{#snippet action()}
@@ -621,11 +629,11 @@
 				{/if}
 			{/if}
 			<div class="keterangan">
-				{dataDivergen.label} · Tingkat {dataDivergen.nama_tingkat} · {#if divergenView === 'tabel'}Tabel lengkap · {/if}{LABEL_FORMASI[dataDivergen.mode]} {angka(dataDivergen.total_kurang)} formasi di {angka(dataDivergen.n_kurang)} {satuan} · Kelebihan ASN {angka(dataDivergen.total_lebih)} orang di {angka(dataDivergen.n_lebih)} {satuan}.
+				{dataDivergen.label} · Tingkat {dataDivergen.nama_tingkat} · {#if divergenView === 'tabel'}Tabel lengkap · {/if}{LABEL_FORMASI[dataDivergen.mode]} {angka(dataDivergen.total_kurang)} ASN di {angka(dataDivergen.n_kurang)} {satuan} · Kelebihan ASN {angka(dataDivergen.total_lebih)} orang di {angka(dataDivergen.n_lebih)} {satuan}.
 			</div>
-			{#if modeLebih === 'akhir'}
+			{#if modeLebih === 'sisa'}
 				<div class="keterangan">
-					<i class="bi bi-info-circle"></i>Kelebihan ASN sesudah simulasi adalah sisa kelebihan yang tidak disertai formasi kosong karena pensiun hingga {app.periode}. Simulasi tidak memindahkan pegawai aktif dan tidak mengusulkan kelebihan ASN tanpa pensiun, sehingga kelebihan itu tetap ada dan tidak mengurangi sisa kekurangan di kecamatan lain.
+					<i class="bi bi-info-circle"></i>Sesudah simulasi menghitung pensiun sampai {app.periode} dan pemindahan ASN aktif sesuai lingkup. Kelebihan yang masih tersisa belum tersalurkan karena lingkup pemindahan atau tidak ada kecamatan kekurangan yang terjangkau.
 				</div>
 			{/if}
 			{#if divergenView === 'tabel'}
@@ -636,8 +644,8 @@
 	</Panel>
 
 	<Panel
-		title="Asal dan tujuan usulan penempatan formasi"
-		hint="Lebar pita menunjukkan jumlah formasi kosong karena pensiun yang diusulkan penempatannya dari wilayah asal ke wilayah tujuan."
+		title="Asal dan tujuan pemindahan ASN"
+		hint="Lebar pita menunjukkan jumlah ASN aktif yang dipindahkan dari wilayah asal ke wilayah tujuan setelah memperhitungkan pensiun sampai tahun terpilih."
 		cls="penuh"
 	>
 		{#snippet action()}
@@ -663,10 +671,10 @@
 		{#if sankeyView !== 'tabel'}
 			{#if dataSankey && opsiSankey}
 				<div class="sankey-gulir">
-					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey asal dan tujuan usulan penempatan formasi" />
+					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey asal dan tujuan pemindahan ASN" />
 				</div>
 			{:else}
-				<div class="chart-kosong" style="height:480px">Tidak ada usulan penempatan formasi ke kecamatan lain pada wilayah ini</div>
+				<div class="chart-kosong" style="height:480px">Tidak ada pemindahan ASN ke kecamatan lain pada wilayah ini</div>
 			{/if}
 		{/if}
 
@@ -674,11 +682,11 @@
 			<div class="keterangan">{PESAN_TANPA_USULAN}</div>
 		{:else}
 			<div class="keterangan">
-				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.formasi)} dari {angka(dataSankey.total)} usulan penempatan formasi kosong karena pensiun di Sulawesi berasal dari atau ditujukan ke wilayah ini. Formasi kosong yang diisi oleh ASN di kecamatan asal ({angka(jumlah(app.model?.d ?? [], 'tetap'))}) tidak ditampilkan.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir di dalam diagram untuk melihat seluruh wilayah.' : ''}
+				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.asn)} dari {angka(dataSankey.total)} ASN yang dipindahkan di Sulawesi berasal dari atau ditujukan ke wilayah ini. Pemindahan dalam wilayah yang sama tetap ditampilkan.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir di dalam diagram untuk melihat seluruh wilayah.' : ''}
 			</div>
 			{#if sankeyView === 'tabel'}
 				<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
-				<div class="keterangan">Tabel lengkap · {angka(dataSankey.tabel.length)} pasangan asal–tujuan · total {angka(dataSankey.formasi)} formasi · tingkat {dataSankey.nama_tingkat}.</div>
+				<div class="keterangan">Tabel lengkap · {angka(dataSankey.tabel.length)} pasangan asal–tujuan · total {angka(dataSankey.asn)} ASN · tingkat {dataSankey.nama_tingkat}.</div>
 			{/if}
 		{/if}
 	</Panel>

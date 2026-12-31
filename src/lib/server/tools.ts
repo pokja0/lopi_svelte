@@ -1,6 +1,7 @@
 import { dataServer } from './data.server';
 import {
 	hitung, saring, ringkas, bupTahunan, kebutuhanAsn, colSumsKurang, judul,
+	kemampuanKecamatan, ubahPensiunTahun, pensiunTahun, pensiunKumulatif,
 	LINGKUP_NAMA, type Model
 } from '../engine';
 import type { DataBundle } from '../data-core';
@@ -113,7 +114,7 @@ export function hitungSimulasi(args: any = {}) {
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		sumber: 'Simulasi LOPI PKB atas agregat SIGA K/0 23 Desember 2026',
 		batasan: 'Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP; verifikasi status, jenjang, dan BUP melalui SIASN.',
-		kerangka: 'Pensiun tidak membuka lowongan/formasi baru, tetapi menambah beban kerja ASN yang tersisa. Kebiasaan umum: beban tambahan ditanggung ASN di kecamatan asal. Simulasi menguji kemungkinan pemerataan dengan mengusulkan penempatan formasi kosong karena pensiun ke kecamatan lain; pegawai aktif tidak dipindahkan.'
+		kerangka: 'Pensiun mengurangi ASN yang tersedia. ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dipindahkan ke kecamatan yang kekurangan sesuai lingkup. Pensiunan tidak dipindahkan; kecamatan asal tidak turun di bawah kebutuhan minimum.'
 	};
 	const nVerif = f.lok.filter((r) => r.verifikasi !== '').length;
 	if (!hasil.length) {
@@ -126,16 +127,21 @@ export function hitungSimulasi(args: any = {}) {
 		};
 	}
 	const awal = jumlah(hasil, 'awal');
+	const pasca = jumlah(hasil, 'pasca');
 	const sisa = jumlah(hasil, 'sisa');
 	const masuk = jumlah(hasil, 'masuk');
 	const alih = jumlah(hasil, 'alih');
-	const bup = jumlah(hasil, 'bup');
-	const tetap = jumlah(hasil, 'tetap');
+	const pensiun = jumlah(hasil, 'pensiun');
+	const aktif = jumlah(hasil, 'aktif');
+	const lebihPasca = jumlah(hasil, 'lebih_pasca');
+	const lebihAkhir = jumlah(hasil, 'lebih_akhir');
 	const perlu = jumlah(hasil, 'perlu');
 	const asn = jumlah(hasil, 'asn');
 	const sisaLingkup = models.map((m, i) => ({
 		lingkup: LINGKUP_NAMA[i],
-		sisa_kekurangan: jumlah(saring(m.d, f.w), 'sisa')
+		sisa_kekurangan: jumlah(saring(m.d, f.w), 'sisa'),
+		dipindahkan_ke_kecamatan_lain: jumlah(saring(m.d, f.w), 'alih'),
+		diterima_dari_kecamatan_lain: jumlah(saring(m.d, f.w), 'masuk')
 	}));
 	const kodeSet = new Set(hasil.map((r) => r.kode));
 	const kolom = colSumsKurang(model, kodeSet);
@@ -146,7 +152,8 @@ export function hitungSimulasi(args: any = {}) {
 		.slice(0, 5)
 		.map((r) => ({
 			kode: r.kode, kecamatan: judul(r.kec), kabupaten_kota: judul(r.kab), provinsi: judul(r.prov),
-			sisa_kekurangan: r.sisa, kekurangan_awal: r.awal, diterima_dari_kecamatan_lain: r.masuk,
+			sisa_kekurangan: r.sisa, kekurangan_awal: r.awal, kekurangan_setelah_pensiun: r.pasca,
+			pensiun_hingga_tahun: r.pensiun, dipindahkan_ke_kecamatan_lain: r.alih, diterima_dari_kecamatan_lain: r.masuk,
 			asn_tercatat: r.asn, kebutuhan_minimum: r.perlu
 		}));
 	return {
@@ -155,14 +162,18 @@ export function hitungSimulasi(args: any = {}) {
 			asn_tercatat: asn,
 			kebutuhan_minimum: perlu,
 			kekurangan_awal: awal,
-			diusulkan_ke_kecamatan_lain: alih,
-			diisi_oleh_asn_di_kecamatan_asal: tetap,
+			pensiun_hingga_tahun: pensiun,
+			asn_tersisa_setelah_pensiun: aktif,
+			kekurangan_setelah_pensiun: pasca,
+			dipindahkan_ke_kecamatan_lain: alih,
 			diterima_dari_kecamatan_lain: masuk,
-			formasi_kosong_karena_pensiun: bup,
+			kelebihan_setelah_pensiun: lebihPasca,
+			kelebihan_setelah_pemindahan: lebihAkhir,
 			sisa_kekurangan: sisa,
 			kecamatan_kekurangan_awal: hasil.filter((r) => r.awal > 0).length,
+			kecamatan_perlu_setelah_pensiun: hasil.filter((r) => r.pasca > 0).length,
 			kecamatan_masih_kekurangan: hasil.filter((r) => r.sisa > 0).length,
-			kekurangan_teratasi_persen: awal > 0 ? bulat((100 * (awal - sisa)) / awal, 1) : null
+			kekurangan_teratasi_persen: pasca > 0 ? bulat((100 * (pasca - sisa)) / pasca, 1) : null
 		},
 		sisa_menurut_lingkup: sisaLingkup,
 		sisa_per_tahun: tahunan,
@@ -174,8 +185,7 @@ export function hitungSimulasi(args: any = {}) {
 	};
 }
 
-export function rincianKecamatan(args: any = {}) {
-	const data = dataServer();
+function cariSatuKecamatan(data: DataBundle, args: any) {
 	let sumber = null;
 	if (args.kode) sumber = data.wilayah.find((r) => r.kode === String(args.kode).trim()) ?? null;
 	else if (args.nama) {
@@ -190,18 +200,26 @@ export function rincianKecamatan(args: any = {}) {
 		sumber = cocok[0] ?? null;
 	}
 	if (!sumber) return { error: 'Kecamatan tidak ditemukan. Gunakan cari_wilayah untuk mencari nama/kode.' };
+	return { sumber };
+}
+
+export function rincianKecamatan(args: any = {}) {
+	const data = dataServer();
+	const cari = cariSatuKecamatan(data, args);
+	if ('error' in cari) return cari;
+	const sumber = cari.sumber;
 	const p = cekParam(args);
 	const bup = bupTahunan([sumber], p.tahun)[0];
 	const tahunBup = [];
-	for (let t = 2027; t <= p.tahun; t++) tahunBup.push({ tahun: t, bup: bup[t - 2027] });
+	for (let t = 2027; t <= p.tahun; t++) tahunBup.push({ tahun: t, pensiun: bup[t - 2027] });
 	const dasar = {
 		wilayah: { kode: sumber.kode, kecamatan: judul(sumber.kec), kabupaten_kota: judul(sumber.kab), provinsi: judul(sumber.prov) },
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		asn_tercatat: sumber.asn,
 		pus: sumber.pus,
 		desa_kelurahan: sumber.desa,
-		formasi_kosong_karena_pensiun_hingga_tahun: bup.reduce((s, v) => s + v, 0),
-		bup_per_tahun: tahunBup,
+		pensiun_hingga_tahun: bup.reduce((s, v) => s + v, 0),
+		pensiun_per_tahun: tahunBup,
 		sumber: 'SIGA K/0 23 Desember 2026; simulasi LOPI PKB'
 	};
 	if (sumber.verifikasi !== '') {
@@ -212,7 +230,8 @@ export function rincianKecamatan(args: any = {}) {
 			catatan: 'Kecamatan ini dikeluarkan dari simulasi sampai verifikasi selesai; angka simulasi tidak tersedia.'
 		};
 	}
-	const model = simulasi(data, p.pus, p.desa, p.tahun)[p.lingkup];
+	const models = simulasi(data, p.pus, p.desa, p.tahun);
+	const model = models[p.lingkup];
 	const row = model.d.find((r) => r.kode === sumber.kode);
 	const kb = kebutuhanAsn(sumber, p.pus, p.desa);
 	if (!row) return { ...dasar, status: 'tidak_ada_hasil' };
@@ -227,13 +246,99 @@ export function rincianKecamatan(args: any = {}) {
 		simulasi: {
 			kebutuhan_minimum: row.perlu,
 			kekurangan_awal: row.awal,
-			diusulkan_ke_kecamatan_lain: row.alih,
-			diisi_oleh_asn_di_kecamatan_asal: row.tetap,
+			pensiun_hingga_tahun: row.pensiun,
+			asn_tersisa_setelah_pensiun: row.aktif,
+			kekurangan_setelah_pensiun: row.pasca,
+			dipindahkan_ke_kecamatan_lain: row.alih,
 			diterima_dari_kecamatan_lain: row.masuk,
 			sisa_kekurangan: row.sisa,
+			kelebihan_setelah_pemindahan: row.lebih_akhir,
 			asn_setelah_simulasi: row.akhir,
 			prioritas_pengisian: row.prioritas
+		},
+		kemampuan_tanpa_bantuan: {
+			mampu: row.pasca === 0,
+			status: row.pasca === 0 ? 'mampu' : 'perlu_bantuan',
+			kekurangan: row.pasca,
+			kelebihan_setelah_pensiun: row.lebih_pasca
 		}
+	};
+}
+
+export function cekKemampuanKecamatan(args: any = {}) {
+	const data = dataServer();
+	const cari = cariSatuKecamatan(data, args);
+	if ('error' in cari) return cari;
+	const sumber = cari.sumber;
+	const p = cekParam(args);
+	let skenario: number | null = null;
+	if (args.pensiun_tahun !== undefined && args.pensiun_tahun !== null) {
+		const n = Number(args.pensiun_tahun);
+		if (!Number.isInteger(n) || n < 0 || n > 100) return { error: 'pensiun_tahun harus bilangan bulat 0–100.' };
+		skenario = n;
+	}
+	const pensiunAktualTahun = pensiunTahun(sumber, p.tahun);
+	const pensiunAktualKumulatif = pensiunKumulatif(sumber, p.tahun);
+	const dasar = {
+		wilayah: { kode: sumber.kode, kecamatan: judul(sumber.kec), kabupaten_kota: judul(sumber.kab), provinsi: judul(sumber.prov) },
+		parameter: {
+			pus_per_asn: p.pus, desa_per_asn: p.desa, tahun: p.tahun, lingkup: LINGKUP_NAMA[p.lingkup],
+			skenario_pensiun: skenario !== null,
+			pensiun_tahun_data_k0: pensiunAktualTahun,
+			pensiun_tahun_dipakai: skenario ?? pensiunAktualTahun
+		},
+		sumber: 'SIGA K/0 23 Desember 2026; simulasi LOPI PKB',
+		catatan: 'Tahun 2027 memasukkan tunggakan BUP hingga 2026. Jika pensiun_tahun diisi, angka itu menggantikan jumlah pensiun tahun terpilih; tahun lain memakai data K/0.'
+	};
+	if (sumber.verifikasi !== '') {
+		return {
+			...dasar,
+			status: 'perlu_verifikasi',
+			keterangan_verifikasi: sumber.verifikasi,
+			catatan: 'Kecamatan ini dikeluarkan dari simulasi sampai verifikasi selesai; angka simulasi tidak tersedia.'
+		};
+	}
+	let target = sumber;
+	let basis = data.basis;
+	if (skenario !== null) {
+		basis = ubahPensiunTahun(data.basis, sumber.kode, p.tahun, skenario);
+		target = basis.find((r) => r.kode === sumber.kode) ?? sumber;
+	}
+	const models = skenario === null
+		? simulasi(data, p.pus, p.desa, p.tahun)
+		: [0, 1, 2, 3].map((i) => hitung(basis, p.pus, p.desa, i, p.tahun));
+	const k = kemampuanKecamatan(target, p.pus, p.desa, p.tahun, models);
+	const ringkasLingkup = (l: (typeof k.lingkup)[number]) => ({
+		lingkup: l.lingkup,
+		nama: l.nama,
+		diterima_dari_kecamatan_lain: l.masuk,
+		dipindahkan_ke_kecamatan_lain: l.alih,
+		sisa_kekurangan: l.sisa,
+		kelebihan_setelah_pemindahan: l.lebih_akhir,
+		asn_setelah_simulasi: l.asn_akhir,
+		pendonor: l.pendonor,
+		tujuan_pemindahan: l.tujuan
+	});
+	return {
+		...dasar,
+		status: 'dalam_simulasi',
+		asn_tercatat: k.asn_tercatat,
+		kebutuhan_minimum: k.kebutuhan_minimum,
+		pensiun_tahun: k.pensiun_tahun,
+		pensiun_kumulatif: k.pensiun_kumulatif,
+		asn_tersisa_setelah_pensiun: k.asn_tersisa,
+		mampu_tanpa_bantuan: k.mampu,
+		status_kemampuan: k.status,
+		kekurangan_tanpa_bantuan: k.pasca,
+		kelebihan_setelah_pensiun: k.lebih_pasca,
+		ringkasan_kemampuan: k.mampu
+			? `ASN tersisa ${k.asn_tersisa} masih memenuhi kebutuhan minimum ${k.kebutuhan_minimum}; kelebihan ${k.lebih_pasca} ASN.`
+			: `ASN tersisa ${k.asn_tersisa} kurang ${k.pasca} ASN dari kebutuhan minimum ${k.kebutuhan_minimum}.`,
+		menurut_lingkup: k.lingkup.map(ringkasLingkup),
+		lingkup_terpilih: ringkasLingkup(k.lingkup[p.lingkup]),
+		catatan_tambahan: skenario === null
+			? `Data K/0: pensiun tahun ${p.tahun} = ${pensiunAktualTahun}; kumulatif = ${pensiunAktualKumulatif}.`
+			: `Skenario: pensiun tahun ${p.tahun} = ${skenario} (data K/0: ${pensiunAktualTahun}); kumulatif = ${k.pensiun_kumulatif}.`
 	};
 }
 
@@ -243,7 +348,7 @@ export function peringkatWilayah(args: any = {}) {
 	if ('error' in f) return f;
 	const p = cekParam(args);
 	const tingkat = ['prov', 'kab', 'kec'].includes(args.tingkat) ? args.tingkat : 'kec';
-	const ukuran = ['sisa', 'awal', 'alih', 'masuk'].includes(args.ukuran) ? args.ukuran : 'sisa';
+	const ukuran = ['sisa', 'awal', 'pasca', 'alih', 'masuk', 'pensiun'].includes(args.ukuran) ? args.ukuran : 'sisa';
 	const batas = Math.min(10, Math.max(1, Number.isInteger(args.batas) ? args.batas : 5));
 	const model = simulasi(data, p.pus, p.desa, p.tahun)[p.lingkup];
 	const hasil = saring(model.d, f.w);
@@ -258,14 +363,16 @@ export function peringkatWilayah(args: any = {}) {
 				: tingkat === 'kab' ? { kabupaten_kota: judul(x.kab), provinsi: judul(x.prov), wilayah: `${judul(x.kab)}, ${judul(x.prov)}` }
 				: { kode: x.kode, kecamatan: judul(x.kec), kabupaten_kota: judul(x.kab), provinsi: judul(x.prov), wilayah: `${judul(x.kec)}, ${judul(x.kab)}` }),
 			[ukuran]: x[ukuran],
-			kekurangan_awal: x.awal, sisa_kekurangan: x.sisa, diusulkan_ke_kecamatan_lain: x.alih, diterima_dari_kecamatan_lain: x.masuk, asn_tercatat: x.asn, kebutuhan_minimum: x.perlu
+			kekurangan_awal: x.awal, kekurangan_setelah_pensiun: x.pasca, sisa_kekurangan: x.sisa,
+			pensiun_hingga_tahun: x.pensiun, dipindahkan_ke_kecamatan_lain: x.alih,
+			diterima_dari_kecamatan_lain: x.masuk, asn_tercatat: x.asn, kebutuhan_minimum: x.perlu
 		}));
 	return {
 		konteks: f.label,
 		tingkat, urut_menurut: ukuran, batas,
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		daftar: r,
-		catatan: 'Diurutkan dari nilai terbesar. Formasi kosong karena pensiun yang diusulkan ke kecamatan lain dihitung di kecamatan asal; yang diterima dari kecamatan lain dihitung di kecamatan tujuan.'
+		catatan: 'Diurutkan dari nilai terbesar. ASN yang dipindahkan ke kecamatan lain dihitung di kecamatan asal; yang diterima dari kecamatan lain dihitung di kecamatan tujuan.'
 	};
 }
 
@@ -314,8 +421,8 @@ export function statistikPetugas(args: any = {}) {
 			kecamatan_perlu_verifikasi: f.lok.filter((r) => r.verifikasi !== '').length,
 			petugas_tercatat_k0: p.total,
 			petugas_non_asn_k0: p.non,
-			formasi_perlu_verifikasi: p.total ? p.periksa : null,
-			total_formasi_kosong_karena_pensiun_hingga_2031: totalPensiun,
+			pensiun_perlu_verifikasi: p.total ? p.periksa : null,
+			total_pensiun_hingga_2031: totalPensiun,
 			desa_tercocokkan: jumlah(mutu, 'tersambung'),
 			desa_terpilih: jumlah(f.lok, 'desa'),
 			desa_belum_terhubung: jumlah(mutu, 'belum'),
@@ -331,7 +438,7 @@ export function statistikPetugas(args: any = {}) {
 			sepeda_motor_seluruh_petugas: p.motor, android_seluruh_petugas: p.android,
 			catatan: 'KIP/Konseling yang tidak tercantum di kolom Pelatihan Teknis belum dapat dipastikan.'
 		},
-		catatan: 'Label PNS pada K/0 mencakup PPPK. Desa yang perlu verifikasi dan 4 formasi perlu verifikasi tetap dipisahkan.',
+		catatan: 'Label PNS pada K/0 mencakup PPPK. Desa yang perlu verifikasi dan 4 pensiun perlu verifikasi tetap dipisahkan.',
 		sumber: 'SIGA K/0 23 Desember 2026; TAPIS Juni 2026; PUS November 2026'
 	};
 }

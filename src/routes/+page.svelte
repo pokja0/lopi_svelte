@@ -188,8 +188,8 @@
 							<i class="bi bi-sliders"></i> Atur Simulasi
 						</button>
 						{#if popover}
-							<div class="ambang-panel" role="dialog" aria-label="Beban per ASN">
-								<h3>Beban per ASN</h3>
+							<div class="ambang-panel" role="dialog" aria-label="Kebutuhan minimum per ASN">
+								<h3>Kebutuhan minimum per ASN</h3>
 								<label class="slider-blok">
 									<span>PUS per ASN <strong>{angka(app.pus)}</strong></span>
 									<input type="range" min="700" max="2000" step="50" bind:value={app.pus} />
@@ -222,7 +222,7 @@
 					searchable={false}
 				/>
 				<FilterSelect
-					label="Lingkup penempatan"
+					label="Lingkup pemindahan"
 					value={app.lingkup}
 					options={LINGKUP_NAMA.map((nm, i) => ({ value: i, label: nm }))}
 					onchange={(v) => (app.lingkup = Number(v))}
@@ -257,27 +257,23 @@
 
 	{#if panduan}
 		<Modal judul="Cara membaca simulasi" onclose={() => (panduan = false)}>
-			<h4>Pensiun menambah beban, bukan membuka lowongan</h4>
-			<p>Pensiun tidak membuka lowongan atau formasi baru. Saat ASN mencapai batas usia pensiun (BUP), desa dan PUS yang sebelumnya dilayani tetap ada sehingga beban kerjanya menambah beban ASN yang tersisa. Kebiasaan umum: beban itu langsung ditanggung ASN di kecamatan yang sama. Dasbor ini membantu melihat apakah beban tambahan dapat lebih merata dan menguji kemungkinan lain selain menambah beban ke ASN di kecamatan asal, yaitu mengusulkan penempatan beban tambahan ke kecamatan lain. Jumlah formasi tidak bertambah, pegawai aktif tidak dipindahkan, dan kecamatan tujuan ditentukan oleh kekurangan ASN, bukan oleh ada/tidaknya pensiunan di kecamatan tujuan.</p>
-			<h4>1. Baca empat indikator Ringkasan Formasi</h4>
+			<h4>Pindahkan ASN aktif, hitung pensiun lebih dahulu</h4>
+			<p>Setiap kecamatan memiliki kebutuhan minimum ASN. Pensiun sampai tahun terpilih mengurangi ASN yang tersedia. Jika setelah pensiun masih ada ASN lebih banyak daripada kebutuhan minimum, ASN aktif yang berlebih dapat dipindahkan ke kecamatan yang kekurangan. Yang dipindahkan adalah ASN aktif, bukan pegawai yang pensiun. Kecamatan asal tidak boleh turun di bawah kebutuhan minimum setelah dikurangi pensiun dan ASN yang dipindahkan.</p>
+			<h4>1. Baca indikator Ringkasan Formasi</h4>
 			<ul>
-				<li><strong>Kekurangan awal</strong> adalah jumlah formasi yang diperlukan agar setiap kecamatan mencapai kebutuhan minimum sebelum simulasi.</li>
-				<li><strong>Formasi kosong karena pensiun</strong> adalah beban tambahan kerja saat ASN mencapai BUP. <strong>Diisi oleh ASN di kecamatan asal</strong> berarti formasi kosong itu tidak diusulkan ke kecamatan lain. <strong>Diusulkan ke kecamatan lain</strong> dihitung di kecamatan asal; di kecamatan tujuan, formasi yang sama dihitung sebagai <strong>Diterima dari kecamatan lain</strong>.</li>
-				<li><strong>Sisa kekurangan</strong> adalah kekurangan awal dikurangi formasi yang diterima dari kecamatan lain. Angka ini menjadi dasar usulan penambahan formasi/ASN baru.</li>
-				<li><strong>Kekurangan yang teratasi</strong> menunjukkan persentase kekurangan awal yang dapat dipenuhi dari formasi yang diterima dari kecamatan lain. Jika kekurangan awal nol, persentase tidak dihitung.</li>
+				<li><strong>Kekurangan awal</strong> adalah kekurangan ASN pada data K/0 2026 sebelum pensiun dan pemindahan.</li>
+				<li><strong>Kekurangan setelah pensiun</strong> adalah kebutuhan minimum dikurangi ASN tersisa setelah pensiun sampai tahun terpilih. Angkanya bisa lebih besar daripada kekurangan awal karena pensiun mengurangi ASN.</li>
+				<li><strong>Dipindahkan ke kecamatan lain</strong> dihitung di kecamatan asal; <strong>Diterima dari kecamatan lain</strong> dihitung di kecamatan tujuan. <strong>Sisa kekurangan</strong> adalah kekurangan setelah pensiun dikurangi ASN yang diterima.</li>
+				<li><strong>Kekurangan yang teratasi</strong> adalah persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang diterima dari kecamatan lain.</li>
 			</ul>
-			<p>Filter wilayah menyaring hasil simulasi enam provinsi. Jumlah formasi yang diusulkan ke kecamatan lain dan yang diterima dari kecamatan lain bisa berbeda di wilayah terpilih. Peta menandai kecamatan yang perlu verifikasi dengan warna abu-abu.</p>
-			<h4>2. Bandingkan lingkup penempatan</h4>
-			<p>Gunakan filter Lingkup penempatan atau pilih batang grafik. Lingkup Tanpa pengalihan berarti seluruh formasi kosong karena pensiun diisi oleh ASN di kecamatan asal, sesuai kebiasaan umum. Pada lingkup lain, simulasi menguji kemungkinan lain: hanya formasi kosong karena pensiun dari kecamatan dengan kelebihan ASN di atas kebutuhan minimum yang dapat diusulkan ke kecamatan lain. Kelebihan ASN yang tidak disertai pensiun tidak dapat diusulkan ke kecamatan lain dan tidak mengurangi sisa kekurangan.</p>
-			<p>Simulasi mencari tujuan di kabupaten/kota yang sama terlebih dahulu, lalu di provinsi yang sama, lalu di provinsi lain sesuai lingkup penempatan. Jika tidak ada tujuan yang memenuhi syarat, formasi kosong karena pensiun diisi oleh ASN di kecamatan asal. Formasi tidak berpindah dengan sendirinya; yang diuji adalah lokasi penempatan atau usulan penempatan, dan pegawai aktif tidak dipindahkan.</p>
-			<p>Karena pegawai aktif tidak dipindahkan, kelebihan ASN yang tidak disertai formasi kosong karena pensiun hingga batas tahun tetap tinggal di kecamatan asal. Itulah sebabnya pada mode “Sesudah” masih ada kelebihan ASN di beberapa kecamatan sekaligus sisa kekurangan di kecamatan lain; kelebihan tersebut tidak mengurangi sisa kekurangan.</p>
-			<h4>3. Periksa kebutuhan minimum</h4>
-			<p>Gunakan tombol Atur Simulasi untuk menetapkan batas pasangan usia subur (PUS) dan desa/kelurahan per ASN. Bagi jumlah PUS dan jumlah desa/kelurahan dengan batas masing-masing. Bulatkan kedua hasil ke atas dan ambil yang terbesar, paling sedikit satu ASN. Kebutuhan minimum tidak melebihi jumlah desa/kelurahan.</p>
-			<p>Kecamatan mendapat prioritas pengisian jika kebutuhan ASN berdasarkan PUS melebihi jumlah desa/kelurahan. Urutan berikutnya: kecamatan tujuan terdekat dari kecamatan asal, lalu rasio kebutuhan minimum terhadap jumlah ASN, lalu jumlah PUS.</p>
-			<h4>4. Pahami cakupan data</h4>
-			<p>Pada data petugas SIGA (K/0), label PNS mencakup PPPK. Keduanya dihitung sebagai ASN. Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP; pensiun menambah beban ASN yang tersisa. BUP Ahli Madya 60 tahun, Ahli Utama 65 tahun, dan jenjang lain 58 tahun. Tahun 2027 mencakup 146 catatan BUP hingga 2026 yang perlu verifikasi melalui SIASN, termasuk status dan jenjang.</p>
-			<p>Menu Non-ASN membandingkan capaian layanan, usia, pendidikan, dan pelatihan serta menampilkan jumlah desa yang hanya dibina Non-ASN. Data ini mendukung usulan prioritas PPPK dan tidak mengurangi kebutuhan formasi ASN.</p>
-			<p>Kemendukbangga/BKKBN mengusulkan formasi dan berkoordinasi dengan BKN serta KemenPANRB. Setiap usulan memerlukan verifikasi jenjang dan persetujuan. Data CPNS dan Peta Jabatan disajikan terpisah. Tanda — berarti data atau hasil tidak tersedia.</p>
+			<h4>2. Periksa satu kecamatan dan satu tahun</h4>
+			<p>Buka Peta dan Rincian lalu pilih kecamatan. Panel Kemampuan ASN kecamatan menunjukkan ASN tersisa setelah pensiun, status masih mampu atau perlu bantuan, dan dari kecamatan mana bantuan dapat diterima. Tabel kemampuan per tahun memuat pensiun tahun itu, pensiun kumulatif, ASN tersisa, dan status. Kolom Uji skenario dapat diubah, misalnya menjadi 2 pensiun pada tahun terpilih, untuk melihat akibatnya.</p>
+			<p>Contoh: suatu kecamatan memiliki 15 ASN, kebutuhan minimum 5, dan 2 ASN pensiun pada 2027. ASN tersisa 13, masih mampu, dengan kelebihan 8 ASN. Jika ASN tersisa kurang dari kebutuhan minimum, simulasi mencari ASN dari kecamatan yang berlebih pada lingkup pemindahan yang dipilih.</p>
+			<h4>3. Bandingkan lingkup pemindahan</h4>
+			<p><strong>Tanpa pemindahan</strong> berarti tidak ada ASN yang dipindahkan; sisa kekurangan sama dengan kekurangan setelah pensiun. Lingkup lain menguji pemindahan ASN aktif dari kecamatan berlebih ke kecamatan kekurangan secara bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, jarak terdekat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data.</p>
+			<h4>4. Kebutuhan minimum dan cakupan data</h4>
+			<p>Gunakan tombol Atur Simulasi untuk menetapkan batas pasangan usia subur (PUS) dan desa/kelurahan per ASN. Kebutuhan minimum adalah nilai terbesar dari jumlah PUS dibagi batas PUS, jumlah desa/kelurahan dibagi batas desa, dan satu ASN, dibulatkan ke atas, lalu dibatasi jumlah desa/kelurahan. Kecamatan diprioritaskan jika kebutuhan menurut PUS melebihi jumlah desa/kelurahan.</p>
+			<p>Pada data petugas SIGA (K/0), label PNS mencakup PPPK. Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP. BUP Ahli Madya 60 tahun, Ahli Utama 65 tahun, dan jenjang lain 58 tahun. Tahun 2027 mencakup 146 catatan BUP hingga 2026 yang perlu verifikasi melalui SIASN, termasuk status dan jenjang. Data Non-ASN tidak mengurangi kebutuhan formasi ASN. Tanda — berarti data atau hasil tidak tersedia.</p>
 		</Modal>
 	{/if}
 {/if}

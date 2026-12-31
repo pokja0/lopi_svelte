@@ -1,9 +1,11 @@
-// Porting logika murni dari dashboard-shiny/R/data.R (commit 0990b30).
+// Mesin simulasi LOPI PKB versi Svelte.
+// Model: memindahkan ASN aktif dari kecamatan yang masih berlebih setelah
+// memperhitungkan pensiun sampai tahun terpilih ke kecamatan yang kekurangan.
 // Semua fungsi deterministik dan tidak bergantung pada browser.
 
 export const RENTANG_PUS: readonly [number, number] = [700, 2000];
 export const RENTANG_DESA: readonly [number, number] = [1, 10];
-export const LINGKUP_NAMA = ['Tanpa pengalihan', 'Dalam kabupaten/kota', 'Dalam provinsi', 'Antarprovinsi'] as const;
+export const LINGKUP_NAMA = ['Tanpa pemindahan', 'Dalam kabupaten/kota', 'Dalam provinsi', 'Antarprovinsi'] as const;
 export const JALUR = ['Satu kabupaten/kota', 'Lintas kabupaten/kota', 'Lintas provinsi'] as const;
 export const PIHAK = [
 	'Pemda dan OPD',
@@ -14,11 +16,11 @@ export const PIHAK = [
 export const LABEL_FORMASI = {
 	asn: 'ASN tercatat',
 	perlu: 'Kebutuhan minimum',
-	bup: 'Formasi kosong karena pensiun',
-	tetap: 'Diisi oleh ASN di kecamatan asal',
-	alih: 'Diusulkan ke kecamatan lain',
+	pensiun: 'Pensiun s.d. tahun',
+	alih: 'Dipindahkan ke kecamatan lain',
 	masuk: 'Diterima dari kecamatan lain',
 	awal: 'Kekurangan awal',
+	pasca: 'Kekurangan setelah pensiun',
 	sisa: 'Sisa kekurangan'
 } as const;
 
@@ -74,13 +76,16 @@ export interface HasilRow {
 	butuh_pus: number;
 	prioritas: boolean;
 	perlu: number;
-	bup: number;
-	akhir: number;
+	pensiun: number;
+	aktif: number;
 	alih: number;
 	masuk: number;
 	awal: number;
+	pasca: number;
 	sisa: number;
-	tetap: number;
+	lebih_pasca: number;
+	lebih_akhir: number;
+	akhir: number;
 }
 
 export interface Arus {
@@ -142,21 +147,43 @@ export function kebutuhanAsn(row: Pick<Kecamatan, 'pus' | 'desa'>, pus: number, 
 	return { dariPus, dariDesa, minimum, terbatas: dariPus > row.desa };
 }
 
-export function hitung(basis: Kecamatan[], pus: number, desa: number, lingkup: number, tahun: number): Model {
-	if (pus < RENTANG_PUS[0] || pus > RENTANG_PUS[1]) throw new Error(`PUS di luar rentang: ${pus}`);
-	if (desa < RENTANG_DESA[0] || desa > RENTANG_DESA[1]) throw new Error(`Desa di luar rentang: ${desa}`);
-	if (![0, 1, 2, 3].includes(lingkup)) throw new Error(`Lingkup tidak valid: ${lingkup}`);
-	if (tahun < 2027 || tahun > 2031) throw new Error(`Tahun tidak valid: ${tahun}`);
+type KunciPensiun = 'k26' | 'k27' | 'k28' | 'k29' | 'k30' | 'k31';
 
+/** Jumlah pensiun pada satu tahun. Tahun 2027 memasukkan tunggakan BUP hingga 2026. */
+export function pensiunTahun(row: Pick<Kecamatan, KunciPensiun>, tahun: number): number {
+	const kunci = `k${tahun - 2000}` as KunciPensiun;
+	const v = Number(row[kunci]) || 0;
+	return tahun === 2027 ? v + (Number(row.k26) || 0) : v;
+}
+
+/** Jumlah pensiun kumulatif 2027 sampai tahun terpilih. */
+export function pensiunKumulatif(row: Pick<Kecamatan, KunciPensiun>, tahun: number): number {
+	let total = 0;
+	for (let t = 2027; t <= tahun; t++) total += pensiunTahun(row, t);
+	return total;
+}
+
+interface Konteks {
+	n: number;
+	kb: Kebutuhan[];
+	butuh: number[];
+	prioritas: boolean[];
+	pusArr: number[];
+	kab: Int32Array;
+	prov: Int32Array;
+	lon: number[];
+	lat: number[];
+	cosLat: Float64Array;
+}
+
+function siapkanKonteks(basis: Kecamatan[], pus: number, desa: number): Konteks {
 	const n = basis.length;
 	const kb = basis.map((r) => kebutuhanAsn(r, pus, desa));
 	const butuh = kb.map((k) => k.minimum);
 	const prioritas = kb.map((k) => k.terbatas);
-	const stok = basis.map((r) => r.asn);
 	const pusArr = basis.map((r) => r.pus);
 	const lon = basis.map((r) => r.lon);
 	const lat = basis.map((r) => r.lat);
-
 	const kabIdMap = new Map<string, number>();
 	const provIdMap = new Map<string, number>();
 	const kab = new Int32Array(n);
@@ -177,47 +204,48 @@ export function hitung(basis: Kecamatan[], pus: number, desa: number, lingkup: n
 		}
 		prov[i] = pid;
 	}
-
-	const th: number[] = [];
-	for (let t = 2027; t <= tahun; t++) th.push(t);
-	const kolomTahun = th.length + 1;
-	const kurang: Float64Array[] = Array.from({ length: n }, () => new Float64Array(kolomTahun));
-	for (let i = 0; i < n; i++) kurang[i][0] = Math.max(0, butuh[i] - stok[i]);
-	const bup = new Float64Array(n);
-	const arus: Arus[] = [];
-
 	const cosLat = new Float64Array(n);
 	for (let i = 0; i < n; i++) cosLat[i] = Math.cos((lat[i] * Math.PI) / 180);
+	return { n, kb, butuh, prioritas, pusArr, kab, prov, lon, lat, cosLat };
+}
 
-	for (let ti = 0; ti < th.length; ti++) {
-		const thn = th[ti];
-		const kunci = `k${thn - 2000}` as keyof Kecamatan;
-		const asal: number[] = [];
-		for (let i = 0; i < n; i++) {
-			let pensiun = basis[i][kunci] as number;
-			if (ti === 0) pensiun += basis[i].k26;
-			bup[i] += pensiun;
-			const bebas = Math.min(pensiun, Math.max(0, stok[i] - butuh[i]));
-			stok[i] -= bebas;
-			for (let b = 0; b < bebas; b++) asal.push(i);
-		}
-		const m = asal.length;
-		const tujuan = new Int32Array(m).fill(-1);
-		const tahap = new Int32Array(m);
-		for (let j = 1; j <= lingkup; j++) {
-			for (let a = 0; a < m; a++) {
-				if (tujuan[a] !== -1) continue;
-				const s = asal[a];
+function satuHorizon(basis: Kecamatan[], ctx: Konteks, lingkup: number, tahun: number): { d: HasilRow[]; arus: Arus[] } {
+	const { n, kb, butuh, prioritas, pusArr, kab, prov, lon, lat, cosLat } = ctx;
+	const bup = new Float64Array(n);
+	const aktif = new Float64Array(n);
+	const pasca = new Int32Array(n);
+	const lebihPasca = new Int32Array(n);
+	const awal = new Int32Array(n);
+	for (let i = 0; i < n; i++) {
+		const r = basis[i];
+		bup[i] = pensiunKumulatif(r, tahun);
+		aktif[i] = r.asn - bup[i];
+		awal[i] = Math.max(0, butuh[i] - r.asn);
+		const selisih = butuh[i] - aktif[i];
+		pasca[i] = Math.max(0, selisih);
+		lebihPasca[i] = Math.max(0, -selisih);
+	}
+
+	const stok = Float64Array.from(aktif);
+	const sisaDonor = Int32Array.from(lebihPasca);
+	const sisaTujuan = Int32Array.from(pasca);
+	const arus: Arus[] = [];
+
+	for (let j = 1; j <= lingkup; j++) {
+		for (let s = 0; s < n; s++) {
+			let persediaan = sisaDonor[s];
+			if (persediaan <= 0) continue;
+			const dxBase = cosLat[s];
+			const lonS = lon[s];
+			const latS = lat[s];
+			while (persediaan > 0) {
 				let terbaik = -1;
 				let terPrioritas = 0;
 				let terJarak = Infinity;
 				let terRasio = -Infinity;
 				let terPus = -Infinity;
-				const dxBase = cosLat[s];
-				const lonS = lon[s];
-				const latS = lat[s];
 				for (let k = 0; k < n; k++) {
-					if (stok[k] >= butuh[k]) continue;
+					if (sisaTujuan[k] <= 0) continue;
 					if (j === 1 && kab[k] !== kab[s]) continue;
 					if (j === 2 && prov[k] !== prov[s]) continue;
 					const pri = prioritas[k] ? 1 : 0;
@@ -248,18 +276,14 @@ export function hitung(basis: Kecamatan[], pus: number, desa: number, lingkup: n
 						terPus = p;
 					}
 				}
-				if (terbaik >= 0) {
-					tujuan[a] = terbaik;
-					tahap[a] = j;
-					stok[terbaik] += 1;
-				}
+				if (terbaik < 0) break;
+				sisaDonor[s] -= 1;
+				persediaan -= 1;
+				sisaTujuan[terbaik] -= 1;
+				stok[terbaik] += 1;
+				arus.push({ tahun, asal: s, tujuan: terbaik, tahap: j });
 			}
 		}
-		for (let a = 0; a < m; a++) {
-			if (tujuan[a] === -1) stok[asal[a]] += 1;
-			else arus.push({ tahun: thn, asal: asal[a], tujuan: tujuan[a], tahap: tahap[a] });
-		}
-		for (let i = 0; i < n; i++) kurang[i][ti + 1] = Math.max(0, butuh[i] - stok[i]);
 	}
 
 	const alih = new Int32Array(n);
@@ -268,30 +292,60 @@ export function hitung(basis: Kecamatan[], pus: number, desa: number, lingkup: n
 		alih[a.asal] += 1;
 		masuk[a.tujuan] += 1;
 	}
-	const d: HasilRow[] = basis.map((r, i) => ({
-		prov: r.prov,
-		kab: r.kab,
-		kec: r.kec,
-		kode: r.kode,
-		desa: r.desa,
-		pus: r.pus,
-		asn: r.asn,
-		butuh_pus: kb[i].dariPus,
-		prioritas: prioritas[i],
-		perlu: butuh[i],
-		bup: bup[i],
-		akhir: stok[i],
-		alih: alih[i],
-		masuk: masuk[i],
-		awal: kurang[i][0],
-		sisa: kurang[i][kolomTahun - 1],
-		tetap: bup[i] - alih[i]
-	}));
-	return { d, arus, kurang, tahun };
+
+	const d: HasilRow[] = basis.map((r, i) => {
+		const akhir = aktif[i] - alih[i] + masuk[i];
+		return {
+			prov: r.prov,
+			kab: r.kab,
+			kec: r.kec,
+			kode: r.kode,
+			desa: r.desa,
+			pus: r.pus,
+			asn: r.asn,
+			butuh_pus: kb[i].dariPus,
+			prioritas: prioritas[i],
+			perlu: butuh[i],
+			pensiun: bup[i],
+			aktif: aktif[i],
+			alih: alih[i],
+			masuk: masuk[i],
+			awal: awal[i],
+			pasca: pasca[i],
+			sisa: Math.max(0, butuh[i] - akhir),
+			lebih_pasca: lebihPasca[i],
+			lebih_akhir: Math.max(0, akhir - butuh[i]),
+			akhir
+		};
+	});
+	return { d, arus };
+}
+
+export function hitung(basis: Kecamatan[], pus: number, desa: number, lingkup: number, tahun: number): Model {
+	if (pus < RENTANG_PUS[0] || pus > RENTANG_PUS[1]) throw new Error(`PUS di luar rentang: ${pus}`);
+	if (desa < RENTANG_DESA[0] || desa > RENTANG_DESA[1]) throw new Error(`Desa di luar rentang: ${desa}`);
+	if (![0, 1, 2, 3].includes(lingkup)) throw new Error(`Lingkup tidak valid: ${lingkup}`);
+	if (tahun < 2027 || tahun > 2031 || !Number.isInteger(tahun)) throw new Error(`Tahun tidak valid: ${tahun}`);
+
+	const ctx = siapkanKonteks(basis, pus, desa);
+	const th: number[] = [];
+	for (let t = 2027; t <= tahun; t++) th.push(t);
+	const kolomTahun = th.length + 1;
+	const kurang: Float64Array[] = Array.from({ length: ctx.n }, () => new Float64Array(kolomTahun));
+	for (let i = 0; i < ctx.n; i++) kurang[i][0] = Math.max(0, ctx.butuh[i] - basis[i].asn);
+
+	let akhir: { d: HasilRow[]; arus: Arus[] } | null = null;
+	for (let ti = 0; ti < th.length; ti++) {
+		const res = satuHorizon(basis, ctx, lingkup, th[ti]);
+		for (let i = 0; i < ctx.n; i++) kurang[i][ti + 1] = res.d[i].sisa;
+		if (ti === th.length - 1) akhir = res;
+	}
+	return { d: akhir!.d, arus: akhir!.arus, kurang, tahun };
 }
 
 export function ringkas<T extends Record<string, any>>(d: T[], kol: string | string[]): Record<string, any>[] {
 	const cols = Array.isArray(kol) ? kol : [kol];
+	const jumlahKol = ['asn', 'perlu', 'pensiun', 'aktif', 'alih', 'masuk', 'awal', 'pasca', 'sisa', 'lebih_pasca', 'lebih_akhir'];
 	const map = new Map<string, Record<string, any>>();
 	for (const r of d) {
 		const key = cols.map((c) => String(r[c])).join('\u0000');
@@ -299,24 +353,10 @@ export function ringkas<T extends Record<string, any>>(d: T[], kol: string | str
 		if (!z) {
 			z = {};
 			for (const c of cols) z[c] = r[c];
-			z.asn = 0;
-			z.perlu = 0;
-			z.bup = 0;
-			z.tetap = 0;
-			z.alih = 0;
-			z.masuk = 0;
-			z.awal = 0;
-			z.sisa = 0;
+			for (const c of jumlahKol) z[c] = 0;
 			map.set(key, z);
 		}
-		z.asn += r.asn;
-		z.perlu += r.perlu;
-		z.bup += r.bup;
-		z.tetap += r.tetap;
-		z.alih += r.alih;
-		z.masuk += r.masuk;
-		z.awal += r.awal;
-		z.sisa += r.sisa;
+		for (const c of jumlahKol) z[c] += Number(r[c]) || 0;
 	}
 	return [...map.values()];
 }
@@ -329,7 +369,7 @@ export interface ArusKabRow {
 	prov_tujuan: string;
 	tahap: number;
 	arah: string;
-	formasi: number;
+	asn: number;
 }
 
 export function arusKab(model: Model, w: FilterWilayah): ArusKabRow[] {
@@ -354,16 +394,16 @@ export function arusKab(model: Model, w: FilterWilayah): ArusKabRow[] {
 				prov_tujuan: tujuan.prov,
 				tahap: a.tahap,
 				arah,
-				formasi: 0
+				asn: 0
 			};
 			map.set(key, row);
 		}
-		row.formasi += 1;
+		row.asn += 1;
 	}
 	const rows = [...map.values()];
 	rows.sort((a, b) => {
 		if (a.tahun !== b.tahun) return a.tahun - b.tahun;
-		if (a.formasi !== b.formasi) return b.formasi - a.formasi;
+		if (a.asn !== b.asn) return b.asn - a.asn;
 		if (a.dari !== b.dari) return a.dari < b.dari ? -1 : 1;
 		if (a.ke !== b.ke) return a.ke < b.ke ? -1 : 1;
 		return 0;
@@ -377,12 +417,7 @@ export function bupTahunan(
 ): number[][] {
 	const th: number[] = [];
 	for (let t = 2027; t <= tahun; t++) th.push(t);
-	return rows.map((r) =>
-		th.map((yr, i) => {
-			const v = r[`k${yr - 2000}` as keyof typeof r] as number;
-			return i === 0 ? v + r.k26 : v;
-		})
-	);
+	return rows.map((r) => th.map((yr) => pensiunTahun(r, yr)));
 }
 
 export function keputusan(x: Record<string, any>[]): Record<string, any>[] {
@@ -426,4 +461,127 @@ export function urutSisa<T extends { sisa?: number | null; awal?: number | null;
 		const bk = b.kec ?? '';
 		return ak < bk ? -1 : ak > bk ? 1 : 0;
 	});
+}
+
+/** Salin basis dengan mengubah jumlah pensiun pada satu tahun untuk satu kecamatan. */
+export function ubahPensiunTahun(basis: Kecamatan[], kode: string, tahun: number, jumlah: number): Kecamatan[] {
+	if (tahun < 2027 || tahun > 2031) throw new Error(`Tahun tidak valid: ${tahun}`);
+	const nilai = Math.max(0, Math.trunc(jumlah));
+	return basis.map((r) => {
+		if (r.kode !== kode) return r;
+		const o = { ...r };
+		if (tahun === 2027) {
+			o.k26 = 0;
+			o.k27 = nilai;
+		} else {
+			const kunci = `k${tahun - 2000}` as KunciPensiun;
+			o[kunci] = nilai;
+		}
+		return o;
+	});
+}
+
+export interface PendonorRow {
+	kode: string;
+	kecamatan: string;
+	kabupaten_kota: string;
+	provinsi: string;
+	jumlah: number;
+}
+
+export interface KemampuanLingkup {
+	lingkup: number;
+	nama: string;
+	masuk: number;
+	alih: number;
+	sisa: number;
+	lebih_akhir: number;
+	asn_akhir: number | null;
+	pendonor: PendonorRow[];
+	tujuan: PendonorRow[];
+}
+
+export interface KemampuanKecamatan {
+	kode: string;
+	kecamatan: string;
+	kabupaten_kota: string;
+	provinsi: string;
+	tahun: number;
+	asn_tercatat: number;
+	kebutuhan_minimum: number;
+	pensiun_tahun: number;
+	pensiun_kumulatif: number;
+	asn_tersisa: number;
+	pasca: number;
+	lebih_pasca: number;
+	mampu: boolean;
+	status: 'mampu' | 'perlu_bantuan';
+	lingkup: KemampuanLingkup[];
+}
+
+function daftarArus(model: Model, indeks: number, arah: 'masuk' | 'keluar'): PendonorRow[] {
+	const map = new Map<string, PendonorRow>();
+	for (const a of model.arus) {
+		const cocok = arah === 'masuk' ? a.tujuan === indeks : a.asal === indeks;
+		if (!cocok) continue;
+		const lain = model.d[arah === 'masuk' ? a.asal : a.tujuan];
+		if (!lain) continue;
+		const row = map.get(lain.kode) ?? {
+			kode: lain.kode,
+			kecamatan: judul(lain.kec),
+			kabupaten_kota: judul(lain.kab),
+			provinsi: judul(lain.prov),
+			jumlah: 0
+		};
+		row.jumlah += 1;
+		map.set(lain.kode, row);
+	}
+	return [...map.values()].sort((a, b) => (b.jumlah - a.jumlah) || a.kecamatan.localeCompare(b.kecamatan, 'id'));
+}
+
+/** Kemampuan satu kecamatan setelah pensiun dan hasil pemindahan untuk empat lingkup. */
+export function kemampuanKecamatan(
+	target: Kecamatan,
+	pus: number,
+	desa: number,
+	tahun: number,
+	models: Model[]
+): KemampuanKecamatan {
+	const kb = kebutuhanAsn(target, pus, desa);
+	const bup = pensiunKumulatif(target, tahun);
+	const aktif = target.asn - bup;
+	const pasca = Math.max(0, kb.minimum - aktif);
+	const lebihPasca = Math.max(0, aktif - kb.minimum);
+	const lingkup: KemampuanLingkup[] = models.map((model, i) => {
+		const indeks = model.d.findIndex((r) => r.kode === target.kode);
+		const row = indeks >= 0 ? model.d[indeks] : null;
+		return {
+			lingkup: i,
+			nama: LINGKUP_NAMA[i],
+			masuk: row?.masuk ?? 0,
+			alih: row?.alih ?? 0,
+			sisa: row?.sisa ?? pasca,
+			lebih_akhir: row?.lebih_akhir ?? lebihPasca,
+			asn_akhir: row?.akhir ?? aktif,
+			pendonor: indeks >= 0 ? daftarArus(model, indeks, 'masuk') : [],
+			tujuan: indeks >= 0 ? daftarArus(model, indeks, 'keluar') : []
+		};
+	});
+	return {
+		kode: target.kode,
+		kecamatan: judul(target.kec),
+		kabupaten_kota: judul(target.kab),
+		provinsi: judul(target.prov),
+		tahun,
+		asn_tercatat: target.asn,
+		kebutuhan_minimum: kb.minimum,
+		pensiun_tahun: pensiunTahun(target, tahun),
+		pensiun_kumulatif: bup,
+		asn_tersisa: aktif,
+		pasca,
+		lebih_pasca: lebihPasca,
+		mampu: pasca === 0,
+		status: pasca === 0 ? 'mampu' : 'perlu_bantuan',
+		lingkup
+	};
 }

@@ -8,10 +8,10 @@
 	import ChatMarkdown from './ChatMarkdown.svelte';
 
 	const SARAN = [
-		'Berapa sisa kekurangan formasi di Sulawesi Barat?',
+		'Berapa sisa kekurangan ASN di Sulawesi Barat?',
+		'Jika Pamboang ada 2 pensiun pada 2027, masih mampu?',
 		'Kecamatan mana dengan sisa kekurangan terbesar?',
-		'Bandingkan capaian Non-ASN dan ASN',
-		'Berapa desa yang memerlukan petugas pengganti hingga 2029?'
+		'Bandingkan capaian Non-ASN dan ASN'
 	];
 
 	let terbuka = $state(false);
@@ -393,7 +393,7 @@
 				bind:value={input}
 				rows="1"
 				maxlength="2000"
-				placeholder="Tanya tentang formasi, wilayah, Non-ASN…"
+				placeholder="Tanya tentang pemindahan ASN, wilayah, Non-ASN…"
 				aria-label="Pertanyaan untuk Tanya Data"
 				onkeydown={onKeydown}
 				disabled={false}
