@@ -386,7 +386,7 @@
 					</details>
 				{:else}
 					<div class="perubahan">
-						<span>Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN · tersisa {angka(detail.kemampuan.asn_tersisa)} ASN setelah pensiun{#if detail.kemampuan.pasca > 0} · kurang {angka(detail.kemampuan.pasca)} ASN{/if}</span>
+						<span>Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN · tersedia {angka(detail.kemampuan.asn_tersisa)} ASN setelah pensiun</span>
 						{#if detail.kemampuan.mampu}
 							<strong style="color:var(--hijau)">Lebih {angka(detail.kemampuan.lebih_pasca)} ASN</strong>
 						{:else}
@@ -417,7 +417,13 @@
 						{/if}
 					{:else}
 						<div class="keterangan">
-							<i class="bi bi-exclamation-circle"></i>ASN tersisa tidak cukup. Perlu bantuan <strong>{angka(detail.kemampuan.pasca)} ASN</strong> dari kecamatan lain.
+							{#if detail.lingkupAktif && detail.lingkupAktif.masuk > 0 && detail.lingkupAktif.sisa === 0}
+								<i class="bi bi-check-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun, sudah dipenuhi bantuan {angka(detail.lingkupAktif.masuk)} ASN dari kecamatan lain.
+							{:else if detail.lingkupAktif && detail.lingkupAktif.masuk > 0}
+								<i class="bi bi-exclamation-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun; menerima {angka(detail.lingkupAktif.masuk)} ASN, sisa {angka(detail.lingkupAktif.sisa)} ASN.
+							{:else}
+								<i class="bi bi-exclamation-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun dan belum ada bantuan pada lingkup ini.
+							{/if}
 						</div>
 						<h3>Bantuan dari kecamatan lain</h3>
 						{#each detail.kemampuan.lingkup as l}
