@@ -113,7 +113,7 @@ export function hitungSimulasi(args: any = {}) {
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		sumber: 'Simulasi LOPI PKB atas agregat SIGA K/0 23 Desember 2026',
 		batasan: 'Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP; verifikasi status, jenjang, dan BUP melalui SIASN.',
-		kerangka: 'Pensiun tidak membuka lowongan/formasi baru, tetapi menambah beban kerja ASN yang tersisa. Kebiasaan umum: beban tambahan ditanggung ASN di kecamatan asal. Simulasi menguji kemungkinan pemerataan dengan mengusulkan penempatan beban tambahan ke kecamatan lain; pegawai aktif tidak dipindahkan.'
+		kerangka: 'Pensiun tidak membuka lowongan/formasi baru, tetapi menambah beban kerja ASN yang tersisa. Kebiasaan umum: beban tambahan ditanggung ASN di kecamatan asal. Simulasi menguji kemungkinan pemerataan dengan mengusulkan penempatan formasi kosong karena pensiun ke kecamatan lain; pegawai aktif tidak dipindahkan.'
 	};
 	const nVerif = f.lok.filter((r) => r.verifikasi !== '').length;
 	if (!hasil.length) {
@@ -156,9 +156,9 @@ export function hitungSimulasi(args: any = {}) {
 			kebutuhan_minimum: perlu,
 			kekurangan_awal: awal,
 			diusulkan_ke_kecamatan_lain: alih,
-			ditanggung_asn_di_kecamatan_asal: tetap,
+			diisi_oleh_asn_di_kecamatan_asal: tetap,
 			diterima_dari_kecamatan_lain: masuk,
-			beban_tambahan_karena_pensiun: bup,
+			formasi_kosong_karena_pensiun: bup,
 			sisa_kekurangan: sisa,
 			kecamatan_kekurangan_awal: hasil.filter((r) => r.awal > 0).length,
 			kecamatan_masih_kekurangan: hasil.filter((r) => r.sisa > 0).length,
@@ -200,8 +200,8 @@ export function rincianKecamatan(args: any = {}) {
 		asn_tercatat: sumber.asn,
 		pus: sumber.pus,
 		desa_kelurahan: sumber.desa,
-		beban_tambahan_karena_pensiun_hingga_tahun: bup.reduce((s, v) => s + v, 0),
-		beban_tambahan_per_tahun: tahunBup,
+		formasi_kosong_karena_pensiun_hingga_tahun: bup.reduce((s, v) => s + v, 0),
+		bup_per_tahun: tahunBup,
 		sumber: 'SIGA K/0 23 Desember 2026; simulasi LOPI PKB'
 	};
 	if (sumber.verifikasi !== '') {
@@ -228,7 +228,7 @@ export function rincianKecamatan(args: any = {}) {
 			kebutuhan_minimum: row.perlu,
 			kekurangan_awal: row.awal,
 			diusulkan_ke_kecamatan_lain: row.alih,
-			ditanggung_asn_di_kecamatan_asal: row.tetap,
+			diisi_oleh_asn_di_kecamatan_asal: row.tetap,
 			diterima_dari_kecamatan_lain: row.masuk,
 			sisa_kekurangan: row.sisa,
 			asn_setelah_simulasi: row.akhir,
@@ -265,7 +265,7 @@ export function peringkatWilayah(args: any = {}) {
 		tingkat, urut_menurut: ukuran, batas,
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		daftar: r,
-		catatan: 'Diurutkan dari nilai terbesar. Beban tambahan yang diusulkan ke kecamatan lain dihitung di kecamatan asal; beban tambahan yang diterima dari kecamatan lain dihitung di kecamatan tujuan.'
+		catatan: 'Diurutkan dari nilai terbesar. Formasi kosong karena pensiun yang diusulkan ke kecamatan lain dihitung di kecamatan asal; yang diterima dari kecamatan lain dihitung di kecamatan tujuan.'
 	};
 }
 
@@ -314,8 +314,8 @@ export function statistikPetugas(args: any = {}) {
 			kecamatan_perlu_verifikasi: f.lok.filter((r) => r.verifikasi !== '').length,
 			petugas_tercatat_k0: p.total,
 			petugas_non_asn_k0: p.non,
-			beban_tambahan_perlu_verifikasi: p.total ? p.periksa : null,
-			total_beban_tambahan_karena_pensiun_hingga_2031: totalPensiun,
+			formasi_perlu_verifikasi: p.total ? p.periksa : null,
+			total_formasi_kosong_karena_pensiun_hingga_2031: totalPensiun,
 			desa_tercocokkan: jumlah(mutu, 'tersambung'),
 			desa_terpilih: jumlah(f.lok, 'desa'),
 			desa_belum_terhubung: jumlah(mutu, 'belum'),

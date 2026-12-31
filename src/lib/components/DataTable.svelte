@@ -10,7 +10,8 @@
 		searchable = true,
 		rowClass = null,
 		cellClass = null,
-		emptyText = 'Tidak ada hasil untuk pilihan ini.'
+		emptyText = 'Tidak ada hasil untuk pilihan ini.',
+		totalRow = null
 	} = $props();
 
 	let q = $state('');
@@ -129,6 +130,15 @@
 					{/each}
 				{/if}
 			</tbody>
+			{#if totalRow}
+				<tfoot>
+					<tr class="baris-total">
+						{#each columns as c}
+							<td class={c.align === 'right' ? 'num' : ''}>{tampil(totalRow, c)}</td>
+						{/each}
+					</tr>
+				</tfoot>
+			{/if}
 		</table>
 	</div>
 	<div class="dt-bawah">

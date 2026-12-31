@@ -189,6 +189,14 @@
 		{ key: 'asn', label: LABEL_FORMASI.asn, align: 'right' },
 		{ key: 'perlu', label: LABEL_FORMASI.perlu, align: 'right' }
 	]);
+	const totalWilayah = $derived({
+		wilayah: 'Total',
+		awal: barisWilayah.reduce((s, r) => s + r.awal, 0),
+		masuk: barisWilayah.reduce((s, r) => s + r.masuk, 0),
+		sisa: barisWilayah.reduce((s, r) => s + r.sisa, 0),
+		asn: barisWilayah.reduce((s, r) => s + r.asn, 0),
+		perlu: barisWilayah.reduce((s, r) => s + r.perlu, 0)
+	});
 
 	// --- Panel jalur penempatan ---
 	const jalur = $derived.by(() => {
@@ -483,8 +491,8 @@
 				</div>
 				<div class="kumpulan keputusan-tiga">
 					<Kpi label={LABEL_FORMASI.awal} value={angka(ring.awal)} sub="{angka(ring.nAwal)} kecamatan" icon="bi-people" tone="biru" hint="Formasi yang diperlukan agar setiap kecamatan mencapai kebutuhan minimum sebelum simulasi." />
-					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="dari {angka(ring.bup)} beban tambahan karena pensiun" icon="bi-arrow-left-right" tone="emas" hint="Beban tambahan karena pensiun yang diusulkan ke kecamatan lain, dihitung di kecamatan asal." />
-					<Kpi label={LABEL_TERATASI} value={persen(ring.awal - ring.sisa, ring.awal)} sub={ring.awal > 0 ? `${angka(ring.awal - ring.sisa)} dari ${angka(ring.awal)} terpenuhi` : 'Tidak ada kekurangan awal'} icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan awal yang dapat dipenuhi dari beban tambahan yang diterima dari kecamatan lain; — bila kekurangan awal nol." />
+					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="dari {angka(ring.bup)} formasi kosong karena pensiun" icon="bi-arrow-left-right" tone="emas" hint="Formasi kosong karena pensiun yang diusulkan ke kecamatan lain, dihitung di kecamatan asal." />
+					<Kpi label={LABEL_TERATASI} value={persen(ring.awal - ring.sisa, ring.awal)} sub={ring.awal > 0 ? `${angka(ring.awal - ring.sisa)} dari ${angka(ring.awal)} terpenuhi` : 'Tidak ada kekurangan awal'} icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan awal yang dapat dipenuhi dari formasi kosong karena pensiun yang diterima dari kecamatan lain; — bila kekurangan awal nol." />
 				</div>
 			</div>
 		</div>
@@ -512,7 +520,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: hasil lingkup tanpa pemerataan, yaitu semua beban tambahan karena pensiun ditanggung ASN di kecamatan asal.">
+		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: hasil lingkup tanpa pengalihan, yaitu semua formasi kosong karena pensiun diisi oleh ASN di kecamatan asal.">
 			{#if kosongVerifikasi || !opsiTren}
 				<div class="chart-kosong" style="height:201px">Wilayah perlu verifikasi</div>
 			{:else}
@@ -533,18 +541,18 @@
 				</button>
 			{/snippet}
 			{#if !kosongVerifikasi}
-				<DataTable columns={kolomWilayah} rows={barisWilayah} pageSizeDefault={6} pageSizes={[6, 12, 24]} cellClass={(r, c) => (c.key === 'sisa' && r.sisa > 0 ? 'sisa-ada' : '')} />
+				<DataTable columns={kolomWilayah} rows={barisWilayah} totalRow={totalWilayah} pageSizeDefault={6} pageSizes={[6, 12, 24]} cellClass={(r, c) => (c.key === 'sisa' && r.sisa > 0 ? 'sisa-ada' : '')} />
 				<div class="keterangan">{LABEL_FORMASI.perlu} {angka(jumlah(d, 'perlu'))} ASN · {angka(jumlah(d, 'asn'))} ASN tercatat</div>
 			{:else}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
 			{/if}
 		</Panel>
 
-		<Panel title="Pembagian beban tambahan karena pensiun" hint="Pensiun menambah beban, bukan membuka lowongan. Beban tambahan karena pensiun di kecamatan asal ditanggung ASN di kecamatan asal atau diusulkan ke kecamatan lain.">
+		<Panel title="Penempatan formasi kosong karena pensiun" hint="Pensiun menambah beban, bukan membuka lowongan. Formasi kosong karena pensiun di kecamatan asal diisi oleh ASN di kecamatan asal atau diusulkan ke kecamatan lain.">
 			{#if kosongVerifikasi}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
 			{:else}
-				<div class="rincian-total"><span>Beban tambahan karena pensiun di wilayah asal</span><strong>{angka(jalur.b)}</strong></div>
+				<div class="rincian-total"><span>Formasi kosong karena pensiun di wilayah asal</span><strong>{angka(jalur.b)}</strong></div>
 				<div class="isi-bar">
 					<div style="width:{100 * jalur.t / Math.max(1, jalur.b)}%;background:{WARNA.abu}"></div>
 					<div style="width:{100 * (jalur.b - jalur.t) / Math.max(1, jalur.b)}%;background:{WARNA.biru}"></div>
@@ -560,8 +568,8 @@
 						<strong>{angka(jalur.n[j])}</strong>
 					</div>
 				{/each}
-				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} beban tambahan diterima dari kecamatan lain</div>
-				<div class="keterangan"><i class="bi bi-info-circle"></i>Beban tambahan karena pensiun yang diusulkan ke kecamatan lain hanya berasal dari kelebihan ASN di atas kebutuhan minimum kecamatan asal sehingga tidak menambah kekurangan di kecamatan asal. Kecamatan tujuan tidak perlu memiliki pensiunan; syaratnya kekurangan ASN. Sisa kekurangan menjadi dasar usulan penambahan formasi/ASN baru.</div>
+				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} formasi kosong diterima dari kecamatan lain</div>
+				<div class="keterangan"><i class="bi bi-info-circle"></i>Formasi kosong karena pensiun yang diusulkan ke kecamatan lain hanya berasal dari kelebihan ASN di atas kebutuhan minimum kecamatan asal sehingga tidak menambah kekurangan di kecamatan asal. Kecamatan tujuan tidak perlu memiliki pensiunan; syaratnya kekurangan ASN. Sisa kekurangan menjadi dasar usulan penambahan formasi/ASN baru.</div>
 			{/if}
 		</Panel>
 	</div>
@@ -623,8 +631,8 @@
 	</Panel>
 
 	<Panel
-		title="Asal dan tujuan pemerataan beban"
-		hint="Lebar pita menunjukkan jumlah beban tambahan karena pensiun yang diusulkan penempatannya dari wilayah asal ke wilayah tujuan."
+		title="Asal dan tujuan usulan penempatan formasi"
+		hint="Lebar pita menunjukkan jumlah formasi kosong karena pensiun yang diusulkan penempatannya dari wilayah asal ke wilayah tujuan."
 		cls="penuh"
 	>
 		{#snippet action()}
@@ -650,10 +658,10 @@
 		{#if sankeyView !== 'tabel'}
 			{#if dataSankey && opsiSankey}
 				<div class="sankey-gulir">
-					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey asal dan tujuan pemerataan beban" />
+					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey asal dan tujuan usulan penempatan formasi" />
 				</div>
 			{:else}
-				<div class="chart-kosong" style="height:480px">Tidak ada usulan pemerataan beban ke kecamatan lain pada wilayah ini</div>
+				<div class="chart-kosong" style="height:480px">Tidak ada usulan penempatan formasi ke kecamatan lain pada wilayah ini</div>
 			{/if}
 		{/if}
 
@@ -661,11 +669,11 @@
 			<div class="keterangan">{PESAN_TANPA_USULAN}</div>
 		{:else}
 			<div class="keterangan">
-				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.formasi)} dari {angka(dataSankey.total)} usulan pemerataan beban tambahan karena pensiun di Sulawesi berasal dari atau ditujukan ke wilayah ini. Beban tambahan yang ditanggung ASN di kecamatan asal ({angka(jumlah(app.model?.d ?? [], 'tetap'))}) tidak ditampilkan.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir di dalam diagram untuk melihat seluruh wilayah.' : ''}
+				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.formasi)} dari {angka(dataSankey.total)} usulan penempatan formasi kosong karena pensiun di Sulawesi berasal dari atau ditujukan ke wilayah ini. Formasi kosong yang diisi oleh ASN di kecamatan asal ({angka(jumlah(app.model?.d ?? [], 'tetap'))}) tidak ditampilkan.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir di dalam diagram untuk melihat seluruh wilayah.' : ''}
 			</div>
 			{#if sankeyView === 'tabel'}
 				<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
-				<div class="keterangan">Tabel lengkap · {angka(dataSankey.tabel.length)} pasangan asal–tujuan · total {angka(dataSankey.formasi)} beban tambahan · tingkat {dataSankey.nama_tingkat}.</div>
+				<div class="keterangan">Tabel lengkap · {angka(dataSankey.tabel.length)} pasangan asal–tujuan · total {angka(dataSankey.formasi)} formasi · tingkat {dataSankey.nama_tingkat}.</div>
 			{/if}
 		{/if}
 	</Panel>

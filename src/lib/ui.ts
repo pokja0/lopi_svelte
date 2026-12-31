@@ -28,7 +28,7 @@ export const MODE_SIMULASI = [
 ];
 
 export const PESAN_VERIFIKASI = 'Wilayah perlu verifikasi. Lihat Peta dan Rincian.';
-export const PESAN_TANPA_USULAN = 'Tidak ada usulan pemerataan beban tambahan dari atau ke wilayah terpilih.';
+export const PESAN_TANPA_USULAN = 'Tidak ada usulan penempatan formasi kosong dari atau ke wilayah terpilih.';
 export const LABEL_TERATASI = 'Kekurangan yang teratasi';
 export const LABEL_TANPA_CATATAN = 'Belum ada catatan petugas di K/0';
 export const LABEL_TANPA_NONASN = 'Belum ada catatan petugas Non-ASN di K/0';

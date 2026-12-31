@@ -3,7 +3,7 @@
 
 export const RENTANG_PUS: readonly [number, number] = [700, 2000];
 export const RENTANG_DESA: readonly [number, number] = [1, 10];
-export const LINGKUP_NAMA = ['Tanpa pemerataan', 'Dalam kabupaten/kota', 'Dalam provinsi', 'Antarprovinsi'] as const;
+export const LINGKUP_NAMA = ['Tanpa pengalihan', 'Dalam kabupaten/kota', 'Dalam provinsi', 'Antarprovinsi'] as const;
 export const JALUR = ['Satu kabupaten/kota', 'Lintas kabupaten/kota', 'Lintas provinsi'] as const;
 export const PIHAK = [
 	'Pemda dan OPD',
@@ -14,8 +14,8 @@ export const PIHAK = [
 export const LABEL_FORMASI = {
 	asn: 'ASN tercatat',
 	perlu: 'Kebutuhan minimum',
-	bup: 'Beban tambahan karena pensiun',
-	tetap: 'Ditanggung ASN di kecamatan asal',
+	bup: 'Formasi kosong karena pensiun',
+	tetap: 'Diisi oleh ASN di kecamatan asal',
 	alih: 'Diusulkan ke kecamatan lain',
 	masuk: 'Diterima dari kecamatan lain',
 	awal: 'Kekurangan awal',

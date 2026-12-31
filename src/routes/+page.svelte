@@ -1,4 +1,4 @@
-﻿<script>
+<script>
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import { asset } from '$app/paths';
@@ -14,9 +14,16 @@
 	import Analisis from '../lib/menus/Analisis.svelte';
 	import NonAsn from '../lib/menus/NonAsn.svelte';
 
+	import { pasangTooltipGlobal } from '../lib/tooltip';
+
 	let menuTerbuka = $state(false);
 	let popover = $state(false);
 	let panduan = $state(false);
+
+	onMount(() => {
+		const bersihTooltip = pasangTooltipGlobal();
+		return () => bersihTooltip?.();
+	});
 
 	onMount(async () => {
 		app.bacaUrl();
@@ -254,15 +261,15 @@
 			<p>Pensiun tidak membuka lowongan atau formasi baru. Saat ASN mencapai batas usia pensiun (BUP), desa dan PUS yang sebelumnya dilayani tetap ada sehingga beban kerjanya menambah beban ASN yang tersisa. Kebiasaan umum: beban itu langsung ditanggung ASN di kecamatan yang sama. Dasbor ini membantu melihat apakah beban tambahan dapat lebih merata dan menguji kemungkinan lain selain menambah beban ke ASN di kecamatan asal, yaitu mengusulkan penempatan beban tambahan ke kecamatan lain. Jumlah formasi tidak bertambah, pegawai aktif tidak dipindahkan, dan kecamatan tujuan ditentukan oleh kekurangan ASN, bukan oleh ada/tidaknya pensiunan di kecamatan tujuan.</p>
 			<h4>1. Baca empat indikator Ringkasan Formasi</h4>
 			<ul>
-				<li><strong>Kekurangan awal</strong> adalah jumlah ASN/formasi yang diperlukan agar setiap kecamatan mencapai kebutuhan minimum sebelum simulasi.</li>
-				<li><strong>Beban tambahan karena pensiun</strong> adalah tambahan beban kerja saat ASN mencapai BUP. <strong>Ditanggung ASN di kecamatan asal</strong> berarti beban itu tidak diusulkan ke kecamatan lain. <strong>Diusulkan ke kecamatan lain</strong> dihitung di kecamatan asal; di kecamatan tujuan, beban yang sama dihitung sebagai <strong>Diterima dari kecamatan lain</strong>.</li>
-				<li><strong>Sisa kekurangan</strong> adalah kekurangan awal dikurangi beban tambahan yang diterima dari kecamatan lain. Angka ini menjadi dasar usulan penambahan formasi/ASN baru.</li>
-				<li><strong>Kekurangan yang teratasi</strong> menunjukkan persentase kekurangan awal yang dapat dipenuhi dari beban tambahan yang diterima dari kecamatan lain. Jika kekurangan awal nol, persentase tidak dihitung.</li>
+				<li><strong>Kekurangan awal</strong> adalah jumlah formasi yang diperlukan agar setiap kecamatan mencapai kebutuhan minimum sebelum simulasi.</li>
+				<li><strong>Formasi kosong karena pensiun</strong> adalah beban tambahan kerja saat ASN mencapai BUP. <strong>Diisi oleh ASN di kecamatan asal</strong> berarti formasi kosong itu tidak diusulkan ke kecamatan lain. <strong>Diusulkan ke kecamatan lain</strong> dihitung di kecamatan asal; di kecamatan tujuan, formasi yang sama dihitung sebagai <strong>Diterima dari kecamatan lain</strong>.</li>
+				<li><strong>Sisa kekurangan</strong> adalah kekurangan awal dikurangi formasi yang diterima dari kecamatan lain. Angka ini menjadi dasar usulan penambahan formasi/ASN baru.</li>
+				<li><strong>Kekurangan yang teratasi</strong> menunjukkan persentase kekurangan awal yang dapat dipenuhi dari formasi yang diterima dari kecamatan lain. Jika kekurangan awal nol, persentase tidak dihitung.</li>
 			</ul>
-			<p>Filter wilayah menyaring hasil simulasi enam provinsi. Jumlah beban tambahan yang diusulkan ke kecamatan lain dan yang diterima dari kecamatan lain bisa berbeda di wilayah terpilih. Peta menandai kecamatan yang perlu verifikasi dengan warna abu-abu.</p>
+			<p>Filter wilayah menyaring hasil simulasi enam provinsi. Jumlah formasi yang diusulkan ke kecamatan lain dan yang diterima dari kecamatan lain bisa berbeda di wilayah terpilih. Peta menandai kecamatan yang perlu verifikasi dengan warna abu-abu.</p>
 			<h4>2. Bandingkan lingkup penempatan</h4>
-			<p>Gunakan filter Lingkup penempatan atau pilih batang grafik. Lingkup Tanpa pemerataan berarti seluruh beban tambahan karena pensiun ditanggung ASN di kecamatan asal, sesuai kebiasaan umum. Pada lingkup lain, simulasi menguji kemungkinan lain: hanya beban tambahan karena pensiun dari kecamatan dengan kelebihan ASN di atas kebutuhan minimum yang dapat diusulkan ke kecamatan lain. Kelebihan ASN yang tidak disertai pensiun tidak dapat diusulkan ke kecamatan lain dan tidak mengurangi sisa kekurangan.</p>
-			<p>Simulasi mencari tujuan di kabupaten/kota yang sama terlebih dahulu, lalu di provinsi yang sama, lalu di provinsi lain sesuai lingkup penempatan. Jika tidak ada tujuan yang memenuhi syarat, beban tambahan ditanggung ASN di kecamatan asal. Beban tambahan tidak berpindah dengan sendirinya; yang diuji adalah lokasi penanggung beban atau usulan penempatan, dan pegawai aktif tidak dipindahkan.</p>
+			<p>Gunakan filter Lingkup penempatan atau pilih batang grafik. Lingkup Tanpa pengalihan berarti seluruh formasi kosong karena pensiun diisi oleh ASN di kecamatan asal, sesuai kebiasaan umum. Pada lingkup lain, simulasi menguji kemungkinan lain: hanya formasi kosong karena pensiun dari kecamatan dengan kelebihan ASN di atas kebutuhan minimum yang dapat diusulkan ke kecamatan lain. Kelebihan ASN yang tidak disertai pensiun tidak dapat diusulkan ke kecamatan lain dan tidak mengurangi sisa kekurangan.</p>
+			<p>Simulasi mencari tujuan di kabupaten/kota yang sama terlebih dahulu, lalu di provinsi yang sama, lalu di provinsi lain sesuai lingkup penempatan. Jika tidak ada tujuan yang memenuhi syarat, formasi kosong karena pensiun diisi oleh ASN di kecamatan asal. Formasi tidak berpindah dengan sendirinya; yang diuji adalah lokasi penempatan atau usulan penempatan, dan pegawai aktif tidak dipindahkan.</p>
 			<h4>3. Periksa kebutuhan minimum</h4>
 			<p>Gunakan tombol Atur Simulasi untuk menetapkan batas pasangan usia subur (PUS) dan desa/kelurahan per ASN. Bagi jumlah PUS dan jumlah desa/kelurahan dengan batas masing-masing. Bulatkan kedua hasil ke atas dan ambil yang terbesar, paling sedikit satu ASN. Kebutuhan minimum tidak melebihi jumlah desa/kelurahan.</p>
 			<p>Kecamatan mendapat prioritas pengisian jika kebutuhan ASN berdasarkan PUS melebihi jumlah desa/kelurahan. Urutan berikutnya: kecamatan tujuan terdekat dari kecamatan asal, lalu rasio kebutuhan minimum terhadap jumlah ASN, lalu jumlah PUS.</p>

@@ -325,9 +325,19 @@ i.bi { line-height: 1; }
 .info {
 	display: inline-flex; align-items: center; justify-content: center;
 	border: 0; background: transparent; color: #71839f; padding: 0; min-width: 16px; flex-shrink: 0;
-	font-size: 14px;
+	font-size: 14px; cursor: pointer;
 }
-.info:hover, .info:focus { color: var(--brand); }
+.info:hover, .info:focus-visible { color: var(--brand); }
+.info-tip {
+	position: fixed; z-index: 2500; max-width: 300px;
+	background: var(--deep); color: #fff; border-radius: 9px;
+	padding: 9px 11px; font-size: 13px; font-weight: 400; line-height: 1.45;
+	box-shadow: 0 12px 34px #0b1a3a40, 0 2px 8px #0b1a3a33;
+	opacity: 0; transform: translateY(3px);
+	transition: opacity 0.13s ease, transform 0.13s ease;
+	pointer-events: none;
+}
+.info-tip.tampil { opacity: 1; transform: translateY(0); }
 .panel-aksi { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .blok.card > .card-body {
 	padding: 14px var(--tepi) 18px; display: flex; flex-direction: column; gap: 10px;
@@ -544,6 +554,14 @@ i.bi { line-height: 1; }
 .dt-table tbody tr:hover td { background: #f6f9fd; }
 .dt-table td.num { text-align: right; white-space: nowrap; }
 .dt-table td.sisa-ada { color: var(--jingga); font-weight: 650; }
+.dt-table tfoot td {
+	background: var(--latar); color: var(--deep); font-weight: 650;
+	border-top: 1px solid var(--line); border-bottom: 0; padding: 9px 11px;
+}
+.dt-table tfoot td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 650px) {
+	.dt-table tfoot td:first-child { position: sticky; left: 0; z-index: 1; background: var(--latar); box-shadow: 1px 0 var(--line); }
+}
 .dt-bawah {
 	display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
 	font-size: 13px; color: var(--muted); padding-top: 9px;
