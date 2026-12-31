@@ -576,7 +576,7 @@
 
 	<Panel
 		title="Kekurangan dan kelebihan menurut wilayah"
-		hint="“Sebelum” = kekurangan awal; “Sesudah” = sisa kekurangan. Delapan wilayah terbesar tiap sisi; pilih Tabel lengkap untuk semua wilayah."
+		hint="“Sebelum” = kekurangan awal; “Sesudah” = sisa kekurangan. Delapan wilayah terbesar tiap sisi; pilih Tabel lengkap untuk semua wilayah. Kelebihan ASN sesudah simulasi adalah sisa kelebihan yang tidak disertai formasi kosong karena pensiun; pegawai aktif tidak dipindahkan."
 		cls="penuh"
 	>
 		{#snippet action()}
@@ -623,6 +623,11 @@
 			<div class="keterangan">
 				{dataDivergen.label} · Tingkat {dataDivergen.nama_tingkat} · {#if divergenView === 'tabel'}Tabel lengkap · {/if}{LABEL_FORMASI[dataDivergen.mode]} {angka(dataDivergen.total_kurang)} formasi di {angka(dataDivergen.n_kurang)} {satuan} · Kelebihan ASN {angka(dataDivergen.total_lebih)} orang di {angka(dataDivergen.n_lebih)} {satuan}.
 			</div>
+			{#if modeLebih === 'akhir'}
+				<div class="keterangan">
+					<i class="bi bi-info-circle"></i>Kelebihan ASN sesudah simulasi adalah sisa kelebihan yang tidak disertai formasi kosong karena pensiun hingga {app.periode}. Simulasi tidak memindahkan pegawai aktif dan tidak mengusulkan kelebihan ASN tanpa pensiun, sehingga kelebihan itu tetap ada dan tidak mengurangi sisa kekurangan di kecamatan lain.
+				</div>
+			{/if}
 			{#if divergenView === 'tabel'}
 				<DataTable columns={kolomDivergen} rows={dataDivergen.tabel} pageSizeDefault={10} />
 				<div class="keterangan">Tabel lengkap · {angka(dataDivergen.tabel.length)} {satuan}</div>
