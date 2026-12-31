@@ -227,14 +227,6 @@
 		setTimeout(() => document.querySelector('.kendali-tabel')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
 	}
 
-	const catatanJenis = $derived(
-		{
-			kab: 'Total kecamatan dalam simulasi.',
-			kec: 'ASN dan pensiun mengikuti K/0. Tanda — berarti perlu verifikasi.',
-			cek: 'Empat catatan pensiun perlu verifikasi.'
-		}[jenis]
-	);
-
 	const kolomKab = [
 		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
 		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
@@ -465,7 +457,6 @@
 
 					<h3>Kemampuan per tahun</h3>
 					<PlainTable columns={kolomTahunDetail} rows={detail.barisTahun} cls="tabel-tahun-kec" />
-					<div class="keterangan">* 2027 termasuk BUP hingga 2026.</div>
 
 					<details class="rincian-lipat">
 						<summary>Cara menghitung kebutuhan minimum</summary>
@@ -529,8 +520,5 @@
 		{:else}
 			<PlainTable columns={kolomTabel} rows={potongan} />
 		{/if}
-		<div class="keterangan">{catatanJenis}</div>
 	</Panel>
-
-	<div class="keterangan">Batas wilayah: cahyadsn/wilayah_boundaries · ardian28/GeoJson-Indonesia-38-Provinsi (MIT).</div>
 </div>

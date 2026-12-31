@@ -421,11 +421,6 @@
 		<div class="keterangan"><i class="bi bi-info-circle"></i>{LABEL_TANPA_CATATAN}</div>
 	{:else if ringkas.nNon === 0}
 		<div class="keterangan"><i class="bi bi-info-circle"></i>{LABEL_TANPA_NONASN}</div>
-	{:else}
-		<div class="catatan-pppk">
-			<p><strong>Non-ASN sebagai kandidat prioritas PPPK.</strong> Non-ASN {persen(ringkas.nNon, ringkas.total)} dari {angka(ringkas.total)} petugas K/0 di wilayah ini ({angka(ringkas.nNon)} orang), median usia {Number.isNaN(ringkas.medNon) ? '—' : `${angka(ringkas.medNon, 1)} tahun`}, {persen(ringkas.d3Non, ringkas.nNon)} berpendidikan D3 ke atas ({angka(ringkas.d3Non)} orang), dan KIP/Konseling tercatat {persen(ringkas.kipNon, ringkas.nNon)}.{ringkas.desaNon > 0 ? ` Sebanyak ${angka(ringkas.desaNon)} desa hanya dibina Non-ASN (${angka(ringkas.mandiri)} PUS pada Juni 2026).` : ''}</p>
-			<p>Data ini mendukung usulan prioritas PPPK dan tidak mengurangi kebutuhan formasi ASN.</p>
-		</div>
 	{/if}
 
 	<Panel
@@ -460,7 +455,6 @@
 				{/each}
 			</div>
 		{/if}
-		<div class="keterangan">{catatanCapaian}</div>
 	</Panel>
 
 	<div class="pasang atas">
@@ -473,7 +467,6 @@
 			{:else}
 				<EChart option={opsiUsia} height={320} ariaLabel="Usia petugas Non-ASN dan ASN" />
 			{/if}
-			<div class="keterangan">{catatanUsia}</div>
 		</Panel>
 
 		<Panel
@@ -485,7 +478,6 @@
 			{:else}
 				<EChart option={opsiKeahlian} height={320} ariaLabel="Pendidikan dan pelatihan Non-ASN dan ASN" />
 			{/if}
-			<div class="keterangan">{catatanKeahlian}</div>
 		</Panel>
 	</div>
 
@@ -507,7 +499,6 @@
 			<div class="kosong"><i class="bi bi-info-circle"></i><span>Data Non-ASN tidak tersedia untuk wilayah ini.</span></div>
 		{:else}
 			<DataTable columns={kolomTabel} rows={tabelData} pageSizeDefault={10} />
-			<div class="keterangan">{angka(tabelData.length)} {satuanTingkat} · SIGA K/0 23 Des 2026.</div>
 		{/if}
 	</Panel>
 </div>

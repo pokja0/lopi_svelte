@@ -581,7 +581,6 @@
 			{/snippet}
 			{#if !kosongVerifikasi}
 				<DataTable columns={kolomWilayah} rows={barisWilayah} totalRow={totalWilayah} pageSizeDefault={6} pageSizes={[6, 12, 24]} cellClass={(r, c) => (c.key === 'sisa' && r.sisa > 0 ? 'sisa-ada' : '')} />
-				<div class="keterangan">{LABEL_FORMASI.perlu} {angka(jumlah(d, 'perlu'))} ASN · {angka(jumlah(d, 'asn'))} ASN tercatat · {angka(ring.pensiun)} pensiun</div>
 			{:else}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
 			{/if}
@@ -609,7 +608,6 @@
 						<strong>{angka(jalur.n[j])}</strong>
 					</div>
 				{/each}
-				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} ASN diterima dari kecamatan lain</div>
 			{/if}
 		</Panel>
 	</div>
@@ -660,17 +658,8 @@
 					<div class="chart-kosong" style="height:540px">Tidak ada kekurangan atau kelebihan pada wilayah ini</div>
 				{/if}
 			{/if}
-			<div class="keterangan">
-				{dataDivergen.label} · Tingkat {dataDivergen.nama_tingkat} · {#if divergenView === 'tabel'}Tabel lengkap · {/if}{LABEL_FORMASI[dataDivergen.mode]} {angka(dataDivergen.total_kurang)} ASN di {angka(dataDivergen.n_kurang)} {satuan} · Kelebihan ASN {angka(dataDivergen.total_lebih)} orang di {angka(dataDivergen.n_lebih)} {satuan}.
-			</div>
-			{#if modeLebih === 'sisa'}
-				<div class="keterangan">
-					<i class="bi bi-info-circle"></i>Sisa kelebihan belum tersalurkan karena lingkup pemindahan atau tujuan tidak terjangkau.
-				</div>
-			{/if}
 			{#if divergenView === 'tabel'}
 				<DataTable columns={kolomDivergen} rows={dataDivergen.tabel} pageSizeDefault={10} />
-				<div class="keterangan">Tabel lengkap · {angka(dataDivergen.tabel.length)} {satuan}</div>
 			{/if}
 		{/if}
 	</Panel>
@@ -717,14 +706,8 @@
 
 		{#if !dataSankey}
 			<div class="keterangan">{PESAN_TANPA_USULAN}</div>
-		{:else}
-			<div class="keterangan">
-				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.asn)} dari {angka(dataSankey.total)} ASN.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir diagram untuk melihat semua wilayah.' : ''}
-			</div>
-			{#if sankeyView === 'tabel'}
-				<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
-				<div class="keterangan">{angka(dataSankey.tabel.length)} baris · total {angka(dataSankey.asn)} ASN.</div>
-			{/if}
+		{:else if sankeyView === 'tabel'}
+			<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
 		{/if}
 	</Panel>
 </div>

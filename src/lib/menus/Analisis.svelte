@@ -263,10 +263,7 @@
 	<div class="pasang atas">
 		<Panel title="Peta Jabatan dan CPNS 2026" hint="Peta Jabatan 203/KEP/B2/2026 masih perlu dicocokkan dengan 3.773 ASN K/0. Lokasi CPNS SSCASN hingga unit kerja provinsi.">
 			{#snippet action()}<span class="tanda">Konteks</span>{/snippet}
-			<div class="keterangan">{cakupanProvinsi}</div>
 			<PlainTable columns={kolomFormasi} rows={formasiData.rows} totalRows={formasiData.totalRows} />
-			<div class="keterangan">Formasi CPNS 2026 belum diperhitungkan sebagai pengurang angka kekurangan menurut Peta Jabatan.</div>
-			<div class="keterangan">Peta Jabatan 2026 · SSCASN 28 Des 2026</div>
 		</Panel>
 
 		<Panel title="Domisili dan wilayah tugas" hint="Alamat K/0 dibandingkan dengan wilayah tugas; alamat tercatat bisa berbeda dari domisili kini.">
@@ -275,31 +272,23 @@
 			{:else}
 				<EChart option={opsiDomisili} height={230} ariaLabel="Domisili dan wilayah tugas" />
 			{/if}
-			<div class="keterangan">{cakupanDomisili}</div>
 		</Panel>
 	</div>
 
 	<div class="pasang setara">
 		<Panel title="Formasi CPNS menurut kategori" hint="Formasi CPNS 2026 belum masuk hitungan ASN K/0. Kolom CPNS pada tabel provinsi hanya PKB/PLKB.">
-			<div class="keterangan">{cakupanProvinsi}</div>
 			<PlainTable columns={kolomCpns} rows={cpnsData.rows} totalRows={cpnsData.totalRows} />
-			<div class="keterangan">{cpnsData.dasar}</div>
 		</Panel>
 
 		<Panel title="Domisili dan capaian KB" hint="Ringkasan memakai kecamatan dalam analisis domisili. Buka model Sulawesi untuk estimasi hubungan.">
 			{#if capaianRingkas}
 				<PlainTable columns={kolomRingkasModel} rows={capaianRingkas.rows} />
-				<div class="keterangan">Cakupan ringkasan wilayah · {angka(capaianRingkas.n)} dari {angka(capaianRingkas.totalLok)} kecamatan terpilih dengan analisis domisili.</div>
 			{:else}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>Wilayah terpilih tidak tercakup dalam analisis domisili.</span></div>
 			{/if}
 			<details class="rincian-model">
-				<summary>Model hubungan domisili dan capaian KB · Sulawesi</summary>
-				<div class="keterangan">{angka(modelData.n)} kecamatan dengan minimal dua ASN · {angka(modelData.kluster)} kabupaten/kota</div>
-				<div class="keterangan">Koefisien: perubahan capaian per +10 poin persentase ASN beralamat di kecamatan tugas.</div>
+				<summary>Model hubungan domisili dan capaian KB — Sulawesi</summary>
 				<PlainTable columns={kolomModel} rows={modelData.rows} />
-				<div class="keterangan">Penggunaan KB modern dan unmet need dinyatakan dalam poin persentase.</div>
-				<div class="keterangan">Model efek tetap kabupaten/kota; asosiasi, bukan sebab-akibat.</div>
 			</details>
 		</Panel>
 	</div>
@@ -319,11 +308,5 @@
 		{:else}
 			<EChart option={opsiBeban} height={290} ariaLabel="KB baru menurut beban petugas" />
 		{/if}
-		<div class="keterangan">1 FTE = satu petugas penuh waktu; desa binaan dibagi menurut waktu tugas.</div>
-		<div class="policy-box">
-			<p>Di seluruh Sulawesi, KB baru per 1.000 PUS pada kelompok &gt;6 desa per FTE 39,5% lebih rendah daripada kelompok &gt;2–3 desa per FTE (102,5 vs 169,4). Perbandingan tetap mengacu pada seluruh Sulawesi saat filter berubah.</p>
-			<p>Di wilayah kekurangan petugas, tambahan 1 FTE per 1.000 PUS berkaitan dengan kenaikan KB baru 27,9 dan MKJP 2,1 poin (p=0,037).</p>
-			<p><strong>Implikasi kebijakan untuk Sulawesi.</strong> Batas yang disarankan 3 desa dan 667–800 PUS per petugas; jangan menambah formasi di 106 kecamatan yang sudah kelebihan petugas.</p>
-		</div>
 	</Panel>
 </div>

@@ -200,9 +200,6 @@
 			{:else}
 				<EChart option={opsiRawan} height={215} ariaLabel="Desa yang memerlukan petugas pengganti" />
 			{/if}
-			<div class="keterangan">
-				{area()} · {angka(jumlah(mutu, 'tersambung'))} dari {angka(jumlah(lok, 'desa'))} desa berhasil dicocokkan dengan data penugasan · PUS November 2026
-			</div>
 			{#if risiko.length}
 				<PlainTable columns={kolomRisiko} rows={risiko} />
 			{/if}
@@ -217,10 +214,6 @@
 					<span><i style="background:{WARNA.abu}"></i>Hingga 2026 · {angka(pensiun.reduce((s, r) => s + r.awal, 0))}</span>
 					<span><i style="background:{WARNA.biru}"></i>2027–2031 · {angka(pensiun.reduce((s, r) => s + r.lanjut, 0))}</span>
 				</div>
-				<div class="keterangan">{area()} · {angka(totalPensiun)} pensiun hingga 2031</div>
-				{#if app.w.kode !== '*' && profil.lintas > 0}
-					<div class="keterangan">Termasuk petugas lintas kecamatan. Rekap kabupaten menghitung setiap petugas satu kali.</div>
-				{/if}
 			{/if}
 		</Panel>
 	</div>
@@ -231,17 +224,14 @@
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{LABEL_TANPA_CATATAN}</span></div>
 			{:else}
 				<PlainTable columns={kolomAlat} rows={alatRows} />
-				<div class="keterangan">{area()} · {angka(profil.total)} petugas tercatat di K/0 · {angka(profil.non)} Non-ASN</div>
 				{#if !profil.non}
-					<div class="keterangan">Belum ada catatan petugas Non-ASN di K/0. Persentase Non-ASN tidak dihitung.</div>
+					<div class="keterangan">Belum ada catatan petugas Non-ASN di K/0.</div>
 				{/if}
 			{/if}
 		</Panel>
 
 		<Panel title="Data yang perlu verifikasi" hint="Satu catatan dapat masuk ke beberapa kategori; jangan dijumlahkan antarbaris.">
 			<PlainTable columns={kolomCek} rows={cekRows} />
-			<div class="keterangan">{area()} · SIGA K/0 · 23 Desember 2026</div>
-			<div class="keterangan">Verifikasi status ASN, kontrak PPPK, dan BUP melalui SIASN.</div>
 		</Panel>
 	</div>
 </div>
