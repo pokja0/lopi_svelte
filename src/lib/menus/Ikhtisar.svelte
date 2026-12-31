@@ -9,6 +9,7 @@
 		PESAN_TANPA_USULAN, formatId, unduhCsv
 	} from '../ui';
 	import Panel from '../components/Panel.svelte';
+	import Kpi from '../components/Kpi.svelte';
 	import EChart from '../components/EChart.svelte';
 	import DataTable from '../components/DataTable.svelte';
 
@@ -37,9 +38,9 @@
 	const ring = $derived({
 		pasca: jumlah(d, 'pasca'),
 		sisa: jumlah(d, 'sisa'),
+		alih: jumlah(d, 'alih'),
 		nSisa: d.filter((r) => r.sisa > 0).length
 	});
-	const teratasi = $derived(ring.pasca > 0 ? (100 * (ring.pasca - ring.sisa)) / ring.pasca : null);
 
 	// --- Grafik lingkup pemindahan ---
 	const nilaiLingkup = $derived(
@@ -487,11 +488,12 @@
 				<div class="keputusan-label">{LABEL_FORMASI.sisa}</div>
 				<div class="keputusan-nilai">{angka(ring.sisa)}</div>
 				<div class="keputusan-sub">{angka(ring.nSisa)} kecamatan masih kekurangan</div>
-				<div class="keputusan-progres">
-					<div class="keputusan-progres-isi" style="width:{teratasi === null ? 0 : Math.min(100, Math.max(0, teratasi))}%"></div>
-				</div>
-				<div class="keputusan-ket">
-					{LABEL_TERATASI} <strong>{persen(ring.pasca - ring.sisa, ring.pasca)}</strong>
+			</div>
+			<div class="keputusan-pendukung">
+				<div class="kumpulan keputusan-tiga">
+					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="sebelum pemindahan ASN" icon="bi-people" tone="biru" hint="Kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum pemindahan ASN." />
+					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="ASN aktif dipindahkan" icon="bi-arrow-left-right" tone="emas" hint="ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih, dipindahkan ke kecamatan yang kekurangan sesuai lingkup." />
+					<Kpi label={LABEL_TERATASI} value={persen(ring.pasca - ring.sisa, ring.pasca)} sub="dari kekurangan setelah pensiun" icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang diterima dari kecamatan lain; — bila kekurangan setelah pensiun nol." />
 				</div>
 			</div>
 		</div>

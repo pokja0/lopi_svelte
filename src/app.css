@@ -415,7 +415,8 @@ i.bi { line-height: 1; }
 
 /* ============ Keputusan utama ============ */
 .keputusan-utama {
-	display: grid; grid-template-columns: minmax(0, 1fr);
+	display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 2.12fr);
+	gap: var(--gap); align-items: stretch;
 }
 .keputusan-inti {
 	position: relative; display: flex; flex-direction: column;
@@ -440,16 +441,12 @@ i.bi { line-height: 1; }
 	line-height: 1; color: var(--deep); margin: 6px 0 8px;
 }
 .keputusan-sub { font-size: 15px; color: var(--muted); }
-.keputusan-progres {
-	height: 11px; border-radius: 6px; background: #fff; border: 1px solid var(--tone-border);
-	margin: 15px 0 10px; overflow: hidden;
-}
-.keputusan-progres-isi {
-	height: 100%; border-radius: 5px;
-	background: linear-gradient(90deg, #08796f, #0aa596); min-width: 3px;
-}
-.keputusan-ket { font-size: 14px; color: var(--muted); line-height: 1.45; position: relative; z-index: 1; }
-.keputusan-ket strong { color: var(--deep); font-weight: 650; }
+.keputusan-pendukung { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.kumpulan.keputusan-tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; }
+.keputusan-tiga .indikator { padding: 14px var(--tepi) 14px; }
+.keputusan-tiga .k-nilai { font-size: clamp(28px, 2.1vw, 36px); letter-spacing: -0.9px; margin: 4px 0 4px; }
+.keputusan-tiga .k-label { font-size: 14px; }
+.keputusan-tiga .k-sub { font-size: 13px; }
 
 /* ============ Legenda, keterangan, detail ============ */
 .legenda {
@@ -736,6 +733,7 @@ i.bi { line-height: 1; }
 	.k-sub, .legenda { font-size: 13px; }
 	.keputusan-inti { padding: 16px 14px 15px; }
 	.keputusan-nilai { font-size: 52px; }
+	.kumpulan.keputusan-tiga { grid-template-columns: minmax(0, 1fr); }
 	.judul-blok h2 { font-size: 17px; }
 	.blok.card > .card-header { padding: 14px var(--tepi) 0; }
 	.blok.card > .card-body { padding: 11px var(--tepi) 15px; }
