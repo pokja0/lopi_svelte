@@ -120,7 +120,7 @@
 				<path d="M0 27 Q 25 15 50 27 T 100 27 T 150 27 T 200 27 V 40 H 0 Z" />
 			</svg>
 		</div>
-		<div class="muat-indikator"><span class="spinner"></span> Mengembangkan layar…</div>
+		<div class="muat-indikator"><span class="spinner"></span> Layar Dikembangkan, Optimalisasi PKB</div>
 	</div>
 {:else if app.error}
 	<div class="muat-layar" transition:fade={{ duration: 250 }}>
