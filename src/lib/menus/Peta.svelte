@@ -76,15 +76,24 @@
 		}
 	});
 
-	// Filter wilayah atau parameter berubah: bersihkan pilihan & pencarian.
+	// Filter wilayah berubah: bersihkan pilihan & pencarian.
+	let paramKeySebelum = null;
 	$effect(() => {
-		const kunci = `${app.w.prov}|${app.w.kab}|${app.w.kode}|${app.periode}|${app.pus}|${app.desa}|${app.lingkup}`;
+		const kunci = `${app.w.prov}|${app.w.kab}|${app.w.kode}`;
 		if (kunci !== filterKeySebelum) {
 			filterKeySebelum = kunci;
 			kodeAktif = null;
 			skenario = null;
 			cari = '';
 			halaman = 1;
+		}
+	});
+	// Parameter simulasi berubah: kembalikan uji skenario ke data K/0.
+	$effect(() => {
+		const kunci = `${app.periode}|${app.pus}|${app.desa}|${app.lingkup}`;
+		if (kunci !== paramKeySebelum) {
+			paramKeySebelum = kunci;
+			skenario = null;
 		}
 	});
 
