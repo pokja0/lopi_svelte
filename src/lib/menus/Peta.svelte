@@ -5,8 +5,8 @@
 	import { app } from '../state.svelte';
 	import { muatGeo } from '../data';
 	import {
-		LABEL_FORMASI, LINGKUP_NAMA, JALUR, PIHAK, angka, judul, saring, ringkas, keputusan,
-		arusKab, bupTahunan, kebutuhanAsn, urutSisa, hitung, kemampuanKecamatan,
+		LABEL_FORMASI, LINGKUP_NAMA, angka, judul, saring, ringkas, keputusan,
+		bupTahunan, kebutuhanAsn, urutSisa, hitung, kemampuanKecamatan,
 		pensiunTahun, pensiunKumulatif, ubahPensiunTahun
 	} from '../engine';
 	import {
@@ -231,7 +231,6 @@
 		{
 			kab: 'Total dari kecamatan dalam simulasi di kabupaten/kota terpilih.',
 			kec: 'ASN dan pensiun mengikuti K/0. Kebutuhan minimum dibatasi jumlah desa/kelurahan; kecamatan diprioritaskan jika kebutuhan PUS melebihi batas. Kolom Dipindahkan 0 tidak berarti tidak berlebih: jika tidak ada kecamatan kekurangan dalam lingkup terpilih, kelebihan tetap di kecamatan asal dan tercantum di panel Kemampuan ASN kecamatan. Tanda — berarti hasil simulasi tidak tersedia untuk kecamatan perlu verifikasi.',
-			arus: 'Pemindahan ASN aktif dari kecamatan yang masih berlebih setelah dikurangi pensiun s.d. tahun terpilih ke kecamatan yang kekurangan; tahun 2027 mencakup BUP hingga 2026. Kecamatan asal tidak turun di bawah kebutuhan minimum.',
 			cek: 'Empat pensiun hingga 2031 di Sulawesi perlu verifikasi; lokasi setiap pensiunan belum dapat dipastikan.'
 		}[jenis]
 	);
@@ -244,7 +243,6 @@
 		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
 		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan', 'Verifikasi'
 	];
-	const kolomArus = ['Tahun', 'Provinsi asal', 'Asal', 'Provinsi tujuan', 'Tujuan', 'ASN', 'Jalur', 'Koordinasi'];
 	const kolomCek = ['Provinsi', 'Kabupaten/kota', 'Kecamatan', 'Keterangan'];
 
 	const daftar = $derived.by(() => {
@@ -270,18 +268,6 @@
 			});
 			return keputusan(urutSisa(x));
 		}
-		if (jenis === 'arus') {
-			return arusKab(app.model, w2).map((r) => ({
-				Tahun: r.tahun,
-				'Provinsi asal': judul(r.prov_asal),
-				Asal: judul(r.dari),
-				'Provinsi tujuan': judul(r.prov_tujuan),
-				Tujuan: judul(r.ke),
-				ASN: r.asn,
-				Jalur: JALUR[r.tahap - 1],
-				Koordinasi: PIHAK[r.tahap - 1]
-			}));
-		}
 		return app.lok
 			.filter((r) => r.verifikasi !== '')
 			.map((r) => ({
@@ -295,7 +281,7 @@
 	const daftarCari = $derived.by(() => {
 		const q = cari.trim().toLowerCase();
 		if (!q) return daftar;
-		const fields = ['Provinsi', 'Kabupaten/kota', 'Kecamatan', 'Provinsi asal', 'Asal', 'Provinsi tujuan', 'Tujuan'].filter(
+		const fields = ['Provinsi', 'Kabupaten/kota', 'Kecamatan'].filter(
 			(f) => daftar.length && f in daftar[0]
 		);
 		if (!fields.length) return daftar;
@@ -313,11 +299,10 @@
 	const potongan = $derived(daftarCari.slice((hal - 1) * perHal, (hal - 1) * perHal + perHal));
 
 	const kolomTabel = $derived.by(() => {
-		const labels = jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : jenis === 'arus' ? kolomArus : kolomCek;
+		const labels = jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : kolomCek;
 		const numerik = new Set([
 			'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun', 'Dipindahkan ke kecamatan lain',
-			'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan',
-			'Tahun', 'ASN'
+			'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
 		]);
 		return labels.map((l) => ({
 			key: l,
@@ -507,7 +492,7 @@
 
 	<Panel
 		title="Lembar Keputusan"
-		hint="CSV mengikuti tampilan dan pencarian. Pemindahan ASN hanya berasal dari kecamatan yang setelah dikurangi pensiun masih berlebih; kecamatan asal tidak turun di bawah kebutuhan minimum."
+		hint="CSV mengikuti tampilan dan pencarian. Rincian asal dan tujuan pemindahan ASN ada di Ringkasan Formasi pada panel Asal dan tujuan pemindahan ASN."
 	>
 		{#snippet action()}
 			<button type="button" class="btn unduh" onclick={unduh}>
@@ -521,7 +506,6 @@
 				<select bind:value={jenis} aria-label="Tampilan Lembar Keputusan">
 					<option value="kab">Rekap kabupaten/kota</option>
 					<option value="kec">Rincian kecamatan</option>
-					<option value="arus">Asal dan tujuan pemindahan ASN</option>
 					<option value="cek">Perlu verifikasi</option>
 				</select>
 			</label>

@@ -6,7 +6,7 @@
 	} from '../engine';
 	import {
 		WARNA, TINGKAT, PILIHAN_TINGKAT, MODE_SIMULASI, LABEL_TERATASI, PESAN_VERIFIKASI,
-		PESAN_TANPA_USULAN, formatId
+		PESAN_TANPA_USULAN, formatId, unduhCsv
 	} from '../ui';
 	import Panel from '../components/Panel.svelte';
 	import Kpi from '../components/Kpi.svelte';
@@ -367,6 +367,7 @@
 		const lblAsal = (r) => level === 'prov' ? judul(r.prov) : level === 'kab' ? judul(r.kab) : `${judul(r.kec)} · ${judul(r.kab)}`;
 		const lblTujuan = lblAsal;
 		const map = new Map();
+		const mapTabel = new Map();
 		for (const f of a) {
 			const ra = model.d[f.asal];
 			const rt = model.d[f.tujuan];
@@ -381,10 +382,27 @@
 				map.set(key, row);
 			}
 			row.asn += 1;
+			const keyTabel = `${asal_key}\u0000${tujuan_key}\u0000${f.tahap}`;
+			let baris = mapTabel.get(keyTabel);
+			if (!baris) {
+				baris = {
+					tahun: app.periode, prov_asal: judul(ra.prov), asal,
+					prov_tujuan: judul(rt.prov), tujuan, asn: 0,
+					jalur: JALUR[f.tahap - 1], koordinasi: PIHAK[f.tahap - 1],
+					asal_key, tujuan_key, tahap: f.tahap
+				};
+				mapTabel.set(keyTabel, baris);
+			}
+			baris.asn += 1;
 		}
 		const x = [...map.values()].sort((p, q) =>
 			p.asal_key !== q.asal_key ? (p.asal_key < q.asal_key ? -1 : 1) :
 			p.tujuan_key < q.tujuan_key ? -1 : p.tujuan_key > q.tujuan_key ? 1 : 0
+		);
+		const tabel = [...mapTabel.values()].sort((p, q) =>
+			p.asal_key !== q.asal_key ? (p.asal_key < q.asal_key ? -1 : 1) :
+			p.tujuan_key !== q.tujuan_key ? (p.tujuan_key < q.tujuan_key ? -1 : 1) :
+			p.tahap - q.tahap
 		);
 		const asalUnik = [...new Map(x.map((r) => [r.asal_key, r.from])).entries()].sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0));
 		const tujuanUnik = [...new Map(x.map((r) => [r.tujuan_key, r.to])).entries()].sort((p, q) => (p[0] < q[0] ? -1 : p[0] > q[0] ? 1 : 0));
@@ -414,7 +432,7 @@
 			asn: x.reduce((s, r) => s + r.asn, 0),
 			total: model.arus.length,
 			n_link: x.length,
-			tabel: x.map((r) => ({ asal: r.asal, tujuan: r.tujuan, asn: r.asn })),
+			tabel,
 			tinggi, kiriKanan, nodeGap, fs
 		};
 	});
@@ -460,11 +478,26 @@
 			]
 		};
 	});
-	const kolomSankey = [
+	const kolomSankey = $derived([
+		{ key: 'tahun', label: 'Tahun' },
+		...(sankeyLevel !== 'prov' ? [{ key: 'prov_asal', label: 'Provinsi asal' }] : []),
 		{ key: 'asal', label: 'Asal' },
+		...(sankeyLevel !== 'prov' ? [{ key: 'prov_tujuan', label: 'Provinsi tujuan' }] : []),
 		{ key: 'tujuan', label: 'Tujuan' },
-		{ key: 'asn', label: 'ASN', align: 'right' }
-	];
+		{ key: 'asn', label: 'ASN', align: 'right' },
+		{ key: 'jalur', label: 'Jalur' },
+		{ key: 'koordinasi', label: 'Koordinasi' }
+	]);
+
+	function unduhArus() {
+		if (!dataSankey) return;
+		const kolom = kolomSankey.map((c) => ({ key: c.key, label: c.label }));
+		unduhCsv(
+			`pemindahan_asn_${sankeyLevel}_${app.periode}_${app.pus}_${app.desa}_lingkup${app.lingkup}.csv`,
+			kolom,
+			dataSankey.tabel
+		);
+	}
 </script>
 
 <div class="menu-pane">
@@ -648,7 +681,7 @@
 
 	<Panel
 		title="Asal dan tujuan pemindahan ASN"
-		hint="Lebar pita menunjukkan jumlah ASN aktif yang dipindahkan dari wilayah asal ke wilayah tujuan setelah memperhitungkan pensiun sampai tahun terpilih."
+		hint="Lebar pita menunjukkan jumlah ASN aktif yang dipindahkan dari wilayah asal ke wilayah tujuan. Tabel lengkap memuat tahun, jalur, dan koordinasi."
 		cls="penuh"
 	>
 		{#snippet action()}
@@ -668,6 +701,11 @@
 						{/each}
 					</select>
 				</label>
+				{#if sankeyView === 'tabel' && dataSankey}
+					<button type="button" class="btn unduh" onclick={unduhArus}>
+						<i class="bi bi-download"></i> Unduh CSV
+					</button>
+				{/if}
 			</div>
 		{/snippet}
 
@@ -689,7 +727,7 @@
 			</div>
 			{#if sankeyView === 'tabel'}
 				<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
-				<div class="keterangan">Tabel lengkap · {angka(dataSankey.tabel.length)} pasangan asal–tujuan · total {angka(dataSankey.asn)} ASN · tingkat {dataSankey.nama_tingkat}.</div>
+				<div class="keterangan">Tabel lengkap · {angka(dataSankey.tabel.length)} baris asal–tujuan/jalur · total {angka(dataSankey.asn)} ASN · tingkat {dataSankey.nama_tingkat}.</div>
 			{/if}
 		{/if}
 	</Panel>
