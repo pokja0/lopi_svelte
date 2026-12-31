@@ -114,6 +114,14 @@
 		app.aturReset();
 		popover = false;
 	}
+
+	function ubahPus(delta) {
+		app.pus = Math.min(2000, Math.max(700, app.pus + delta));
+	}
+
+	function ubahDesa(delta) {
+		app.desa = Math.min(10, Math.max(1, app.desa + delta));
+	}
 </script>
 
 {#if app.loading}
@@ -190,15 +198,31 @@
 						{#if popover}
 							<div class="ambang-panel" role="dialog" aria-label="Kebutuhan minimum per ASN">
 								<h3>Kebutuhan minimum per ASN</h3>
-								<label class="slider-blok">
+								<div class="slider-blok">
 									<span>PUS per ASN <strong>{angka(app.pus)}</strong></span>
-									<input type="range" min="700" max="2000" step="50" bind:value={app.pus} />
-								</label>
-								<label class="slider-blok">
+									<div class="slider-kendali">
+										<button type="button" class="slider-btn" onclick={() => ubahPus(-50)} disabled={app.pus <= 700} aria-label="Kurangi PUS per ASN">
+											<i class="bi bi-dash-lg"></i>
+										</button>
+										<input type="range" min="700" max="2000" step="50" bind:value={app.pus} aria-label="PUS per ASN" />
+										<button type="button" class="slider-btn" onclick={() => ubahPus(50)} disabled={app.pus >= 2000} aria-label="Tambah PUS per ASN">
+											<i class="bi bi-plus-lg"></i>
+										</button>
+									</div>
+								</div>
+								<div class="slider-blok">
 									<span>Desa/kelurahan per ASN <strong>{app.desa}</strong></span>
-									<input type="range" min="1" max="10" step="1" bind:value={app.desa} />
-								</label>
-								<p>Tentukan berapa pasangan usia subur (PUS) dan desa/kelurahan yang dapat ditangani satu ASN. Simulasi memakai kedua batas ini untuk menghitung kebutuhan minimum tiap kecamatan.</p>
+									<div class="slider-kendali">
+										<button type="button" class="slider-btn" onclick={() => ubahDesa(-1)} disabled={app.desa <= 1} aria-label="Kurangi desa/kelurahan per ASN">
+											<i class="bi bi-dash-lg"></i>
+										</button>
+										<input type="range" min="1" max="10" step="1" bind:value={app.desa} aria-label="Desa/kelurahan per ASN" />
+										<button type="button" class="slider-btn" onclick={() => ubahDesa(1)} disabled={app.desa >= 10} aria-label="Tambah desa/kelurahan per ASN">
+											<i class="bi bi-plus-lg"></i>
+										</button>
+									</div>
+								</div>
+								<p>Batas kebutuhan minimum per kecamatan.</p>
 							</div>
 						{/if}
 					</div>

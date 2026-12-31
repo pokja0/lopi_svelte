@@ -220,6 +220,16 @@ i.bi { line-height: 1; }
 .slider-blok span { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
 .slider-blok strong { color: var(--deep); }
 .slider-blok input[type='range'] { width: 100%; accent-color: var(--biru); }
+.slider-kendali { display: flex; align-items: center; gap: 9px; }
+.slider-kendali input[type='range'] { flex: 1; min-width: 0; }
+.slider-btn {
+	width: 34px; height: 34px; flex: none; border: 1px solid #d5deeb; border-radius: 9px;
+	background: var(--paper); color: var(--ink); display: inline-flex;
+	align-items: center; justify-content: center; font-size: 15px; padding: 0;
+}
+.slider-btn:hover:not(:disabled) { background: var(--pale); color: var(--brand); border-color: #c2d4f2; }
+.slider-btn:active:not(:disabled) { transform: scale(0.95); }
+.slider-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .ambang-panel p { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0; }
 
 /* ============ Filter ============ */
@@ -707,6 +717,7 @@ i.bi { line-height: 1; }
 	.aksi .popover-wrap { flex: 1; }
 	.aksi .btn.utama { width: 100%; }
 	.saringan, .saringan.pendukung { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+	.ambang-panel { left: 0; right: auto; width: min(310px, calc(100vw - 28px)); }
 	.saringan .saring-item, .saringan .saring-item:nth-child(n + 4) { grid-column: span 1; }
 	.saringan .saring-item:nth-child(3) { grid-column: 1 / -1; }
 	.saring-item { padding: 9px 12px 10px; border-radius: 11px; }
