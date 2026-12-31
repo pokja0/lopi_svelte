@@ -507,7 +507,7 @@
 			<div class="kosong"><i class="bi bi-info-circle"></i><span>Data Non-ASN tidak tersedia untuk wilayah ini.</span></div>
 		{:else}
 			<DataTable columns={kolomTabel} rows={tabelData} pageSizeDefault={10} />
-			<div class="keterangan">Tabel lengkap · {angka(tabelData.length)} {satuanTingkat} · Non-ASN dan petugas dari SIGA K/0 23 Desember 2026 · desa dan PUS dari cakupan 821 kecamatan Sulawesi Juni 2026. Tanda — berarti data penugasan desa belum tersedia.</div>
+			<div class="keterangan">{angka(tabelData.length)} {satuanTingkat} · SIGA K/0 23 Des 2026.</div>
 		{/if}
 	</Panel>
 </div>

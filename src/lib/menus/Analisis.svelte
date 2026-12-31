@@ -299,7 +299,7 @@
 				<div class="keterangan">Koefisien: perubahan capaian per +10 poin persentase ASN beralamat di kecamatan tugas.</div>
 				<PlainTable columns={kolomModel} rows={modelData.rows} />
 				<div class="keterangan">Penggunaan KB modern dan unmet need dinyatakan dalam poin persentase.</div>
-				<div class="keterangan">Model membandingkan kecamatan dalam kabupaten/kota yang sama; hubungan bukan sebab-akibat. Interval kepercayaan gabungan kabupaten/kota se-Sulawesi.</div>
+				<div class="keterangan">Model efek tetap kabupaten/kota; asosiasi, bukan sebab-akibat.</div>
 			</details>
 		</Panel>
 	</div>

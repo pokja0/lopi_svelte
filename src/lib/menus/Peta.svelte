@@ -229,9 +229,9 @@
 
 	const catatanJenis = $derived(
 		{
-			kab: 'Total dari kecamatan dalam simulasi di kabupaten/kota terpilih.',
-			kec: 'ASN dan pensiun mengikuti K/0. Kebutuhan minimum dibatasi jumlah desa/kelurahan; kecamatan diprioritaskan jika kebutuhan PUS melebihi batas. Kolom Dipindahkan 0 tidak berarti tidak berlebih: jika tidak ada kecamatan kekurangan dalam lingkup terpilih, kelebihan tetap di kecamatan asal dan tercantum di panel Kemampuan ASN kecamatan. Tanda — berarti hasil simulasi tidak tersedia untuk kecamatan perlu verifikasi.',
-			cek: 'Empat pensiun hingga 2031 di Sulawesi perlu verifikasi; lokasi setiap pensiunan belum dapat dipastikan.'
+			kab: 'Total kecamatan dalam simulasi.',
+			kec: 'ASN dan pensiun mengikuti K/0. Tanda — berarti perlu verifikasi.',
+			cek: 'Empat catatan pensiun perlu verifikasi.'
 		}[jenis]
 	);
 
@@ -370,7 +370,7 @@
 
 		<Panel
 			title="Kemampuan ASN kecamatan"
-			hint="Menjawab apakah ASN yang tersisa masih mampu memenuhi kebutuhan minimum setelah pensiun, dan bila tidak, dari kecamatan lain mana ASN dapat dipindahkan."
+			hint="Status mampu/perlu bantuan setelah pensiun."
 		>
 			{#if detail}
 				<div class="ket-atas">
@@ -459,23 +459,22 @@
 					</div>
 					{#if skenario !== null}
 						<div class="keterangan">
-							Skenario: {angka(skenario)} ASN pensiun pada {app.periode} (data K/0: {angka(detail.pensiunTahunAktual)}). Angka di atas mengikuti skenario ini.
+							Skenario: {angka(skenario)} pensiun pada {app.periode} (K/0: {angka(detail.pensiunTahunAktual)}).
 						</div>
 					{/if}
 
 					<h3>Kemampuan per tahun</h3>
 					<PlainTable columns={kolomTahunDetail} rows={detail.barisTahun} cls="tabel-tahun-kec" />
-					<div class="keterangan">* Tahun 2027 termasuk BUP hingga 2026. Kolom kekurangan dan status memakai data pensiun aktual.</div>
+					<div class="keterangan">* 2027 termasuk BUP hingga 2026.</div>
 
 					<details class="rincian-lipat">
 						<summary>Cara menghitung kebutuhan minimum</summary>
 						<div class="isi-rincian">
 							<div class="lintasan"><span>PUS</span><strong>{angka(detail.sumber.pus)} ÷ {angka(app.pus)} → {angka(detail.hitungAsn.dariPus)} ASN</strong></div>
 							<div class="lintasan"><span>Desa/kelurahan</span><strong>{angka(detail.sumber.desa)} ÷ {angka(app.desa)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
-							<div class="keterangan">Bulatkan ke atas, ambil terbesar, minimal 1 ASN.</div>
-							<div class="keterangan">Batas kapasitas {angka(detail.sumber.desa)} ASN (satu ASN per desa/kelurahan). Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN.</div>
+							<div class="keterangan">Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN.</div>
 							{#if detail.hitungAsn.terbatas}
-								<div class="keterangan">Kebutuhan ASN menurut PUS ({angka(detail.hitungAsn.dariPus)} ASN) melebihi kapasitas desa/kelurahan; kecamatan ini diprioritaskan.</div>
+								<div class="keterangan">Prioritas kapasitas PUS.</div>
 							{/if}
 						</div>
 					</details>
@@ -492,7 +491,7 @@
 
 	<Panel
 		title="Lembar Keputusan"
-		hint="CSV mengikuti tampilan dan pencarian. Rincian asal dan tujuan pemindahan ASN ada di Ringkasan Formasi pada panel Asal dan tujuan pemindahan ASN."
+		hint="CSV mengikuti tampilan dan pencarian."
 	>
 		{#snippet action()}
 			<button type="button" class="btn unduh" onclick={unduh}>
@@ -533,7 +532,5 @@
 		<div class="keterangan">{catatanJenis}</div>
 	</Panel>
 
-	<div class="keterangan">
-		Batas 2026 · cahyadsn/wilayah_boundaries dan ardian28/GeoJson-Indonesia-38-Provinsi (MIT). Toili Jaya dan Sombori Kepulauan belum tercakup di K/0.
-	</div>
+	<div class="keterangan">Batas wilayah: cahyadsn/wilayah_boundaries · ardian28/GeoJson-Indonesia-38-Provinsi (MIT).</div>
 </div>

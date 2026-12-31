@@ -559,7 +559,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: sisa kekurangan setelah pensiun tanpa pemindahan ASN. Tiap titik menghitung ulang seluruh pensiun kumulatif sampai tahun itu; makin banyak yang pensiun, makin sedikit ASN tersisa dan makin kecil kelebihan yang dapat dipindahkan.">
+		<Panel title="Sisa kekurangan per tahun" hint="2026 = kekurangan awal; garis putus-putus = tanpa pemindahan.">
 			{#if kosongVerifikasi || !opsiTren}
 				<div class="chart-kosong" style="height:201px">Wilayah perlu verifikasi</div>
 			{:else}
@@ -568,9 +568,6 @@
 			<div class="legenda legenda-kunci">
 				<span><i class="garis-putus"></i>{LINGKUP_NAMA[0]}</span>
 				<span><i style="background:{WARNA.biru}"></i>Lingkup pemindahan terpilih</span>
-			</div>
-			<div class="keterangan">
-				Tiap titik menghitung ulang pensiun kumulatif sampai tahun itu. Setelah 2027, penambahan pensiun mengurangi ASN tersisa dan kelebihan yang dapat dipindahkan, sehingga sisa kekurangan naik.
 			</div>
 		</Panel>
 	</div>
@@ -590,7 +587,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Pemindahan ASN dari kecamatan berlebih" hint="ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dapat dipindahkan ke kecamatan yang kekurangan. Kecamatan asal tidak turun di bawah kebutuhan minimum.">
+		<Panel title="Pemindahan ASN dari kecamatan berlebih" hint="ASN aktif dari kecamatan berlebih dipindahkan ke kecamatan kekurangan.">
 			{#if kosongVerifikasi}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
 			{:else}
@@ -613,14 +610,13 @@
 					</div>
 				{/each}
 				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} ASN diterima dari kecamatan lain</div>
-				<div class="keterangan"><i class="bi bi-info-circle"></i>Yang dipindahkan adalah ASN aktif, bukan pegawai yang pensiun. Kecamatan asal harus masih berlebih setelah dikurangi pensiun sampai tahun terpilih. Kecamatan tujuan cukup memiliki kekurangan setelah pensiun; tidak perlu memiliki pensiunan. Sisa kekurangan menjadi dasar usulan penambahan formasi/ASN baru.</div>
 			{/if}
 		</Panel>
 	</div>
 
 	<Panel
 		title="Kekurangan dan kelebihan menurut wilayah"
-		hint="“Sebelum” = kondisi K/0 2026; “Sesudah” = setelah pensiun s.d. tahun terpilih dan pemindahan ASN. Delapan wilayah terbesar tiap sisi; pilih Tabel lengkap untuk semua wilayah."
+		hint="Sebelum = K/0 2026; Sesudah = setelah pensiun dan pemindahan ASN."
 		cls="penuh"
 	>
 		{#snippet action()}
@@ -669,7 +665,7 @@
 			</div>
 			{#if modeLebih === 'sisa'}
 				<div class="keterangan">
-					<i class="bi bi-info-circle"></i>Sesudah simulasi menghitung pensiun sampai {app.periode} dan pemindahan ASN aktif sesuai lingkup. Kelebihan yang masih tersisa belum tersalurkan karena lingkup pemindahan atau tidak ada kecamatan kekurangan yang terjangkau.
+					<i class="bi bi-info-circle"></i>Sisa kelebihan belum tersalurkan karena lingkup pemindahan atau tujuan tidak terjangkau.
 				</div>
 			{/if}
 			{#if divergenView === 'tabel'}
@@ -723,11 +719,11 @@
 			<div class="keterangan">{PESAN_TANPA_USULAN}</div>
 		{:else}
 			<div class="keterangan">
-				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.asn)} dari {angka(dataSankey.total)} ASN yang dipindahkan di Sulawesi berasal dari atau ditujukan ke wilayah ini. Pemindahan dalam wilayah yang sama tetap ditampilkan.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir di dalam diagram untuk melihat seluruh wilayah.' : ''}
+				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.asn)} dari {angka(dataSankey.total)} ASN.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir diagram untuk melihat semua wilayah.' : ''}
 			</div>
 			{#if sankeyView === 'tabel'}
 				<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
-				<div class="keterangan">Tabel lengkap · {angka(dataSankey.tabel.length)} baris asal–tujuan/jalur · total {angka(dataSankey.asn)} ASN · tingkat {dataSankey.nama_tingkat}.</div>
+				<div class="keterangan">{angka(dataSankey.tabel.length)} baris · total {angka(dataSankey.asn)} ASN.</div>
 			{/if}
 		{/if}
 	</Panel>

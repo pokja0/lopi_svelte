@@ -241,7 +241,7 @@
 		<Panel title="Data yang perlu verifikasi" hint="Satu catatan dapat masuk ke beberapa kategori; jangan dijumlahkan antarbaris.">
 			<PlainTable columns={kolomCek} rows={cekRows} />
 			<div class="keterangan">{area()} · SIGA K/0 · 23 Desember 2026</div>
-			<div class="keterangan">Pemeriksaan kelengkapan mencakup nama desa ambigu. Verifikasi status ASN, kontrak PPPK, dan BUP melalui SIASN.</div>
+			<div class="keterangan">Verifikasi status ASN, kontrak PPPK, dan BUP melalui SIASN.</div>
 		</Panel>
 	</div>
 </div>

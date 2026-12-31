@@ -247,7 +247,7 @@
 
 		<footer class="kaki">
 			<span>SIGA · K/0 23 Desember 2026 · Layanan Januari–November 2026</span>
-			<span class="penyusun">Cakupan: enam provinsi Sulawesi · Disusun oleh Perwakilan BKKBN Provinsi Sulawesi Barat · Datathon BKN 2026</span>
+			<span class="penyusun">Perwakilan BKKBN Provinsi Sulawesi Barat · Datathon BKN 2026</span>
 		</footer>
 	</main>
 
