@@ -526,7 +526,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: sisa kekurangan setelah pensiun tanpa pemindahan ASN.">
+		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: sisa kekurangan setelah pensiun tanpa pemindahan ASN. Tiap titik menghitung ulang seluruh pensiun kumulatif sampai tahun itu; makin banyak yang pensiun, makin sedikit ASN tersisa dan makin kecil kelebihan yang dapat dipindahkan.">
 			{#if kosongVerifikasi || !opsiTren}
 				<div class="chart-kosong" style="height:201px">Wilayah perlu verifikasi</div>
 			{:else}
@@ -535,6 +535,9 @@
 			<div class="legenda legenda-kunci">
 				<span><i class="garis-putus"></i>{LINGKUP_NAMA[0]}</span>
 				<span><i style="background:{WARNA.biru}"></i>Lingkup pemindahan terpilih</span>
+			</div>
+			<div class="keterangan">
+				Tiap titik menghitung ulang pensiun kumulatif sampai tahun itu. Setelah 2027, penambahan pensiun mengurangi ASN tersisa dan kelebihan yang dapat dipindahkan, sehingga sisa kekurangan naik.
 			</div>
 		</Panel>
 	</div>
