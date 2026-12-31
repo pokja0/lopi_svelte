@@ -383,8 +383,8 @@
 					</details>
 				{:else}
 					<div class="perubahan">
-						<span>ASN tersisa → kebutuhan minimum setelah pensiun s.d. {app.periode}</span>
-						<strong>{angka(detail.kemampuan.asn_tersisa)}<i class="bi bi-arrow-right"></i>{angka(detail.kemampuan.kebutuhan_minimum)}</strong>
+						<span>Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN · tersisa {angka(detail.kemampuan.asn_tersisa)} ASN setelah pensiun s.d. {app.periode}</span>
+						<strong style={detail.kemampuan.pasca > 0 ? 'color:var(--jingga)' : ''}>{detail.kemampuan.pasca > 0 ? `Kurang ${angka(detail.kemampuan.pasca)} ASN` : `Lebih ${angka(detail.kemampuan.lebih_pasca)} ASN`}</strong>
 					</div>
 					<div class="lintasan"><span>{LABEL_FORMASI.asn}</span><strong>{angka(detail.kemampuan.asn_tercatat)}</strong></div>
 					<div class="lintasan"><span>Pensiun s.d. {app.periode}</span><strong>{angka(detail.kemampuan.pensiun_kumulatif)}</strong></div>
