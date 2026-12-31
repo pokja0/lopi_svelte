@@ -13,9 +13,10 @@
 	} from '../ui';
 	import Panel from '../components/Panel.svelte';
 	import PlainTable from '../components/PlainTable.svelte';
+	import DataTable from '../components/DataTable.svelte';
 
 	let mode = $state('sisa');
-	let jenis = $state('kab');
+	let jenis = $state('kec');
 	let cari = $state('');
 	let halaman = $state(1);
 	let kodeAktif = $state(null);
@@ -67,7 +68,7 @@
 		const t = app.resetToken;
 		if (t >= 0) {
 			mode = 'sisa';
-			jenis = 'kab';
+			jenis = 'kec';
 			cari = '';
 			halaman = 1;
 			kodeAktif = null;
@@ -204,10 +205,41 @@
 		setTimeout(() => document.querySelector('.kendali-tabel')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
 	}
 
-	const kolomKab = [
-		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
-		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+	const kolomRekap = [
+		{ key: 'prov', label: 'Provinsi' },
+		{ key: 'kab', label: 'Kabupaten/kota' },
+		{ key: 'asn', label: LABEL_FORMASI.asn, align: 'right' },
+		{ key: 'perlu', label: LABEL_FORMASI.perlu, align: 'right' },
+		{ key: 'pensiun', label: LABEL_FORMASI.pensiun, align: 'right' },
+		{ key: 'alih', label: LABEL_FORMASI.alih, align: 'right' },
+		{ key: 'masuk', label: LABEL_FORMASI.masuk, align: 'right' },
+		{ key: 'awal', label: LABEL_FORMASI.awal, align: 'right' },
+		{ key: 'pasca', label: LABEL_FORMASI.pasca, align: 'right' },
+		{ key: 'sisa', label: LABEL_FORMASI.sisa, align: 'right' }
 	];
+	const rekapKab = $derived.by(() => {
+		if (!app.model) return [];
+		const w2 = { prov: app.w.prov, kab: app.w.kab };
+		return ringkas(saring(app.model.d, w2), ['prov', 'kab'])
+			.map((r) => ({
+				prov: judul(r.prov), kab: judul(r.kab),
+				asn: r.asn, perlu: r.perlu, pensiun: r.pensiun,
+				alih: r.alih, masuk: r.masuk, awal: r.awal, pasca: r.pasca, sisa: r.sisa
+			}))
+			.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal) || a.kab.localeCompare(b.kab, 'id'));
+	});
+	const totalRekap = $derived({
+		prov: 'Total',
+		kab: `${rekapKab.length} kabupaten/kota`,
+		asn: rekapKab.reduce((s, r) => s + r.asn, 0),
+		perlu: rekapKab.reduce((s, r) => s + r.perlu, 0),
+		pensiun: rekapKab.reduce((s, r) => s + r.pensiun, 0),
+		alih: rekapKab.reduce((s, r) => s + r.alih, 0),
+		masuk: rekapKab.reduce((s, r) => s + r.masuk, 0),
+		awal: rekapKab.reduce((s, r) => s + r.awal, 0),
+		pasca: rekapKab.reduce((s, r) => s + r.pasca, 0),
+		sisa: rekapKab.reduce((s, r) => s + r.sisa, 0)
+	});
 	const kolomKec = [
 		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
 		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan', 'Verifikasi'
@@ -216,12 +248,6 @@
 
 	const daftar = $derived.by(() => {
 		if (!app.data || !app.model) return [];
-		const w2 = { prov: app.w.prov, kab: app.w.kab };
-		if (jenis === 'kab') {
-			const x = ringkas(saring(app.model.d, w2), ['prov', 'kab'])
-				.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
-			return keputusan(x);
-		}
 		if (jenis === 'kec') {
 			const z = app.lok;
 			const hasilMap = new Map(app.hasil.map((r) => [r.kode, r]));
@@ -268,7 +294,7 @@
 	const potongan = $derived(daftarCari.slice((hal - 1) * perHal, (hal - 1) * perHal + perHal));
 
 	const kolomTabel = $derived.by(() => {
-		const labels = jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : kolomCek;
+		const labels = jenis === 'kec' ? kolomKec : kolomCek;
 		const numerik = new Set([
 			'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun', 'Dipindahkan ke kecamatan lain',
 			'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
@@ -435,6 +461,17 @@
 	</div>
 
 	<Panel
+		title="Rekap kabupaten/kota"
+		hint="Ringkasan menurut kabupaten/kota."
+	>
+		{#if !rekapKab.length}
+			<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada wilayah pada filter ini.</span></div>
+		{:else}
+			<DataTable columns={kolomRekap} rows={rekapKab} totalRow={totalRekap} pageSizeDefault={10} />
+		{/if}
+	</Panel>
+
+	<Panel
 		title="Lembar Keputusan"
 		hint="CSV mengikuti tampilan dan pencarian."
 	>
@@ -448,7 +485,6 @@
 			<label class="kendali-mini">
 				<span>Tampilan</span>
 				<select bind:value={jenis} aria-label="Tampilan Lembar Keputusan">
-					<option value="kab">Rekap kabupaten/kota</option>
 					<option value="kec">Rincian kecamatan</option>
 					<option value="cek">Perlu verifikasi</option>
 				</select>

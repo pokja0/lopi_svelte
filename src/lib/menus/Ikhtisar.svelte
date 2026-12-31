@@ -1,7 +1,7 @@
 <script>
 	import { app } from '../state.svelte';
 	import {
-		LABEL_FORMASI, LABEL_ASN, LINGKUP_NAMA, JALUR, PIHAK, angka, persen, ringkas, saring,
+		LABEL_FORMASI, LABEL_ASN, LINGKUP_NAMA, JALUR, PIHAK, angka, persen, saring,
 		colSumsKurang, judul
 	} from '../engine';
 	import {
@@ -172,45 +172,6 @@
 				}
 			]
 		};
-	});
-
-	// --- Tabel wilayah ---
-	const kolWilayah = $derived(app.w.prov === '*' ? 'prov' : app.w.kab === '*' ? 'kab' : 'kec');
-	const barisWilayah = $derived.by(() => {
-		if (!d.length) return [];
-		const x = ringkas(d, kolWilayah)
-			.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
-		return x.map((r) => ({
-			wilayah: judul(String(r[kolWilayah])),
-			awal: r.awal, pasca: r.pasca, masuk: r.masuk, sisa: r.sisa, perlu: r.perlu
-		}));
-	});
-	const kolomWilayah = $derived([
-		{ key: 'wilayah', label: TINGKAT[kolWilayah] },
-		{ key: 'awal', label: LABEL_FORMASI.awal, align: 'right' },
-		{ key: 'pasca', label: LABEL_FORMASI.pasca, align: 'right' },
-		{ key: 'masuk', label: LABEL_FORMASI.masuk, align: 'right' },
-		{ key: 'sisa', label: LABEL_FORMASI.sisa, align: 'right' },
-		{ key: 'perlu', label: LABEL_FORMASI.perlu, align: 'right' }
-	]);
-	const totalWilayah = $derived({
-		wilayah: 'Total',
-		awal: barisWilayah.reduce((s, r) => s + r.awal, 0),
-		pasca: barisWilayah.reduce((s, r) => s + r.pasca, 0),
-		masuk: barisWilayah.reduce((s, r) => s + r.masuk, 0),
-		sisa: barisWilayah.reduce((s, r) => s + r.sisa, 0),
-		perlu: barisWilayah.reduce((s, r) => s + r.perlu, 0)
-	});
-
-	// --- Panel jalur pemindahan ---
-	const jalur = $derived.by(() => {
-		if (!app.model || !d.length) return { n: [0, 0, 0], lebih: 0, alih: 0, sisaLebih: 0 };
-		const kodeSet = new Set(d.map((r) => r.kode));
-		const n = [0, 0, 0];
-		for (const a of app.model.arus) {
-			if (kodeSet.has(app.model.d[a.asal].kode)) n[a.tahap - 1] += 1;
-		}
-		return { n, lebih: ring.lebihPasca, alih: ring.alih, sisaLebih: ring.lebihAkhir };
 	});
 
 	// --- Divergen ---
@@ -569,46 +530,6 @@
 				<span><i class="garis-putus"></i>{LINGKUP_NAMA[0]}</span>
 				<span><i style="background:{WARNA.biru}"></i>Lingkup pemindahan terpilih</span>
 			</div>
-		</Panel>
-	</div>
-
-	<div class="pasang bawah">
-		<Panel title="Kebutuhan minimum dan kekurangan menurut wilayah" hint="Klik judul kolom untuk mengurutkan. Pencarian mencakup semua halaman.">
-			{#snippet action()}
-				<button type="button" class="btn tautan" onclick={() => (app.menu = 'peta')}>
-					<i class="bi bi-map"></i> Buka peta
-				</button>
-			{/snippet}
-			{#if !kosongVerifikasi}
-				<DataTable columns={kolomWilayah} rows={barisWilayah} totalRow={totalWilayah} pageSizeDefault={6} pageSizes={[6, 12, 24]} cellClass={(r, c) => (c.key === 'sisa' && r.sisa > 0 ? 'sisa-ada' : '')} />
-			{:else}
-				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
-			{/if}
-		</Panel>
-
-		<Panel title="Pemindahan ASN dari kecamatan berlebih" hint="ASN aktif dari kecamatan berlebih dipindahkan ke kecamatan kekurangan.">
-			{#if kosongVerifikasi}
-				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
-			{:else}
-				<div class="rincian-total"><span>ASN berlebih setelah pensiun di wilayah asal</span><strong>{angka(jalur.lebih)}</strong></div>
-				{#if jalur.lebih > 0}
-					<div class="isi-bar">
-						<div style="width:{100 * jalur.alih / Math.max(1, jalur.lebih)}%;background:{WARNA.biru}"></div>
-						<div style="width:{100 * jalur.sisaLebih / Math.max(1, jalur.lebih)}%;background:{WARNA.abu}"></div>
-					</div>
-					<div class="duo">
-						<div class="bagian"><span><i style="background:{WARNA.biru}"></i>{LABEL_FORMASI.alih}</span><strong>{angka(jalur.alih)}</strong></div>
-						<div class="bagian"><span><i style="background:{WARNA.abu}"></i>Masih berlebih di asal</span><strong>{angka(jalur.sisaLebih)}</strong></div>
-					</div>
-				{/if}
-				<h3>Dipindahkan menurut jalur</h3>
-				{#each JALUR as label, j}
-					<div class="lintasan">
-						<span>{label}<button type="button" class="info" title={PIHAK[j]} aria-label="Keterangan"><i class="bi bi-info-circle"></i></button></span>
-						<strong>{angka(jalur.n[j])}</strong>
-					</div>
-				{/each}
-			{/if}
 		</Panel>
 	</div>
 
