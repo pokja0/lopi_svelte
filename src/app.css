@@ -735,10 +735,14 @@ i.bi { line-height: 1; }
 }
 /* ============ Motion halus antarmuka ============ */
 @keyframes pudarMasuk { from { opacity: 0; } to { opacity: 1; } }
-@keyframes naikLembut { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes naikLembut { from { opacity: 0; transform: translateY(14px) scale(0.995); } to { opacity: 1; transform: none; } }
 @keyframes chatMuncul { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.menu-pane { animation: pudarMasuk 0.24s ease both; }
-.menu-pane > * { animation: naikLembut 0.4s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+@keyframes barisMuncul { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@keyframes modalMuncul { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes fabMasuk { from { opacity: 0; transform: translateY(14px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes kilau { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.menu-pane { animation: pudarMasuk 0.26s ease both; }
+.menu-pane > * { animation: naikLembut 0.46s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
 .menu-pane > :nth-child(1) { animation-delay: 0.02s; }
 .menu-pane > :nth-child(2) { animation-delay: 0.06s; }
 .menu-pane > :nth-child(3) { animation-delay: 0.1s; }
@@ -757,7 +761,29 @@ i.bi { line-height: 1; }
 .btn-ikon, .btn-teks { transition: background-color 0.12s, border-color 0.12s, color 0.12s, transform 0.1s ease; }
 .btn-ikon:active:not(:disabled), .btn-teks:active:not(:disabled) { transform: scale(0.93); }
 .nav-link { transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease; }
-.dt-table tbody tr, .gt_table tbody tr { transition: background-color 0.12s ease; }
+.nav-link { position: relative; }
+.nav-link::after {
+	content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px;
+	background: var(--biru); border-radius: 3px 3px 0 0;
+	transform: scaleX(0); transform-origin: center; opacity: 0;
+	transition: transform 0.26s cubic-bezier(0.22, 0.8, 0.3, 1), opacity 0.2s ease;
+}
+.nav-link.active { border-bottom-color: transparent; }
+.nav-link.active::after { transform: scaleX(1); opacity: 1; }
+@media (max-width: 991px) { .nav-link::after { display: none; } }
+.keputusan-progres-isi { transition: width 0.65s cubic-bezier(0.22, 0.8, 0.3, 1); }
+.banding-lacak i { transition: width 0.55s cubic-bezier(0.22, 0.8, 0.3, 1); }
+.echart { animation: pudarMasuk 0.35s ease both; }
+.modal-kotak { animation: modalMuncul 0.24s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+.tanya-fab { animation: fabMasuk 0.45s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+.tanya-fab i { transition: transform 0.25s ease; }
+.tanya-fab:hover i { transform: rotate(-12deg) scale(1.12); }
+.dt-table tbody tr, .gt_table tbody tr { transition: background-color 0.12s ease; animation: barisMuncul 0.22s ease both; }
+.chat-berpikir { background-size: 180% 100%; animation: kilau 2.6s ease-in-out infinite; }
+.fs-opsi { transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease; }
+.fs-opsi:hover { transform: translateX(2px); }
+.saring-item { transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease; }
+@media (hover: hover) { .saring-item:hover { transform: translateY(-1px); } }
 .tanya-panel { transition: width 0.22s ease, height 0.22s ease; }
 .chat-baris { animation: chatMuncul 0.22s ease-out both; }
 .tanya-saran button { transition: border-color 0.14s, background-color 0.14s, color 0.14s, transform 0.14s ease; }
@@ -805,10 +831,12 @@ i.bi { line-height: 1; }
 }
 .tanya-judul { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .tanya-ikon {
-	width: 36px; height: 36px; border-radius: 11px; flex: none;
+	width: 38px; height: 38px; border-radius: 11px; flex: none;
 	display: flex; align-items: center; justify-content: center;
-	background: linear-gradient(135deg, #e3eeff, #d5e6ff); color: var(--biru); font-size: 17px;
+	background: linear-gradient(135deg, #eef5ff, #e1edff); color: var(--biru); font-size: 17px;
+	padding: 2px;
 }
+.tanya-ikon img { width: 32px; height: 32px; display: block; }
 .tanya-judul h2 { margin: 0; font-size: 16px; font-weight: 650; color: var(--deep); letter-spacing: -0.2px; line-height: 1.2; }
 .tanya-judul span { font-size: 11.5px; color: var(--muted); }
 .tanya-aksi { display: flex; align-items: center; gap: 6px; }

@@ -1,4 +1,5 @@
 <script>
+	import { fade } from 'svelte/transition';
 	let { judul = '', onclose, children } = $props();
 
 	function onKey(e) {
@@ -15,7 +16,7 @@
 	});
 </script>
 
-<div class="modal-latar" role="presentation" onclick={(e) => e.target === e.currentTarget && onclose?.()}>
+<div class="modal-latar" role="presentation" transition:fade={{ duration: 180 }} onclick={(e) => e.target === e.currentTarget && onclose?.()}>
 	<div class="modal-kotak" role="dialog" aria-modal="true" aria-label={judul}>
 		<header class="modal-header">
 			<h2>{judul}</h2>

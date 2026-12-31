@@ -54,7 +54,7 @@
 		const n = nilaiLingkup;
 		const aktif = app.lingkup;
 		return {
-			animation: false,
+			animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 			textStyle: teksChart,
 			aria: { enabled: true },
 			tooltip: tooltipDasar('axis'),
@@ -107,7 +107,7 @@
 		const kat = app.periode >= 2027 ? [2026, ...Array.from({ length: app.periode - 2026 }, (_, i) => 2027 + i)].map(String) : ['2026'];
 		const acuan = nilai.map(() => nilai[0]);
 		return {
-			animation: false,
+			animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 			textStyle: teksChart,
 			aria: { enabled: true },
 			tooltip: tooltipDasar('axis'),
@@ -308,7 +308,7 @@
 		const langkah = maks <= 4 ? 2 : maks <= 12 ? 5 : maks <= 40 ? 10 : maks <= 100 ? 20 : 50;
 		const batas = Math.ceil((maks * 1.15) / langkah) * langkah;
 		return {
-			animation: false,
+			animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 			textStyle: teksChart,
 			aria: { enabled: true },
 			grid: { left: 232, right: 38, top: 8, bottom: 32 },
@@ -411,7 +411,7 @@
 		if (!x) return null;
 		const lv = x.level;
 		return {
-			animation: false,
+			animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 			textStyle: teksChart,
 			aria: { enabled: true },
 			tooltip: {

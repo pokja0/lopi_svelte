@@ -195,7 +195,7 @@
 		const asn = u['ASN'].pct.map((v) => (Number.isNaN(v) ? 0 : Math.round(v * 10) / 10));
 		const label = { show: true, position: 'top', color: WARNA.tinta, fontSize: 12, fontWeight: 500, formatter: (p) => `${formatId(p.value, 1)}%` };
 		return {
-			animation: false,
+			animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 			textStyle: teksChart,
 			aria: { enabled: true },
 			tooltip: tooltipDasar,
@@ -259,7 +259,7 @@
 		const asn = x.asn.map((v) => (Number.isNaN(v) ? 0 : Math.round(v * 10) / 10));
 		const label = { show: true, position: 'right', color: WARNA.tinta, fontSize: 12, fontWeight: 500, formatter: (p) => `${formatId(p.value, 1)}%` };
 		return {
-			animation: false,
+			animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 			textStyle: teksChart,
 			aria: { enabled: true },
 			tooltip: tooltipDasar,

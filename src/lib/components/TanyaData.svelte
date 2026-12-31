@@ -275,7 +275,7 @@
 		</div>
 		<header class="tanya-kepala">
 			<div class="tanya-judul">
-				<span class="tanya-ikon"><i class="bi bi-stars"></i></span>
+				<span class="tanya-ikon"><img src={asset('logo/lopi.svg')} alt="" width="32" height="32" /></span>
 				<div>
 					<h2>Tanya Data</h2>
 					<span>Asisten LOPI PKB · data agregat Non-PII</span>

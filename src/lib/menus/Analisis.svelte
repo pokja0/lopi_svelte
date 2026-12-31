@@ -115,7 +115,7 @@
 		return { jumlah: jumlahKelas, total, pct: jumlahKelas.map((v) => Math.round((1000 * v) / (total || 1)) / 10) };
 	});
 	const opsiDomisili = $derived({
-		animation: false,
+		animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 		textStyle: teksChart,
 		aria: { enabled: true },
 		tooltip: tooltipDasar('axis'),
@@ -209,7 +209,7 @@
 		const nilaiMaks = x.reduce((s, r) => (r.laju !== null && Number.isFinite(r.laju) ? Math.max(s, r.laju) : s), 0);
 		const maks = Math.max(200, Math.ceil((nilaiMaks * 1.18) / 50) * 50);
 		return {
-			animation: false,
+			animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 			textStyle: teksChart,
 			aria: { enabled: true },
 			grid: { left: 176, right: 52, top: 8, bottom: 48 },

@@ -81,7 +81,7 @@
 	const totalPensiun = $derived(pensiun.reduce((s, r) => s + r.awal + r.lanjut, 0));
 
 	const opsiRawan = $derived({
-		animation: false,
+		animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 		textStyle: teksChart,
 		aria: { enabled: true },
 		tooltip: tooltipDasar,
@@ -100,7 +100,7 @@
 	});
 
 	const opsiJenjang = $derived({
-		animation: false,
+		animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 		textStyle: teksChart,
 		aria: { enabled: true },
 		tooltip: tooltipDasar,
