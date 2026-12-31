@@ -1,5 +1,6 @@
 <script>
 	import { tick, onMount } from 'svelte';
+	import { asset } from '$app/paths';
 	import { Chat } from '@ai-sdk/svelte';
 	import { DefaultChatTransport } from 'ai';
 	import { app } from '../state.svelte';
@@ -263,9 +264,14 @@
 {#if terbuka}
 	<div class="tanya-panel ukuran-{ukuran} {lebar ? 'lebar' : ''}" role="dialog" aria-modal="false" aria-label="Tanya Data LOPI PKB">
 		<div class="cetak-kepala">
-			<h1>LOPI PKB — Percakapan Tanya Data</h1>
-			<p>{konteksLabel}</p>
-			<p>Disimpan: {waktuCetak}</p>
+			<div class="cetak-merek">
+				<img src={asset('logo/lopi.svg')} alt="" width="46" height="46" />
+				<div>
+					<h1>LOPI PKB — Percakapan Tanya Data</h1>
+					<p>{konteksLabel}</p>
+					<p>Disimpan: {waktuCetak}</p>
+				</div>
+			</div>
 		</div>
 		<header class="tanya-kepala">
 			<div class="tanya-judul">

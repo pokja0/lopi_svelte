@@ -1,5 +1,6 @@
 ﻿<script>
 	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
 	import { asset } from '$app/paths';
 	import { app, MENU, BEBAN_AWAL } from '../lib/state.svelte';
 	import { muatData } from '../lib/data';
@@ -19,14 +20,21 @@
 
 	onMount(async () => {
 		app.bacaUrl();
+		const mulaiMuat = performance.now();
+		const tungguMinimal = async () => {
+			const sisa = 2000 - (performance.now() - mulaiMuat);
+			if (sisa > 0) await new Promise((r) => setTimeout(r, sisa));
+		};
 		try {
 			const data = await muatData();
+			await tungguMinimal();
 			app.inisialisasi(data);
 			const w = app.w;
 			app.prov = w.prov ?? '*';
 			app.kab = w.kab ?? '*';
 			app.kode = w.kode ?? '*';
 		} catch (e) {
+			await tungguMinimal();
 			app.error = e?.message || String(e);
 			app.loading = false;
 		}
@@ -102,17 +110,21 @@
 </script>
 
 {#if app.loading}
-	<div class="muat-layar">
-		<img class="logo-lopi besar" src={asset('logo/lopi.svg')} alt="" width="64" height="64" />
-		<div class="merek">
-			<span class="merek-nama">LOPI <span>PKB</span></span>
-			<span class="merek-panjang">Langkah Optimalisasi Penataan Insan ASN PKB/PLKB</span>
+	<div class="muat-layar" transition:fade={{ duration: 340 }}>
+		<div class="muat-laut">
+			<svg class="muat-ombak ombak-belakang" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+				<path d="M0 24 Q 25 10 50 24 T 100 24 T 150 24 T 200 24 V 40 H 0 Z" />
+			</svg>
+			<img class="logo-lopi berlayar" src={asset('logo/lopi.svg')} alt="" width="136" height="136" />
+			<svg class="muat-ombak ombak-depan" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true">
+				<path d="M0 27 Q 25 15 50 27 T 100 27 T 150 27 T 200 27 V 40 H 0 Z" />
+			</svg>
 		</div>
 		<div class="muat-indikator"><span class="spinner"></span> Memuat data agregat…</div>
 	</div>
 {:else if app.error}
-	<div class="muat-layar">
-		<img class="logo-lopi besar" src={asset('logo/lopi.svg')} alt="" width="64" height="64" />
+	<div class="muat-layar" transition:fade={{ duration: 250 }}>
+		<img class="logo-lopi besar" src={asset('logo/lopi.svg')} alt="LOPI PKB" width="84" height="84" />
 		<h1>Gagal memuat data dasbor</h1>
 		<p>{app.error}</p>
 		<button type="button" class="btn atur utama" onclick={() => location.reload()}>

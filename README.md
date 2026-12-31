@@ -129,7 +129,7 @@ Tombol mengapung **Tanya Data** di kanan bawah membuka panel chat streaming. Asi
 Konteks filter yang sedang aktif (menu, wilayah, PUS, desa, tahun, lingkup) ikut dikirim agar pertanyaan seperti “di wilayah ini” dipahami. System prompt mewajibkan pemanggilan tool untuk setiap angka, pelabelan sumber/konteks, istilah resmi LOPI PKB (formasi kosong karena pensiun, diisi oleh ASN di kecamatan asal, diusulkan ke kecamatan lain, diterima dari kecamatan lain, tanpa pengalihan), dan penolakan permintaan di luar data. Data server dibundel ke fungsi `/api/chat` dari `static/data/csv/` (tanpa akses data mentah/PII). Payload chat divalidasi (maks. 24 pesan, 16.000 karakter, hanya bagian teks) dan stream dibatasi 4 langkah tool, 1.400 token keluaran, serta dapat dihentikan pengguna.
 
 Panel Tanya Data juga menyediakan:
-- **Simpan PDF** — tombol ikon PDF di header membuka dialog cetak peramban; pilih **Save as PDF / Simpan sebagai PDF** untuk menyimpan percakapan (judul, konteks filter, tanggal, pertanyaan, jawaban, tabel, dan catatan kaki) dengan tata letak A4.
+- **Simpan PDF** — tombol ikon PDF di header membuka dialog cetak peramban; pilih **Save as PDF / Simpan sebagai PDF** untuk menyimpan percakapan (logo LOPI PKB di header, judul, konteks filter, tanggal, pertanyaan, jawaban, tabel, dan catatan kaki) dengan tata letak A4.
 - **Kontrol ukuran baca** — tombol `A−`/`A+` (tiga tingkat: normal, besar, sangat besar) dan tombol **perbesar panel** untuk membaca lebih lega; pilihan disimpan di `localStorage`.
 - **Indikator berpikir** — status “Sedang berpikir…”, status tool yang berjalan, dan penghitung detik selama menunggu jawaban.
 
