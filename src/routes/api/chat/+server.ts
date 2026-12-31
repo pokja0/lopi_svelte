@@ -30,9 +30,9 @@ export async function POST({ request }: { request: Request }) {
 			system: `${SYSTEM_PROMPT}\n\nKONTEKS TAMPILAN PENGGUNA SAAT INI (bila pengguna menyebut "di sini"/"wilayah ini", gunakan konteks ini):\n${formatKonteks(cek.konteks ?? {})}`,
 			messages: await convertToModelMessages(cek.messages as any),
 			tools: buatTools(),
-			stopWhen: stepCountIs(4),
+			stopWhen: stepCountIs(8),
 			temperature: 0.2,
-			maxOutputTokens: 1400,
+			maxOutputTokens: 3000,
 			abortSignal: request.signal
 		});
 		return result.toUIMessageStreamResponse({

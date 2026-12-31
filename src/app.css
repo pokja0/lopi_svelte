@@ -951,6 +951,19 @@ i.bi { line-height: 1; }
 	background: #fff5f0; border: 1px solid #f2d2c4; color: #933517; font-size: 13px; line-height: 1.45;
 }
 .chat-galat i { margin-top: 2px; flex: none; }
+.chat-kosong-jawaban {
+	display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+	padding: 9px 11px; border-radius: 10px; background: #fff9ed; border: 1px solid #f0dfba;
+	color: #765310; font-size: 12.5px; line-height: 1.45;
+}
+.chat-kosong-jawaban span { display: inline-flex; align-items: flex-start; gap: 7px; flex: 1; min-width: 180px; }
+.chat-kosong-jawaban i { margin-top: 2px; flex: none; }
+.chat-kosong-jawaban button {
+	display: inline-flex; align-items: center; gap: 6px; flex: none;
+	border: 1px solid #e6d0a2; background: #fff; color: #765310;
+	border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 600;
+}
+.chat-kosong-jawaban button:hover { background: #fff3d8; }
 
 .tanya-input {
 	display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 8px;

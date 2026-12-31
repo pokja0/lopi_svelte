@@ -134,6 +134,21 @@
 		return teksDari(last).length === 0;
 	});
 
+	const jawabanKosong = $derived.by(() => {
+		if (proses || chat.error) return false;
+		const last = chat.messages[chat.messages.length - 1];
+		return Boolean(last && last.role === 'assistant' && teksDari(last).length === 0);
+	});
+
+	async function ulangi() {
+		if (proses) return;
+		try {
+			await chat.regenerate();
+		} catch {
+			// error ditampilkan oleh chat.error
+		}
+	}
+
 	$effect(() => {
 		if (proses) {
 			if (!mulai) mulai = Date.now();
@@ -338,12 +353,10 @@
 					<div class="chat-baris pengguna">
 						<div class="chat-bubble pengguna">{teksDari(m)}</div>
 					</div>
-				{:else}
+				{:else if teksDari(m)}
 					<div class="chat-baris asisten">
 						<div class="chat-bubble asisten">
-							{#if teksDari(m)}
-								<ChatMarkdown teks={teksDari(m)} />
-							{/if}
+							<ChatMarkdown teks={teksDari(m)} />
 						</div>
 					</div>
 				{/if}
@@ -356,6 +369,13 @@
 						<span class="chat-berpikir-teks">{labelBerpikir}<span class="titik-tiga" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
 						{#if detik >= 1}<em>{detik} dtk</em>{/if}
 					</div>
+				</div>
+			{/if}
+
+			{#if jawabanKosong}
+				<div class="chat-kosong-jawaban" role="alert">
+					<span><i class="bi bi-arrow-repeat"></i> Jawaban belum terbentuk (mungkin proses terlalu panjang). Silakan coba lagi atau persingkat pertanyaan.</span>
+					<button type="button" onclick={ulangi}><i class="bi bi-arrow-clockwise"></i> Coba lagi</button>
 				</div>
 			{/if}
 
