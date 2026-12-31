@@ -6,8 +6,7 @@
 	import { muatGeo } from '../data';
 	import {
 		LABEL_FORMASI, LINGKUP_NAMA, angka, judul, saring, ringkas, keputusan,
-		bupTahunan, kebutuhanAsn, urutSisa, hitung, kemampuanKecamatan,
-		pensiunTahun, pensiunKumulatif, ubahPensiunTahun
+		bupTahunan, kebutuhanAsn, urutSisa, kemampuanKecamatan, pensiunKumulatif
 	} from '../engine';
 	import {
 		WARNA, WARNA_PETA, PILIHAN_TINGKAT, MODE_SIMULASI, LABEL_VERIFIKASI, unduhCsv
@@ -20,7 +19,6 @@
 	let cari = $state('');
 	let halaman = $state(1);
 	let kodeAktif = $state(null);
-	let skenario = $state(null);
 
 	let elPeta;
 	let peta = null;
@@ -77,23 +75,13 @@
 	});
 
 	// Filter wilayah berubah: bersihkan pilihan & pencarian.
-	let paramKeySebelum = null;
 	$effect(() => {
 		const kunci = `${app.w.prov}|${app.w.kab}|${app.w.kode}`;
 		if (kunci !== filterKeySebelum) {
 			filterKeySebelum = kunci;
 			kodeAktif = null;
-			skenario = null;
 			cari = '';
 			halaman = 1;
-		}
-	});
-	// Parameter simulasi berubah: kembalikan uji skenario ke data K/0.
-	$effect(() => {
-		const kunci = `${app.periode}|${app.pus}|${app.desa}|${app.lingkup}`;
-		if (kunci !== paramKeySebelum) {
-			paramKeySebelum = kunci;
-			skenario = null;
 		}
 	});
 
@@ -190,21 +178,10 @@
 			});
 		}
 		const verifikasi = sumber.verifikasi !== '';
-		let kemampuan = null;
-		if (!verifikasi) {
-			if (skenario === null) {
-				kemampuan = kemampuanKecamatan(sumber, app.pus, app.desa, app.periode, app.semua);
-			} else {
-				const basisSk = ubahPensiunTahun(app.data.basis, sumber.kode, app.periode, skenario);
-				const targetSk = basisSk.find((r) => r.kode === sumber.kode);
-				const modelsSk = [0, 1, 2, 3].map((i) => hitung(basisSk, app.pus, app.desa, i, app.periode));
-				kemampuan = kemampuanKecamatan(targetSk, app.pus, app.desa, app.periode, modelsSk);
-			}
-		}
+		const kemampuan = verifikasi ? null : kemampuanKecamatan(sumber, app.pus, app.desa, app.periode, app.semua);
 		return {
 			f, sumber, bup, tahunBup, barisTahun, hitungAsn, verifikasi, kemampuan,
 			totalBup: pensiunKumulatif(sumber, app.periode),
-			pensiunTahunAktual: pensiunTahun(sumber, app.periode),
 			lingkupAktif: kemampuan ? kemampuan.lingkup[app.lingkup] : null,
 			lingkupBantuan: kemampuan ? kemampuan.lingkup.find((l) => l.masuk > 0) : null
 		};
@@ -430,29 +407,6 @@
 						{:else}
 							<div class="keterangan">Tidak ada ASN dari kecamatan lain yang dapat dipindahkan pada semua lingkup.</div>
 						{/if}
-					{/if}
-
-					<div class="skenario-pensiun">
-						<label class="kendali-mini">
-							<span>Uji skenario: pensiun pada {app.periode}</span>
-							<input
-								type="number"
-								min="0"
-								max="100"
-								step="1"
-								value={skenario ?? detail.pensiunTahunAktual}
-								oninput={(e) => {
-									const v = e.currentTarget.value;
-									skenario = v === '' ? null : Math.max(0, Math.min(100, Math.floor(Number(v) || 0)));
-								}}
-							/>
-						</label>
-						<button type="button" class="btn tautan" disabled={skenario === null} onclick={() => (skenario = null)}>Data K/0</button>
-					</div>
-					{#if skenario !== null}
-						<div class="keterangan">
-							Skenario: {angka(skenario)} pensiun pada {app.periode} (K/0: {angka(detail.pensiunTahunAktual)}).
-						</div>
 					{/if}
 
 					<h3>Kemampuan per tahun</h3>
