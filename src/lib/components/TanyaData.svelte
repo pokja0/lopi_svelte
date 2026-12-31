@@ -17,6 +17,8 @@
 	let input = $state('');
 	let pesanEl = $state(null);
 	let inputEl = $state(null);
+	let detik = $state(0);
+	let mulai = 0;
 
 	function ambilSessionId() {
 		let id = sessionStorage.getItem('lopi-chat-session');
@@ -78,13 +80,13 @@
 	}
 
 	const LABEL_TOOL = {
-		hitung_simulasi: 'Menghitung simulasi…',
-		cari_wilayah: 'Mencari wilayah…',
-		rincian_kecamatan: 'Membaca rincian kecamatan…',
-		peringkat_wilayah: 'Menyusun peringkat wilayah…',
-		statistik_petugas: 'Membaca data desa dan petugas…',
-		statistik_layanan: 'Membaca layanan dan data…',
-		statistik_nonasn: 'Membaca data Non-ASN…'
+		hitung_simulasi: 'Menghitung simulasi',
+		cari_wilayah: 'Mencari wilayah',
+		rincian_kecamatan: 'Membaca rincian kecamatan',
+		peringkat_wilayah: 'Menyusun peringkat wilayah',
+		statistik_petugas: 'Membaca data desa dan petugas',
+		statistik_layanan: 'Membaca layanan dan data',
+		statistik_nonasn: 'Membaca data Non-ASN'
 	};
 
 	function toolsAktif(m) {
@@ -96,11 +98,40 @@
 			const state = p.state;
 			if (state === 'input-streaming' || state === 'input-available') {
 				const nama = p.toolName || (t.startsWith('tool-') ? t.slice(5) : 'tool');
-				out.push(LABEL_TOOL[nama] ?? 'Mengakses data…');
+				out.push(LABEL_TOOL[nama] ?? 'Mengakses data');
 			}
 		}
 		return [...new Set(out)];
 	}
+
+	const labelBerpikir = $derived.by(() => {
+		const last = chat.messages[chat.messages.length - 1];
+		if (last && last.role === 'assistant') {
+			const alat = toolsAktif(last);
+			if (alat.length) return alat[0];
+		}
+		return 'Sedang berpikir';
+	});
+
+	const tampilBerpikir = $derived.by(() => {
+		if (!proses) return false;
+		const last = chat.messages[chat.messages.length - 1];
+		if (!last || last.role !== 'assistant') return true;
+		return teksDari(last).length === 0;
+	});
+
+	$effect(() => {
+		if (proses) {
+			if (!mulai) mulai = Date.now();
+			detik = 0;
+			const id = setInterval(() => {
+				detik = Math.floor((Date.now() - mulai) / 1000);
+			}, 1000);
+			return () => clearInterval(id);
+		}
+		mulai = 0;
+		detik = 0;
+	});
 
 	function pesanError(err) {
 		const mentah = err?.message ?? String(err ?? '');
@@ -224,20 +255,23 @@
 				{:else}
 					<div class="chat-baris asisten">
 						<div class="chat-bubble asisten">
-							{#if toolsAktif(m).length}
-								<div class="chat-tool">
-									{#each toolsAktif(m) as a}<span><span class="spinner kecil"></span>{a}</span>{/each}
-								</div>
-							{/if}
 							{#if teksDari(m)}
 								<ChatMarkdown teks={teksDari(m)} />
-							{:else if proses}
-								<div class="chat-mengetik" aria-label="Menyusun jawaban"><i></i><i></i><i></i></div>
 							{/if}
 						</div>
 					</div>
 				{/if}
 			{/each}
+
+			{#if tampilBerpikir}
+				<div class="chat-baris asisten">
+					<div class="chat-bubble asisten chat-berpikir" role="status" aria-live="polite">
+						<span class="spinner kecil"></span>
+						<span class="chat-berpikir-teks">{labelBerpikir}<span class="titik-tiga" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+						{#if detik >= 1}<em>{detik} dtk</em>{/if}
+					</div>
+				</div>
+			{/if}
 
 			{#if chat.error}
 				<div class="chat-galat" role="alert">
