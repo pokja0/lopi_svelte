@@ -177,19 +177,19 @@
 	const catatanJenis = $derived(
 		{
 			kab: 'Total dari kecamatan dalam simulasi di kabupaten/kota terpilih.',
-			kec: 'ASN dan formasi kosong karena pensiun mengikuti K/0. Kebutuhan minimum dibatasi jumlah desa/kelurahan; kecamatan diprioritaskan jika kebutuhan PUS melebihi batas. Tanda — berarti hasil simulasi tidak tersedia untuk kecamatan perlu verifikasi.',
-			arus: 'Formasi yang diusulkan ke atau dari kabupaten/kota terpilih; tahun 2027 mencakup BUP hingga 2026. Usulan hanya dari kelebihan ASN dan tidak menambah kekurangan di asal.',
-			cek: 'Empat formasi kosong karena pensiun hingga 2031 di Sulawesi perlu verifikasi; lokasi setiap formasi belum dapat dipastikan.'
+			kec: 'ASN dan beban tambahan karena pensiun mengikuti K/0. Kebutuhan minimum dibatasi jumlah desa/kelurahan; kecamatan diprioritaskan jika kebutuhan PUS melebihi batas. Tanda — berarti hasil simulasi tidak tersedia untuk kecamatan perlu verifikasi.',
+			arus: 'Usulan pemerataan beban tambahan karena pensiun yang berasal dari atau ditujukan ke kabupaten/kota terpilih; tahun 2027 mencakup BUP hingga 2026. Usulan hanya berasal dari kelebihan ASN di atas kebutuhan minimum kecamatan asal dan tidak menambah kekurangan di kecamatan asal.',
+			cek: 'Empat beban tambahan karena pensiun hingga 2031 di Sulawesi perlu verifikasi; lokasi setiap beban belum dapat dipastikan.'
 		}[jenis]
 	);
 
 	const kolomKab = [
-		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Formasi kosong karena pensiun',
-		'Diisi oleh ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan'
+		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Beban tambahan karena pensiun',
+		'Ditanggung ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan'
 	];
 	const kolomKec = [
-		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Formasi kosong karena pensiun',
-		'Diisi oleh ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan', 'Verifikasi'
+		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Beban tambahan karena pensiun',
+		'Ditanggung ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan', 'Verifikasi'
 	];
 	const kolomArus = ['Tahun', 'Provinsi asal', 'Asal', 'Provinsi tujuan', 'Tujuan', 'Formasi', 'Jalur', 'Koordinasi'];
 	const kolomCek = ['Provinsi', 'Kabupaten/kota', 'Kecamatan', 'Keterangan'];
@@ -261,7 +261,7 @@
 
 	const kolomTabel = $derived.by(() => {
 		const labels = jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : jenis === 'arus' ? kolomArus : kolomCek;
-		const numerik = new Set(['ASN tercatat', 'Kebutuhan minimum', 'Formasi kosong karena pensiun', 'Diisi oleh ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan', 'Tahun', 'Formasi']);
+		const numerik = new Set(['ASN tercatat', 'Kebutuhan minimum', 'Beban tambahan karena pensiun', 'Ditanggung ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan', 'Tahun', 'Formasi']);
 		return labels.map((l) => ({
 			key: l,
 			label: l,
@@ -378,7 +378,7 @@
 				<details class="rincian-lipat">
 					<summary>{LABEL_FORMASI.bup} · {angka(detail.totalBup)}</summary>
 					<div class="isi-rincian">
-						<h3>Formasi kosong karena pensiun per tahun</h3>
+						<h3>Beban tambahan karena pensiun per tahun</h3>
 						{#each detail.bup as n, i}
 							<div class="lintasan">
 								<span>{i === 0 ? '2027 (termasuk BUP hingga 2026)' : detail.tahunBup[i]}</span>
@@ -403,7 +403,7 @@
 
 	<Panel
 		title="Lembar Keputusan"
-		hint="CSV mengikuti tampilan dan pencarian. Formasi yang diusulkan ke kecamatan lain hanya memakai kelebihan ASN di atas kebutuhan minimum asal."
+		hint="CSV mengikuti tampilan dan pencarian. Beban tambahan karena pensiun yang diusulkan ke kecamatan lain hanya berasal dari kelebihan ASN di atas kebutuhan minimum kecamatan asal."
 	>
 		{#snippet action()}
 			<button type="button" class="btn unduh" onclick={unduh}>
@@ -417,7 +417,7 @@
 				<select bind:value={jenis} aria-label="Tampilan Lembar Keputusan">
 					<option value="kab">Rekap kabupaten/kota</option>
 					<option value="kec">Rincian kecamatan</option>
-					<option value="arus">Asal dan tujuan formasi</option>
+					<option value="arus">Asal dan tujuan pemerataan beban</option>
 					<option value="cek">Perlu verifikasi</option>
 				</select>
 			</label>

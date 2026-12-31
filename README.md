@@ -2,7 +2,7 @@
 
 **Langkah Optimalisasi Penataan Insan ASN PKB/PLKB**
 
-Dasbor Penataan Formasi Kosong karena Pensiun PKB/PLKB untuk enam provinsi Sulawesi. Repositori ini adalah versi **Svelte** dari dasbor R Shiny [pokja0/lopi_shiny](https://github.com/pokja0/lopi_shiny), dengan mesin simulasi, data agregat, dan kelima menu yang sama.
+Dasbor Pemerataan Beban Kerja PKB/PLKB akibat Pensiun untuk enam provinsi Sulawesi. Pensiun tidak membuka lowongan, tetapi menambah beban kerja ASN yang tersisa; kebiasaan umum, beban itu langsung ditanggung ASN di kecamatan yang sama. Dasbor ini membantu melihat apakah beban tambahan dapat lebih merata dan menguji kemungkinan lain selain menambah beban ke ASN di kecamatan asal. Repositori ini adalah versi **Svelte** dari dasbor R Shiny [pokja0/lopi_shiny](https://github.com/pokja0/lopi_shiny), dengan mesin simulasi, data agregat, dan kelima menu yang sama.
 
 Aplikasi dasbor berjalan di peramban, ditambah asisten AI **Tanya Data** melalui endpoint server `/api/chat` (Vercel Serverless Function) sehingga API key tetap aman di server.
 
@@ -22,8 +22,8 @@ Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu 
 
 ## Kelima menu
 
-1. **Ringkasan Formasi** — keputusan utama (sisa kekurangan, kekurangan awal, diusulkan ke kecamatan lain, kekurangan yang teratasi), grafik sisa kekurangan menurut lingkup penempatan (dapat diklik), tren tahunan 2026–2031, tabel kebutuhan minimum menurut wilayah, panel penempatan formasi (diisi oleh ASN di kecamatan asal, diusulkan ke kecamatan lain, dan jalurnya), grafik divergen kekurangan–kelebihan (mode Sebelum/Sesudah, tingkat provinsi/kabupaten/kota/kecamatan, grafik/tabel lengkap), serta diagram Sankey asal–tujuan formasi (provinsi/kabupaten/kota/kecamatan) dan tabel lengkap.
-2. **Peta dan Rincian** — peta Leaflet luring (warna kekurangan 0–≥4 dan abu-abu perlu verifikasi; mode Sebelum/Sesudah; klik poligon untuk rincian), rincian kecamatan (cara menghitung kebutuhan minimum, rincian BUP per tahun), dan **Lembar Keputusan** dengan empat tampilan (rekap kabupaten/kota, rincian kecamatan, arus formasi, perlu verifikasi), pencarian, paginasi, dan **Unduh CSV**.
+1. **Ringkasan Formasi** — keputusan utama (sisa kekurangan, kekurangan awal, diusulkan ke kecamatan lain, kekurangan yang teratasi), grafik sisa kekurangan menurut lingkup penempatan (dapat diklik), tren tahunan 2026–2031, tabel kebutuhan minimum menurut wilayah, panel pembagian beban tambahan karena pensiun (ditanggung ASN di kecamatan asal, diusulkan ke kecamatan lain, dan jalurnya), grafik divergen kekurangan–kelebihan (mode Sebelum/Sesudah, tingkat provinsi/kabupaten/kota/kecamatan, grafik/tabel lengkap), serta diagram Sankey asal–tujuan pemerataan beban (provinsi/kabupaten/kota/kecamatan) dan tabel lengkap.
+2. **Peta dan Rincian** — peta Leaflet luring (warna kekurangan 0–≥4 dan abu-abu perlu verifikasi; mode Sebelum/Sesudah; klik poligon untuk rincian), rincian kecamatan (cara menghitung kebutuhan minimum, rincian BUP per tahun), dan **Lembar Keputusan** dengan empat tampilan (rekap kabupaten/kota, rincian kecamatan, asal dan tujuan pemerataan beban, perlu verifikasi), pencarian, paginasi, dan **Unduh CSV**.
 3. **Desa dan Petugas** — desa yang memerlukan petugas pengganti (TAPIS), pensiun menurut jenjang jabatan, tabel pelatihan dan perlengkapan petugas, serta data yang perlu verifikasi.
 4. **Layanan dan Data** — KPI layanan KB, Peta Jabatan dan CPNS 2026, domisili dan wilayah tugas, formasi CPNS menurut kategori, ringkasan dan model hubungan domisili–capaian KB, serta grafik KB baru menurut beban petugas (zona Optimal/Jenuh/Kritis).
 5. **Non-ASN** — KPI Non-ASN, catatan kandidat prioritas PPPK, perbandingan capaian layanan Non-ASN vs ASN, grafik usia, grafik pendidikan dan pelatihan, serta tabel Non-ASN menurut wilayah (provinsi/kabupaten/kota/kecamatan).
@@ -77,11 +77,11 @@ lopi_svelte/
 - Mesin simulasi adalah porting langsung `R/data.R`: urutan alokasi **prioritas kapasitas PUS → jarak terdekat (`lon`/`lat`) → rasio kebutuhan/stok → PUS terbesar → urutan data sumber**, dengan batas kebutuhan minimum tidak melebihi jumlah desa/kelurahan.
 - `bun test` memeriksa 19 kasus acuan (empat lingkup penempatan, lima tahun, tujuh skenario ambang), 1.007 kecamatan, 1026 baris wilayah, 19 kecamatan verifikasi, tabel `keputusan`, `arus_kab`, `bupTahunan`, dan `judul()` terhadap `tools::toTitleCase` R (27 tes), ditambah 15 tes tools Tanya Data dan validasi payload. Seluruh **42 tes lulus**.
 - Angka acuan utama:
-  - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: kebutuhan 4.136 ASN; kekurangan awal 1.014; diusulkan ke kecamatan lain 299; diisi oleh ASN di kecamatan asal 437; diterima dari kecamatan lain 299; sisa kekurangan 715 di 301 kecamatan.
-  - Skenario pembanding 1.000 PUS / 5 desa: kebutuhan 3.490; 736 formasi kosong karena pensiun; 348 diusulkan ke kecamatan lain (75/120/153 jalur); sisa 245 di 134 kecamatan.
-  - Sulawesi Barat pada pengaturan awal: 38 formasi diusulkan ke kecamatan lain, 11 formasi diterima dari kecamatan lain, 11 dari 11 kekurangan teratasi (100%).
-  - Istilah resmi UI: **formasi kosong karena pensiun**, **diisi oleh ASN di kecamatan asal**, **diusulkan ke kecamatan lain**, **diterima dari kecamatan lain**, dan lingkup **tanpa pengalihan**.
-  - Gorontalo → Kabupaten Gorontalo → Tabongo: 26 → 7 → 2 formasi kosong karena pensiun hingga 2031.
+  - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: kebutuhan 4.136 ASN; kekurangan awal 1.014; diusulkan ke kecamatan lain 299; ditanggung ASN di kecamatan asal 437; diterima dari kecamatan lain 299; sisa kekurangan 715 di 301 kecamatan.
+  - Skenario pembanding 1.000 PUS / 5 desa: kebutuhan 3.490; 736 beban tambahan karena pensiun; 348 diusulkan ke kecamatan lain (75/120/153 jalur); sisa 245 di 134 kecamatan.
+  - Sulawesi Barat pada pengaturan awal: 38 beban tambahan diusulkan ke kecamatan lain, 11 beban tambahan diterima dari kecamatan lain, 11 dari 11 kekurangan teratasi (100%).
+  - Istilah resmi UI: **beban tambahan karena pensiun** (pensiun menambah beban, bukan membuka lowongan), **ditanggung ASN di kecamatan asal**, **diusulkan ke kecamatan lain**, **diterima dari kecamatan lain**, dan lingkup **tanpa pemerataan**.
+  - Gorontalo → Kabupaten Gorontalo → Tabongo: 26 → 7 → 2 beban tambahan karena pensiun hingga 2031.
 
 ### Sumber dan batasan
 
@@ -123,10 +123,10 @@ Catatan build lokal di Windows: `adapter-vercel` membuat symlink untuk fungsi Ve
 
 Tombol mengapung **Tanya Data** di kanan bawah membuka panel chat streaming. Asisten memakai OpenCode Go + DeepSeek dan menjawab berdasarkan data agregat Non-PII serta mesin simulasi yang sama dengan dasbor melalui 7 tool server:
 
-- `cari_wilayah`, `hitung_simulasi`, `rincian_kecamatan`, `peringkat_wilayah` — simulasi formasi (default 1.250 PUS/3 desa, antarprovinsi, hingga 2031).
+- `cari_wilayah`, `hitung_simulasi`, `rincian_kecamatan`, `peringkat_wilayah` — simulasi pemerataan beban (default 1.250 PUS/3 desa, antarprovinsi, hingga 2031).
 - `statistik_petugas`, `statistik_layanan`, `statistik_nonasn` — statistik menu Desa dan Petugas, Layanan dan Data, serta Non-ASN.
 
-Konteks filter yang sedang aktif (menu, wilayah, PUS, desa, tahun, lingkup) ikut dikirim agar pertanyaan seperti “di wilayah ini” dipahami. System prompt mewajibkan pemanggilan tool untuk setiap angka, pelabelan sumber/konteks, istilah resmi LOPI PKB (formasi kosong karena pensiun, diisi oleh ASN di kecamatan asal, diusulkan ke kecamatan lain, diterima dari kecamatan lain, tanpa pengalihan), dan penolakan permintaan di luar data. Data server dibundel ke fungsi `/api/chat` dari `static/data/csv/` (tanpa akses data mentah/PII). Payload chat divalidasi (maks. 24 pesan, 16.000 karakter, hanya bagian teks) dan stream dibatasi 12 langkah tool, 6.000 token keluaran, serta dapat dihentikan pengguna. Bila jawaban tidak terbentuk (mis. proses terlalu panjang), panel menampilkan tombol **Coba lagi**.
+Konteks filter yang sedang aktif (menu, wilayah, PUS, desa, tahun, lingkup) ikut dikirim agar pertanyaan seperti “di wilayah ini” dipahami. System prompt mewajibkan pemanggilan tool untuk setiap angka, pelabelan sumber/konteks, istilah resmi LOPI PKB (beban tambahan karena pensiun, ditanggung ASN di kecamatan asal, diusulkan ke kecamatan lain, diterima dari kecamatan lain, tanpa pemerataan) dan paradigma bahwa pensiun menambah beban, bukan membuka lowongan, dan penolakan permintaan di luar data. Data server dibundel ke fungsi `/api/chat` dari `static/data/csv/` (tanpa akses data mentah/PII). Payload chat divalidasi (maks. 24 pesan, 16.000 karakter, hanya bagian teks) dan stream dibatasi 12 langkah tool, 6.000 token keluaran, serta dapat dihentikan pengguna. Bila jawaban tidak terbentuk (mis. proses terlalu panjang), panel menampilkan tombol **Coba lagi**.
 
 Panel Tanya Data juga menyediakan:
 - **Simpan PDF** — tombol ikon PDF di header membuka dialog cetak peramban; pilih **Save as PDF / Simpan sebagai PDF** untuk menyimpan percakapan (logo LOPI PKB di header, judul, konteks filter, tanggal, pertanyaan, jawaban, tabel, dan catatan kaki) dengan tata letak A4.

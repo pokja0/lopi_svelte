@@ -180,11 +180,11 @@
 			tone={lok.some((r) => r.verifikasi !== '') ? 'jingga' : 'hijau'}
 		/>
 		<Kpi
-			label="Formasi yang perlu verifikasi"
+			label="Beban tambahan yang perlu verifikasi"
 			value={profil.total ? angka(profil.periksa) : '—'}
-			sub={!profil.total ? LABEL_TANPA_CATATAN : totalPensiun === 0 ? 'Tidak ada pensiun tercatat hingga 2031' : `dari ${angka(totalPensiun)} formasi kosong karena pensiun · hingga 2031`}
+			sub={!profil.total ? LABEL_TANPA_CATATAN : totalPensiun === 0 ? 'Tidak ada pensiun tercatat hingga 2031' : `dari ${angka(totalPensiun)} beban tambahan karena pensiun · hingga 2031`}
 			icon="bi-file-earmark-check"
-			hint="Formasi kosong karena pensiun terkait kecamatan yang perlu verifikasi. Formasi ini dikeluarkan dari simulasi."
+			hint="Beban tambahan karena pensiun terkait kecamatan yang perlu verifikasi. Catatan ini dikeluarkan dari simulasi."
 			tone={profil.total && profil.periksa > 0 ? 'jingga' : 'netral'}
 		/>
 	</div>
@@ -208,7 +208,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Pensiun menurut jenjang jabatan" hint="Termasuk formasi yang perlu verifikasi. Jenjang jabatan harus cocok dengan formasi.">
+		<Panel title="Pensiun menurut jenjang jabatan" hint="Termasuk catatan beban tambahan yang perlu verifikasi. Jenjang jabatan harus cocok dengan formasi.">
 			{#if !profil.total}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{LABEL_TANPA_CATATAN}</span></div>
 			{:else}
@@ -217,7 +217,7 @@
 					<span><i style="background:{WARNA.abu}"></i>Hingga 2026 · {angka(pensiun.reduce((s, r) => s + r.awal, 0))}</span>
 					<span><i style="background:{WARNA.biru}"></i>2027–2031 · {angka(pensiun.reduce((s, r) => s + r.lanjut, 0))}</span>
 				</div>
-				<div class="keterangan">{area()} · {angka(totalPensiun)} formasi kosong karena pensiun hingga 2031</div>
+				<div class="keterangan">{area()} · {angka(totalPensiun)} beban tambahan karena pensiun hingga 2031</div>
 				{#if app.w.kode !== '*' && profil.lintas > 0}
 					<div class="keterangan">Termasuk petugas lintas kecamatan. Rekap kabupaten menghitung setiap petugas satu kali.</div>
 				{/if}
