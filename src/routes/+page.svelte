@@ -6,6 +6,7 @@
 	import { judul, LINGKUP_NAMA, angka } from '../lib/engine';
 	import Modal from '../lib/components/Modal.svelte';
 	import FilterSelect from '../lib/components/FilterSelect.svelte';
+	import TanyaData from '../lib/components/TanyaData.svelte';
 	import Ikhtisar from '../lib/menus/Ikhtisar.svelte';
 	import Peta from '../lib/menus/Peta.svelte';
 	import Pengaman from '../lib/menus/Pengaman.svelte';
@@ -230,6 +231,10 @@
 			<span class="penyusun">Cakupan: enam provinsi Sulawesi · Disusun oleh Perwakilan BKKBN Provinsi Sulawesi Barat · Datathon BKN 2026</span>
 		</footer>
 	</main>
+
+	{#if app.data}
+		<TanyaData />
+	{/if}
 
 	{#if panduan}
 		<Modal judul="Cara membaca simulasi" onclose={() => (panduan = false)}>

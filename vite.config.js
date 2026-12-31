@@ -1,20 +1,11 @@
-import adapter from '@sveltejs/adapter-static';
+import vercel from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
-
-const base = process.env.BASE_PATH || '';
 
 export default defineConfig({
 	plugins: [
 		sveltekit({
-			adapter: adapter({
-				pages: 'build',
-				assets: 'build',
-				fallback: '404.html',
-				precompress: false,
-				strict: true
-			}),
-			paths: { base }
+			adapter: vercel({ runtime: 'nodejs22.x', maxDuration: 60 })
 		})
 	],
 	server: { port: 5173 },

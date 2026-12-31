@@ -4,7 +4,7 @@
 
 Dasbor Penataan Formasi Kosong karena Pensiun PKB/PLKB untuk enam provinsi Sulawesi. Repositori ini adalah versi **Svelte** dari dasbor R Shiny [pokja0/lopi_shiny](https://github.com/pokja0/lopi_shiny), dengan mesin simulasi, data agregat, dan kelima menu yang sama.
 
-Aplikasi berjalan sepenuhnya di peramban (tanpa server) sehingga dapat dipublikasikan sebagai situs statis melalui GitHub Pages.
+Aplikasi dasbor berjalan di peramban, ditambah asisten AI **Tanya Data** melalui endpoint server `/api/chat` (Vercel Serverless Function) sehingga API key tetap aman di server.
 
 ## Menjalankan
 
@@ -13,19 +13,12 @@ Butuh [Bun](https://bun.sh) (diuji dengan Bun 1.4.4).
 ```bash
 bun install
 bun run dev        # pratinjau pengembangan di http://localhost:5173
-bun run build      # build produksi ke build/
-bun run preview    # pratinjau hasil build di http://localhost:4173
-bun test           # 27 tes paritas mesin simulasi terhadap acuan R
-bun run check      # svelte-check (0 error)
+bun run build      # build Vercel (adapter-vercel, .vercel/output)
+bun test           # 42 tes: paritas mesin simulasi R + tools/validasi Tanya Data
+bun run check      # svelte-check (0 error, 0 warning)
 ```
 
-Untuk build dengan basis path GitHub Pages:
-
-```bash
-BASE_PATH=/lopi_svelte bun run build
-```
-
-Di PowerShell: `$env:BASE_PATH="/lopi_svelte"; bun run build`.
+Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` dari workspace OpenCode Go Anda. Tanpa kunci, dasbor tetap berjalan dan panel Tanya Data menampilkan pesan konfigurasi.
 
 ## Kelima menu
 
@@ -39,9 +32,10 @@ Filter wilayah (provinsi → kabupaten/kota → kecamatan) dan filter simulasi (
 
 ## Teknologi
 
-- **SvelteKit 3 + Svelte 5 (runes)** dengan `@sveltejs/adapter-static` (SPA statis).
+- **SvelteKit 3 + Svelte 5 (runes)** dengan `@sveltejs/adapter-vercel` (halaman + serverless function `/api/chat`).
 - **Bun** untuk instalasi paket, skrip, dan pengujian (`bun.lock` di-commit).
-- **TypeScript** untuk modul inti (`src/lib/engine.ts`, `data.ts`, `state.svelte.ts`, `ui.ts`); komponen Svelte memakai `<script>` JavaScript ringkas.
+- **TypeScript** untuk modul inti (`src/lib/engine.ts`, `data-core.ts`, `state.svelte.ts`, `ui.ts`, `src/lib/server/*`, `src/env.ts`); komponen Svelte memakai `<script>` JavaScript ringkas.
+- **Vercel AI SDK 7** (`ai`, `@ai-sdk/svelte`, `@ai-sdk/openai-compatible`, `zod`) untuk streaming chat + tool calling ke OpenCode Go (`deepseek-v4.1-flash`).
 - **ECharts 6** (renderer SVG, modul terpilih) untuk grafik, **Leaflet 1.9** + GeoJSON lokal untuk peta, **PapaParse** untuk CSV, **Bootstrap Icons** untuk ikon, font **Rubik** (SIL OFL) disertakan di `static/fonts/`.
 
 ## Struktur
@@ -49,16 +43,19 @@ Filter wilayah (provinsi → kabupaten/kota → kecamatan) dan filter simulasi (
 ```
 lopi_svelte/
 ├── src/
-│   ├── app.css               # tema visual LOPI PKB (tokens warna, kartu, tabel, responsif)
+│   ├── app.css               # tema visual LOPI PKB + panel Tanya Data
 │   ├── app.html
+│   ├── env.ts                # skema env server-only (OPENCODE_API_KEY, CHAT_MODEL, OPENCODE_GO_BASE_URL)
 │   ├── lib/
 │   │   ├── engine.ts         # porting R/data.R: kebutuhan minimum, alokasi jarak terdekat, ringkas, arus
-│   │   ├── data.ts           # pemuat CSV/GeoJSON agregat
+│   │   ├── data-core.ts      # parser CSV + bangun DataBundle (dipakai klien & server)
+│   │   ├── data.ts           # pemuat CSV/GeoJSON di klien
 │   │   ├── state.svelte.ts   # filter, parameter simulasi, cache 4 lingkup, sinkronisasi URL
 │   │   ├── ui.ts             # warna, label, konstanta, unduh CSV
-│   │   ├── components/       # Panel, Kpi, EChart, DataTable, PlainTable, Modal
+│   │   ├── server/           # model.ts (OpenCode Go), tools.ts, assistant.ts (prompt+tools), validasi.ts, data.server.ts
+│   │   ├── components/       # Panel, Kpi, EChart, DataTable, PlainTable, Modal, FilterSelect, TanyaData, ChatMarkdown
 │   │   └── menus/            # Ikhtisar, Peta, Pengaman, Analisis, NonAsn
-│   └── routes/               # +layout, +page (shell, navigasi, filter, panduan)
+│   └── routes/               # +layout, +page (shell, navigasi, filter, panduan), api/chat/+server.ts
 ├── static/
 │   ├── data/csv/             # 16 CSV agregat Non-PII (termasuk beban_kb.csv)
 │   ├── data/geojson/         # batas kecamatan dan provinsi
@@ -66,16 +63,19 @@ lopi_svelte/
 │   ├── fonts/                # Rubik + lisensi OFL
 │   └── logo/lopi.svg
 ├── tools/ekspor_data_svelte.R # penyalin data + ekspor beban_kb + pembuat fixture uji
-├── tests/engine.test.ts      # uji paritas terhadap R
+├── tests/engine.test.ts      # uji paritas terhadap R (27 tes)
+├── tests/tools.test.ts       # uji tools Tanya Data + validasi payload (15 tes)
 ├── tests/fixtures/           # fixture acuan dari R (commit 0990b30)
-└── .github/workflows/deploy.yml
+├── .env.example              # daftar variabel lingkungan (tanpa rahasia)
+├── vercel.json               # install/build command untuk Vercel
+└── .github/workflows/deploy.yml # CI: bun install/test/check/build
 ```
 
 ## Sumber data dan paritas perhitungan
 
 - Acuan implementasi: `dashboard-shiny` commit **0990b30** ("Tambahkan spinner saat grafik dan peta dimuat", 31 Desember 2026).
 - Mesin simulasi adalah porting langsung `R/data.R`: urutan alokasi **prioritas kapasitas PUS → jarak terdekat (`lon`/`lat`) → rasio kebutuhan/stok → PUS terbesar → urutan data sumber**, dengan batas kebutuhan minimum tidak melebihi jumlah desa/kelurahan.
-- `bun test` memeriksa 19 kasus acuan (empat lingkup penempatan, lima tahun, tujuh skenario ambang), 1.007 kecamatan, 1026 baris wilayah, 19 kecamatan verifikasi, tabel `keputusan`, `arus_kab`, `bupTahunan`, dan `judul()` terhadap `tools::toTitleCase` R. Seluruh **27 tes lulus**.
+- `bun test` memeriksa 19 kasus acuan (empat lingkup penempatan, lima tahun, tujuh skenario ambang), 1.007 kecamatan, 1026 baris wilayah, 19 kecamatan verifikasi, tabel `keputusan`, `arus_kab`, `bupTahunan`, dan `judul()` terhadap `tools::toTitleCase` R (27 tes), ditambah 15 tes tools Tanya Data dan validasi payload. Seluruh **42 tes lulus**.
 - Angka acuan utama:
   - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: kebutuhan 4.136 ASN; kekurangan awal 1.014; 299 dialihkan; 715 sisa kekurangan di 301 kecamatan.
   - Skenario pembanding 1.000 PUS / 5 desa: kebutuhan 3.490; 736 formasi kosong; 348 dialihkan (75/120/153 jalur); sisa 245 di 134 kecamatan.
@@ -103,16 +103,28 @@ bun test
 
 Skrip menyalin CSV/GeoJSON/dokumen sumber, mengekspor ulang `beban_kb.csv`, dan menulis ulang `tests/fixtures/referensi-simulasi.json` dari `dashboard-shiny/R/data.R`. Setelah itu periksa kembali bila ada angka/istilah yang berubah di README.
 
-## Deploy GitHub Pages
-
-Workflow `.github/workflows/deploy.yml` membangun aplikasi dengan `BASE_PATH=/lopi_svelte` dan mengunggah folder `build/` ke GitHub Pages setiap kali branch `main` di-push (atau dipicu manual lewat tab Actions).
-
-Sekali saja, buka **Settings → Pages** di repositori `pokja0/lopi_svelte`, lalu pilih **Source: GitHub Actions**. Setelah workflow selesai, dasbor tersedia di:
-
-`https://pokja0.github.io/lopi_svelte/`
-
 ## Deploy Vercel
 
-Repositori juga siap di-deploy ke Vercel (tanpa konfigurasi tambahan). File `vercel.json` menetapkan `framework: null`, `installCommand: bun install`, `buildCommand: bun run build`, dan `outputDirectory: build` karena hasil `adapter-static` ditulis ke folder `build/`. Di Vercel, aplikasi tersaji di akar domain (`/`) sehingga `BASE_PATH` tidak perlu diisi.
+Proyek ini memakai `@sveltejs/adapter-vercel` (bukan lagi adapter statis) karena fitur **Tanya Data** memerlukan endpoint server `/api/chat` untuk streaming dan tool calling. `vercel.json` hanya mengatur `installCommand: "bun install"` dan `buildCommand: "bun run build"`; Vercel otomatis mendeteksi SvelteKit dan membaca Build Output API (`.vercel/output`). Jangan set `framework: null` atau `outputDirectory: "build"` di dashboard Vercel.
 
-Jika muncul pesan `No Output Directory named "public" found`, pastikan `vercel.json` ikut ter-commit dan pengaturan **Project Settings → Build & Development Settings → Output Directory** tidak menimpanya (biarkan memakai konfigurasi dari `vercel.json`).
+1. Di **Project Settings → Environment Variables**, tambahkan:
+   - `OPENCODE_API_KEY` (wajib; `oc_sk_...` dari workspace OpenCode Go yang berlangganan) — pilih Production/Preview sesuai kebutuhan.
+   - `CHAT_MODEL` (opsional; default `deepseek-v4.1-flash`; alternatif `deepseek-v4-pro`).
+   - `OPENCODE_GO_BASE_URL` (opsional; default `https://opencode.ai/inference/go/openai/v1`).
+2. Redeploy. Fungsi serverless `/api/chat` berjalan di runtime Node.js 22 dengan `maxDuration` 60 detik.
+3. Variabel hanya dibaca di server lewat `src/env.ts` + `$app/env/private` (padanan aman `$env/dynamic/private` di SvelteKit 3; nilai dinamis saat runtime, tidak pernah dikirim ke browser). Jangan memakai prefix `VITE_` atau `public: true` untuk API key.
+
+Tanpa `OPENCODE_API_KEY`, situs tetap berjalan normal; panel Tanya Data menampilkan pesan bahwa asisten belum dikonfigurasi.
+
+Catatan build lokal di Windows: `adapter-vercel` membuat symlink untuk fungsi Vercel sehingga `bun run build` memerlukan Developer Mode/izin symlink. Di Vercel dan CI Linux build berjalan normal.
+
+## Tanya Data (asisten AI)
+
+Tombol mengapung **Tanya Data** di kanan bawah membuka panel chat streaming. Asisten memakai OpenCode Go + DeepSeek dan menjawab berdasarkan data agregat Non-PII serta mesin simulasi yang sama dengan dasbor melalui 7 tool server:
+
+- `cari_wilayah`, `hitung_simulasi`, `rincian_kecamatan`, `peringkat_wilayah` — simulasi formasi (default 1.250 PUS/3 desa, antarprovinsi, hingga 2031).
+- `statistik_petugas`, `statistik_layanan`, `statistik_nonasn` — statistik menu Desa dan Petugas, Layanan dan Data, serta Non-ASN.
+
+Konteks filter yang sedang aktif (menu, wilayah, PUS, desa, tahun, lingkup) ikut dikirim agar pertanyaan seperti “di wilayah ini” dipahami. System prompt mewajibkan pemanggilan tool untuk setiap angka, pelabelan sumber/konteks, istilah baku LOPI PKB, dan penolakan permintaan di luar data. Data server dibundel ke fungsi `/api/chat` dari `static/data/csv/` (tanpa akses data mentah/PII). Payload chat divalidasi (maks. 24 pesan, 16.000 karakter, hanya bagian teks) dan stream dibatasi 4 langkah tool, 1.400 token keluaran, serta dapat dihentikan pengguna.
+
+Untuk pengembangan lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` (file `.env` sudah di-ignore). Uji otomatis tools/validasi: `bun test` (42 tes).
