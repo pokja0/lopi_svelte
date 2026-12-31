@@ -6,6 +6,7 @@ import {
 } from '../src/lib/server/tools.ts';
 import { validasiPermintaan, validasiKonteks, sessionIdValid } from '../src/lib/server/validasi.ts';
 import { dataServer } from '../src/lib/server/data.server.ts';
+import { parseCsv } from '../src/lib/data-core.ts';
 
 describe('tool cari_wilayah', () => {
 	test('mencari kabupaten dan kecamatan', () => {
@@ -254,5 +255,15 @@ describe('validasi permintaan /api/chat', () => {
 		expect(sessionIdValid('abc')).toMatch(/^[0-9a-f-]{36}$/i);
 		expect(sessionIdValid('sesi_12345678')).toBe('sesi_12345678');
 		expect(sessionIdValid('bad id !!!')).toMatch(/^[0-9a-f-]{36}$/i);
+	});
+});
+
+describe('parser CSV', () => {
+	test('menolak CSV rusak atau kosong dan menerima CSV valid', () => {
+		expect(parseCsv('a,b\n1,2\n').length).toBe(1);
+		expect(parseCsv('jabatan\nPKB Ahli Pertama\n').length).toBe(1);
+		expect(() => parseCsv('a,b\n1\n')).toThrow(/CSV tidak valid/);
+		expect(() => parseCsv('a,b\n1,2,3\n')).toThrow(/CSV tidak valid/);
+		expect(() => parseCsv('')).toThrow(/CSV kosong/);
 	});
 });

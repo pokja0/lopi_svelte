@@ -3,11 +3,12 @@
 	import { angka, persen, judul, saring } from '../engine';
 	import {
 		WARNA, LABEL_LAYANAN, LABEL_DESA_NON, LABEL_TANPA_CATATAN, LABEL_TANPA_NONASN,
-		JENJANG_BANDS, PILIHAN_TINGKAT, formatId
+		JENJANG_BANDS, PILIHAN_TINGKAT, formatId, unduhCsv
 	} from '../ui';
 	import Panel from '../components/Panel.svelte';
 	import Kpi from '../components/Kpi.svelte';
 	import EChart from '../components/EChart.svelte';
+	import PlainTable from '../components/PlainTable.svelte';
 	import DataTable from '../components/DataTable.svelte';
 
 	const teksChart = { fontFamily: 'Rubik, Arial', color: WARNA.redup, fontSize: 13 };
@@ -298,6 +299,11 @@
 	const tabelData = $derived.by(() => {
 		const lv = tingkat;
 		const w = app.w;
+		const lok = app.lok;
+		const namaKec = w.kode !== '*' ? judul(lok[0]?.kec ?? '') : '';
+		const cakupan = w.kode !== '*' ? `Kecamatan ${namaKec}` : w.kab !== '*' ? judul(w.kab) : '';
+		const akhiranProv = cakupan ? ` (cakupan ${cakupan})` : '';
+		const akhiranKab = w.kode !== '*' ? ` (cakupan Kecamatan ${namaKec})` : '';
 		if (lv === 'kec') {
 			if (!dataKecamatan.length) return null;
 			const wilMap = new Map((app.data?.wilayah ?? []).map((r) => [r.kode, r]));
@@ -336,7 +342,7 @@
 			}
 			for (const [prov, o] of map) {
 				const d = dd.get(prov);
-				rows.push({ Wilayah: judul(prov), ...o, Desa: d ? d.Desa : null, PUS: d ? d.PUS : null });
+				rows.push({ Wilayah: `${judul(prov)}${akhiranProv}`, ...o, Desa: d ? d.Desa : null, PUS: d ? d.PUS : null });
 			}
 		} else {
 			const map = new Map();
@@ -358,13 +364,65 @@
 			}
 			for (const [key, o] of map) {
 				const d = dd.get(key);
-				rows.push({ Wilayah: `${judul(o.kab)} · ${judul(o.prov)}`, NonASN: o.NonASN, Total: o.Total, Motor: o.Motor, Android: o.Android, Desa: d ? d.Desa : null, PUS: d ? d.PUS : null });
+				rows.push({ Wilayah: `${judul(o.kab)}${akhiranKab} · ${judul(o.prov)}`, NonASN: o.NonASN, Total: o.Total, Motor: o.Motor, Android: o.Android, Desa: d ? d.Desa : null, PUS: d ? d.PUS : null });
 			}
 		}
 		rows.sort((a, b) => (b.NonASN - a.NonASN) || a.Wilayah.localeCompare(b.Wilayah, 'id'));
 		return rows;
 	});
 	const satuanTingkat = $derived({ prov: 'provinsi', kab: 'kabupaten/kota', kec: 'kecamatan' }[tingkat]);
+	const keteranganCakupan = $derived.by(() => {
+		const w = app.w;
+		if (w.kode !== '*') return `Tabel hanya menghitung Kecamatan ${judul(app.lok[0]?.kec ?? '')}; nama wilayah induk diberi keterangan cakupan.`;
+		if (w.kab !== '*') return `Tabel hanya menghitung ${judul(w.kab)}; pada tingkat provinsi, nama wilayah induk diberi keterangan cakupan.`;
+		return '';
+	});
+	const kolomUsia = [
+		{ key: 'kelompok', label: 'Kelompok usia' },
+		{ key: 'non', label: 'Non-ASN', align: 'right' },
+		{ key: 'asn', label: 'ASN', align: 'right' }
+	];
+	const barisUsia = $derived.by(() => {
+		const u = usiaRingkas;
+		if (!u) return [];
+		const sel = (v) => (Number.isNaN(v) ? '—' : `${angka(v, 1)}%`);
+		return JENJANG_BANDS.map((kelompok, i) => ({
+			kelompok,
+			non: sel(u['Non-ASN'].pct[i]),
+			asn: sel(u['ASN'].pct[i])
+		}));
+	});
+	const kolomKeahlian = [
+		{ key: 'indikator', label: 'Indikator' },
+		{ key: 'non', label: 'Non-ASN', align: 'right' },
+		{ key: 'asn', label: 'ASN', align: 'right' }
+	];
+	const barisKeahlian = $derived.by(() => {
+		const x = keahlianData;
+		if (!x) return [];
+		const sel = (v) => (Number.isNaN(v) ? '—' : `${angka(v, 1)}%`);
+		return x.indikator.map((indikator, i) => ({ indikator, non: sel(x.non[i]), asn: sel(x.asn[i]) }));
+	});
+
+	function unduhTabel() {
+		if (!tabelData?.length) return;
+		const kolom = [
+			{ key: 'Wilayah', label: 'Wilayah' },
+			{ key: 'NonASN', label: 'Non-ASN' },
+			{ key: 'Total', label: 'Total petugas' },
+			{ key: 'Porsi', label: 'Persentase Non-ASN' },
+			{ key: 'Desa', label: LABEL_DESA_NON },
+			{ key: 'PUS', label: 'PUS di desa tersebut' },
+			{ key: 'Motor', label: 'Sepeda motor Non-ASN' },
+			{ key: 'Android', label: 'Android Non-ASN' }
+		];
+		const rows = tabelData.map((r) => ({
+			...r,
+			Porsi: r.Total ? Math.round((1000 * r.NonASN) / r.Total) / 10 : null
+		}));
+		unduhCsv(`non_asn_${tingkat}.csv`, kolom, rows);
+	}
+
 	const kolomTabel = [
 		{ key: 'Wilayah', label: 'Wilayah' },
 		{ key: 'NonASN', label: 'Non-ASN', align: 'right' },
@@ -466,6 +524,11 @@
 				<div class="chart-kosong" style="height:320px">Data usia tidak tersedia untuk wilayah ini</div>
 			{:else}
 				<EChart option={opsiUsia} height={320} ariaLabel="Usia petugas Non-ASN dan ASN" />
+				<p class="keterangan">{catatanUsia}</p>
+				<details class="rincian-lipat">
+					<summary>Lihat tabel usia</summary>
+					<PlainTable columns={kolomUsia} rows={barisUsia} />
+				</details>
 			{/if}
 		</Panel>
 
@@ -477,13 +540,18 @@
 				<div class="chart-kosong" style="height:320px">Data pendidikan dan pelatihan tidak tersedia untuk wilayah ini</div>
 			{:else}
 				<EChart option={opsiKeahlian} height={320} ariaLabel="Pendidikan dan pelatihan Non-ASN dan ASN" />
+				<p class="keterangan">{catatanKeahlian}</p>
+				<details class="rincian-lipat">
+					<summary>Lihat tabel pendidikan dan pelatihan</summary>
+					<PlainTable columns={kolomKeahlian} rows={barisKeahlian} />
+				</details>
 			{/if}
 		</Panel>
 	</div>
 
 	<Panel
 		title="Non-ASN menurut wilayah"
-		hint="Tabel mengikuti filter dan tingkat wilayah. Desa dan PUS Non-ASN dari cakupan 821 kecamatan Juni 2026; tanda — berarti data belum tersedia."
+		hint={`Tabel mengikuti filter dan tingkat wilayah (${satuanTingkat}). Desa dan PUS Non-ASN dari cakupan 821 kecamatan Juni 2026; tanda — berarti data belum tersedia.`}
 	>
 		{#snippet action()}
 			<label class="kendali-mini">
@@ -494,7 +562,15 @@
 					{/each}
 				</select>
 			</label>
+			{#if tabelData?.length}
+				<button type="button" class="btn unduh" onclick={unduhTabel}>
+					<i class="bi bi-download"></i> Unduh CSV
+				</button>
+			{/if}
 		{/snippet}
+		{#if keteranganCakupan}
+			<div class="keterangan"><i class="bi bi-info-circle"></i>{keteranganCakupan}</div>
+		{/if}
 		{#if !tabelData || !tabelData.length}
 			<div class="kosong"><i class="bi bi-info-circle"></i><span>Data Non-ASN tidak tersedia untuk wilayah ini.</span></div>
 		{:else}

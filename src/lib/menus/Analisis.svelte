@@ -38,7 +38,7 @@
 	const cakupanProvinsi = $derived.by(() => {
 		const w = app.w;
 		let area = w.prov === '*' ? 'Seluruh Sulawesi' : `Provinsi ${judul(w.prov)}`;
-		if (w.kab !== '*' || w.kode !== '*') area += ' · Rincian kabupaten/kota dan kecamatan belum tersedia.';
+		if (w.kab !== '*' || w.kode !== '*') area += ' · Rincian kabupaten/kota dan kecamatan belum tersedia';
 		return area;
 	});
 	const formasiData = $derived.by(() => {
@@ -114,6 +114,19 @@
 		const total = jumlahKelas.reduce((s, v) => s + v, 0);
 		return { jumlah: jumlahKelas, total, pct: jumlahKelas.map((v) => Math.round((1000 * v) / (total || 1)) / 10) };
 	});
+	const kolomDomisiliTabel = [
+		{ key: 'kelas', label: 'Kelas domisili' },
+		{ key: 'petugas', label: 'Petugas', align: 'right' },
+		{ key: 'persentase', label: 'Persentase', align: 'right' }
+	];
+	const barisDomisiliTabel = $derived.by(() => {
+		const r = domisiliRows;
+		return KATEGORI_DOMISILI.map((label, i) => ({
+			kelas: label,
+			petugas: r.jumlah[i],
+			persentase: r.total ? `${angka(r.pct[i], 1)}%` : '—'
+		}));
+	});
 	const opsiDomisili = $derived({
 		animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 		textStyle: teksChart,
@@ -166,14 +179,23 @@
 	];
 	const modelData = $derived.by(() => {
 		const urutan = ['kb', 'mc', 'un', 'ppn'];
-		const x = urutan.map((k) => (app.data?.model ?? []).find((r) => r.hasil === k)).filter(Boolean);
-		const indikator = [LABEL_LAYANAN.baru, LABEL_LAYANAN.modern, LABEL_LAYANAN.unmet, 'KB pascapersalinan di luar rumah sakit per 1.000 PUS'];
-		const rows = x.map((r, i) => ({
-			Indikator: indikator[i],
-			Koefisien: angka(r.efek_10pp, 2),
-			'Interval kepercayaan 95%': `${angka(r.lo_10pp, 2)} s.d. ${angka(r.hi_10pp, 2)}`
-		}));
-		return { rows, n: x[0]?.n ?? 0, kluster: x[0]?.kluster ?? 0 };
+		const labelMap = {
+			kb: LABEL_LAYANAN.baru,
+			mc: LABEL_LAYANAN.modern,
+			un: LABEL_LAYANAN.unmet,
+			ppn: 'KB pascapersalinan di luar rumah sakit per 1.000 PUS'
+		};
+		const peta = new Map((app.data?.model ?? []).map((r) => [r.hasil, r]));
+		const rows = urutan
+			.map((k) => peta.get(k))
+			.filter(Boolean)
+			.map((r) => ({
+				Indikator: labelMap[r.hasil] ?? r.model,
+				Koefisien: angka(r.efek_10pp, 2),
+				'Interval kepercayaan 95%': `${angka(r.lo_10pp, 2)} s.d. ${angka(r.hi_10pp, 2)}`
+			}));
+		const acuan = peta.get('kb') ?? peta.get('mc') ?? peta.get('un') ?? peta.get('ppn') ?? (app.data?.model ?? [])[0];
+		return { rows, n: acuan?.n ?? 0, kluster: acuan?.kluster ?? 0 };
 	});
 	const kolomModel = [
 		{ key: 'Indikator', label: 'Indikator' },
@@ -264,6 +286,7 @@
 		<Panel title="Peta Jabatan dan CPNS 2026" hint="Peta Jabatan 203/KEP/B2/2026 masih perlu dicocokkan dengan 3.773 ASN K/0. Lokasi CPNS SSCASN hingga unit kerja provinsi.">
 			{#snippet action()}<span class="tanda">Konteks</span>{/snippet}
 			<PlainTable columns={kolomFormasi} rows={formasiData.rows} totalRows={formasiData.totalRows} />
+			<div class="keterangan"><i class="bi bi-geo-alt"></i>Cakupan tabel: {cakupanProvinsi}.</div>
 		</Panel>
 
 		<Panel title="Domisili dan wilayah tugas" hint="Alamat K/0 dibandingkan dengan wilayah tugas; alamat tercatat bisa berbeda dari domisili kini.">
@@ -271,6 +294,10 @@
 				<div class="chart-kosong" style="height:230px">Data domisili tidak tersedia</div>
 			{:else}
 				<EChart option={opsiDomisili} height={230} ariaLabel="Domisili dan wilayah tugas" />
+				<details class="rincian-lipat">
+					<summary>Lihat tabel domisili</summary>
+					<PlainTable columns={kolomDomisiliTabel} rows={barisDomisiliTabel} />
+				</details>
 			{/if}
 		</Panel>
 	</div>
@@ -278,16 +305,18 @@
 	<div class="pasang setara">
 		<Panel title="Formasi CPNS menurut kategori" hint="Formasi CPNS 2026 belum masuk hitungan ASN K/0. Kolom CPNS pada tabel provinsi hanya PKB/PLKB.">
 			<PlainTable columns={kolomCpns} rows={cpnsData.rows} totalRows={cpnsData.totalRows} />
+			<div class="keterangan"><i class="bi bi-building"></i>{cpnsData.dasar}.</div>
 		</Panel>
 
 		<Panel title="Domisili dan capaian KB" hint="Ringkasan memakai kecamatan dalam analisis domisili. Buka model Sulawesi untuk estimasi hubungan.">
 			{#if capaianRingkas}
 				<PlainTable columns={kolomRingkasModel} rows={capaianRingkas.rows} />
+				<div class="keterangan"><i class="bi bi-info-circle"></i>Memakai {angka(capaianRingkas.n)} dari {angka(capaianRingkas.totalLok)} kecamatan terpilih yang masuk analisis domisili.</div>
 			{:else}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>Wilayah terpilih tidak tercakup dalam analisis domisili.</span></div>
 			{/if}
 			<details class="rincian-model">
-				<summary>Model hubungan domisili dan capaian KB — Sulawesi</summary>
+				<summary>Model hubungan domisili dan capaian KB — Sulawesi{modelData.n ? ` (n=${angka(modelData.n)}; ${angka(modelData.kluster)} kluster)` : ''}</summary>
 				<PlainTable columns={kolomModel} rows={modelData.rows} />
 			</details>
 		</Panel>

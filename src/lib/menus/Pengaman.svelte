@@ -80,13 +80,14 @@
 	const lok = $derived(app.lok);
 	const totalPensiun = $derived(pensiun.reduce((s, r) => s + r.awal + r.lanjut, 0));
 
+	const labelRawan = (tahun) => (tahun === 2027 ? '2027' : tahun === 2029 ? '2027–2029' : tahun === 2031 ? '2027–2031' : String(tahun));
 	const opsiRawan = $derived({
 		animation: true, animationDuration: 520, animationDurationUpdate: 360, animationEasing: 'cubicOut', animationEasingUpdate: 'cubicOut',
 		textStyle: teksChart,
 		aria: { enabled: true },
 		tooltip: tooltipDasar,
 		grid: { left: 108, right: 55, top: 6, bottom: 12 },
-		yAxis: { ...kategori(['2027', '2027–2029', '2027–2031']), inverse: true },
+		yAxis: { ...kategori(risiko.map((r) => labelRawan(r.tahun))), inverse: true },
 		xAxis: { type: 'value', show: false, min: 0 },
 		series: [
 			{
@@ -115,10 +116,17 @@
 	});
 
 	const kolomRisiko = [
-		{ key: 'tahun', label: 'Hingga', format: (v) => String(v) },
+		{ key: 'tahun', label: 'Hingga', format: (v) => labelRawan(v) },
 		{ key: 'rawan', label: 'Desa', align: 'right' },
 		{ key: 'pus', label: 'PUS', align: 'right' }
 	];
+	const kolomJenjang = [
+		{ key: 'jabatan', label: 'Jenjang jabatan' },
+		{ key: 'awal', label: 'Hingga 2026', align: 'right' },
+		{ key: 'lanjut', label: '2027–2031', align: 'right' },
+		{ key: 'total', label: 'Total', align: 'right' }
+	];
+	const barisJenjang = $derived(pensiun.map((r) => ({ ...r, total: r.awal + r.lanjut })));
 
 	const alatRows = $derived.by(() => {
 		const p = profil;
@@ -214,6 +222,10 @@
 					<span><i style="background:{WARNA.abu}"></i>Hingga 2026 · {angka(pensiun.reduce((s, r) => s + r.awal, 0))}</span>
 					<span><i style="background:{WARNA.biru}"></i>2027–2031 · {angka(pensiun.reduce((s, r) => s + r.lanjut, 0))}</span>
 				</div>
+				<details class="rincian-lipat">
+					<summary>Lihat tabel pensiun menurut jenjang</summary>
+					<PlainTable columns={kolomJenjang} rows={barisJenjang} />
+				</details>
 			{/if}
 		</Panel>
 	</div>

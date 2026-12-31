@@ -7,8 +7,45 @@ export const bool = (v: string | undefined) => String(v).toUpperCase() === 'TRUE
 
 export function parseCsv(teks: string): Record<string, string>[] {
 	const out = Papa.parse<Record<string, string>>(teks, { header: true, skipEmptyLines: true });
-	if (out.errors.length && out.data.length === 0) throw new Error('CSV tidak terbaca');
+	const galat = out.errors.find((e) => e.code !== 'UndetectableDelimiter');
+	if (galat) {
+		const baris = typeof galat.row === 'number' ? ` baris ${galat.row + 1}` : '';
+		throw new Error(`CSV tidak valid${baris}: ${galat.message}`);
+	}
+	if (!out.data.length) throw new Error('CSV kosong atau tidak terbaca');
 	return out.data;
+}
+
+function pastikanKolom(nama: string, rows: Record<string, string>[], kolom: string[]) {
+	if (!rows?.length) throw new Error(`Tabel ${nama} kosong`);
+	const ada = rows[0] && typeof rows[0] === 'object' ? Object.keys(rows[0]) : [];
+	const hilang = kolom.filter((k) => !ada.includes(k));
+	if (hilang.length) throw new Error(`Kolom wajib tidak ditemukan pada ${nama}: ${hilang.join(', ')}`);
+}
+
+export function validasiMentah(raw: Record<string, Record<string, string>[]>) {
+	pastikanKolom('kecamatan_1026', raw.kecamatan_1026, [
+		'prov', 'kab', 'kec', 'kode', 'desa', 'pus', 'asn', 'non',
+		'k26', 'k27', 'k28', 'k29', 'k30', 'k31', 'verifikasi', 'lon', 'lat'
+	]);
+	pastikanKolom('rawan_desa', raw.rawan_desa, ['kode', 'tahun', 'rawan', 'pus', 'prov', 'kab']);
+	pastikanKolom('desa_non_asn', raw.desa_non_asn, ['prov', 'kab', 'kec', 'desa_non', 'mandiri', 'kode']);
+	pastikanKolom('profil_petugas', raw.profil_petugas, ['prov', 'kab', 'kode', 'total', 'non', 'tanpa_kip', 'periksa']);
+	pastikanKolom('pensiun_jenjang', raw.pensiun_jenjang, ['prov', 'kab', 'kode', 'awal', 'lanjut', 'jabatan']);
+	pastikanKolom('mutu_desa', raw.mutu_desa, ['kode', 'tersambung', 'belum', 'parsial']);
+	pastikanKolom('sdm', raw.sdm, ['prov', 'kab', 'kode', 'status', 'n', 'didik_d3', 'didik_s1', 'kip', 'pelfung', 'kie']);
+	pastikanKolom('sdm_usia', raw.sdm_usia, ['prov', 'kab', 'kode', 'status', 'usia', 'n']);
+	pastikanKolom('capaian_kecamatan', raw.capaian_kecamatan, ['prov', 'kab', 'kec', 'pus', 'pa_modern', 'kbpp', 'kb_baru', 'unmet', 'mkjp', 'fte_asn', 'fte_nonpns', 'kode']);
+	pastikanKolom('domisili', raw.domisili, ['prov', 'kab', 'kec', 'kelas', 'n', 'kode']);
+	pastikanKolom('capaian_domisili', raw.capaian_domisili, ['prov', 'kab', 'kec', 'asn', 'local_asn', 'pus', 'kb', 'mc', 'un', 'ppn', 'kode']);
+	pastikanKolom('model_domisili', raw.model_domisili, ['model', 'hasil', 'n', 'kluster', 'efek_10pp', 'lo_10pp', 'hi_10pp']);
+	pastikanKolom('cpns_2026', raw.cpns_2026, ['prov', 'kelompok', 'kategori', 'jumlah']);
+	pastikanKolom('peta_jabatan_provinsi', raw.peta_jabatan_provinsi, ['prov', 'cpns_pkbplkb', 'peta_B', 'peta_K', 'peta_selisih']);
+	pastikanKolom('jenjang_jabatan', raw.jenjang_jabatan, ['jabatan']);
+	pastikanKolom('beban_kb', raw.beban_kb, ['prov', 'kab', 'kec', 'kode', 'pus', 'baru', 'kelompok_desa', 'kelompok_pus']);
+	if (raw.kecamatan_1026.length < 1000) {
+		throw new Error(`Jumlah kecamatan tidak wajar: ${raw.kecamatan_1026.length} baris`);
+	}
 }
 
 export interface WilayahFilterRow {
@@ -48,6 +85,7 @@ export const NAMA_CSV = [
 
 /** Membangun seluruh DataBundle dari baris CSV mentah (dipakai klien dan server). */
 export function bangunData(raw: Record<string, Record<string, string>[]>): DataBundle {
+	validasiMentah(raw);
 	const {
 		kecamatan_1026: kecR, rawan_desa: rawanR, desa_non_asn: nonR, profil_petugas: profilR,
 		pensiun_jenjang: pensiunR, mutu_desa: mutuR, sdm: sdmR, sdm_usia: usiaR,

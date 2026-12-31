@@ -19,10 +19,15 @@
 	let menuTerbuka = $state(false);
 	let popover = $state(false);
 	let panduan = $state(false);
+	let salinStatus = $state('');
+	let timerSalin = null;
 
 	onMount(() => {
 		const bersihTooltip = pasangTooltipGlobal();
-		return () => bersihTooltip?.();
+		return () => {
+			bersihTooltip?.();
+			if (timerSalin) clearTimeout(timerSalin);
+		};
 	});
 
 	onMount(async () => {
@@ -115,6 +120,40 @@
 		popover = false;
 	}
 
+	async function salinTautan() {
+		app.tulisUrlSegera();
+		const url = window.location.href;
+		let berhasil = false;
+		try {
+			if (navigator.clipboard?.writeText) {
+				await navigator.clipboard.writeText(url);
+				berhasil = true;
+			}
+		} catch {
+			berhasil = false;
+		}
+		if (!berhasil) {
+			try {
+				const ta = document.createElement('textarea');
+				ta.value = url;
+				ta.setAttribute('readonly', '');
+				ta.style.position = 'fixed';
+				ta.style.opacity = '0';
+				document.body.appendChild(ta);
+				ta.select();
+				berhasil = document.execCommand('copy');
+				ta.remove();
+			} catch {
+				berhasil = false;
+			}
+		}
+		salinStatus = berhasil ? 'ok' : 'gagal';
+		if (timerSalin) clearTimeout(timerSalin);
+		timerSalin = setTimeout(() => {
+			salinStatus = '';
+		}, 2200);
+	}
+
 	function ubahPus(delta) {
 		app.pus = Math.min(2000, Math.max(700, app.pus + delta));
 	}
@@ -185,6 +224,7 @@
 							<span><i class="bi bi-calendar4-week"></i>{cakupan.periodeTxt}</span>
 						{:else}
 							<span><i class="bi bi-people"></i>{angka(app.pus)} PUS dan {app.desa} desa/kelurahan per ASN</span>
+							<span><i class="bi bi-signpost-split"></i>{LINGKUP_NAMA[app.lingkup]} · hingga {app.periode}</span>
 						{/if}
 					</div>
 				{/if}
@@ -227,6 +267,19 @@
 						{/if}
 					</div>
 				{/if}
+				<button
+					type="button"
+					class="btn atur kompak {salinStatus === 'ok' ? 'salin-ok' : ''}"
+					onclick={salinTautan}
+					title={salinStatus === 'ok' ? 'Tautan disalin' : salinStatus === 'gagal' ? 'Gagal menyalin tautan' : 'Salin tautan filter dan parameter saat ini'}
+					aria-label={salinStatus === 'ok' ? 'Tautan disalin' : salinStatus === 'gagal' ? 'Gagal menyalin tautan' : 'Salin tautan'}
+				>
+					<i class="bi {salinStatus === 'ok' ? 'bi-check2' : 'bi-link-45deg'}"></i>
+					<span class="sr-only" aria-live="polite">{salinStatus === 'ok' ? 'Tautan disalin' : salinStatus === 'gagal' ? 'Gagal menyalin tautan' : ''}</span>
+				</button>
+				<button type="button" class="btn atur kompak" onclick={() => window.print()} title="Cetak tampilan saat ini" aria-label="Cetak tampilan saat ini">
+					<i class="bi bi-printer"></i>
+				</button>
 				<button type="button" class="btn atur" onclick={reset}>
 					<i class="bi bi-arrow-counterclockwise"></i> Atur ulang
 				</button>
@@ -293,7 +346,13 @@
 			<p><strong>Tanpa pemindahan</strong> berarti tidak ada ASN yang dipindahkan; sisa kekurangan sama dengan kekurangan setelah pensiun. Lingkup lain menguji pemindahan ASN aktif dari kecamatan berlebih ke kecamatan kekurangan secara bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, jarak terdekat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data.</p>
 			<h4>4. Kebutuhan minimum dan cakupan data</h4>
 			<p>Gunakan tombol Atur Simulasi untuk menetapkan batas pasangan usia subur (PUS) dan desa/kelurahan per ASN. Kebutuhan minimum adalah nilai terbesar dari jumlah PUS dibagi batas PUS, jumlah desa/kelurahan dibagi batas desa, dan satu ASN, dibulatkan ke atas, lalu dibatasi jumlah desa/kelurahan. Kecamatan diprioritaskan jika kebutuhan menurut PUS melebihi jumlah desa/kelurahan.</p>
-			<p>Pada data petugas SIGA (K/0), label PNS mencakup PPPK. Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP. BUP Ahli Madya 60 tahun, Ahli Utama 65 tahun, dan jenjang lain 58 tahun. Tahun 2027 mencakup 146 catatan BUP hingga 2026 yang perlu verifikasi melalui SIASN, termasuk status dan jenjang. Data Non-ASN tidak mengurangi kebutuhan formasi ASN. Tanda — berarti data atau hasil tidak tersedia.</p>
+			<p>Pada data petugas SIGA (K/0), label PNS mencakup PPPK. Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP. BUP Ahli Madya 60 tahun, Ahli Utama 65 tahun, dan jenjang lain 58 tahun. Tahun 2027 mencakup 146 catatan BUP hingga 2026 yang perlu verifikasi melalui SIASN, termasuk status dan jenjang. Sebanyak 19 kecamatan perlu verifikasi dikeluarkan dari simulasi. Data Non-ASN tidak mengurangi kebutuhan formasi ASN. Tanda — berarti data atau hasil tidak tersedia.</p>
+			<h4>5. Sumber data dan cakupan</h4>
+			<ul>
+				<li><strong>Petugas, pensiun, dan layanan:</strong> SIGA K/0 23 Desember 2026; layanan KB Januari–November 2026. <strong>Desa dan PUS:</strong> TAPIS Juni 2026 dan PUS November 2026.</li>
+				<li><strong>Konteks formasi:</strong> Peta Jabatan 203/KEP/B2/2026 dan CPNS 2026 SSCASN 28 Desember 2026; keduanya belum direkonsiliasi ke stok simulasi.</li>
+				<li><strong>Batas wilayah:</strong> cahyadsn/wilayah_boundaries dan ardian28/GeoJson-Indonesia-38-Provinsi (MIT). Dua kecamatan baru di Sulawesi Tengah (Toili Jaya, Sombori Kepulauan) belum ada dalam K/0 sehingga tidak digambarkan.</li>
+			</ul>
 		</Modal>
 	{/if}
 {/if}

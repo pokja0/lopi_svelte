@@ -75,6 +75,28 @@ describe('data dasar', () => {
 		expect(persen(326, 1451)).toBe('22,5%');
 		expect(persen(1, 0)).toBe('—');
 	});
+	test('fixture referensi sesuai engine model pemindahan ASN aktif', () => {
+		expect(fixture.meta?.catatan).toContain('pemindahan ASN aktif');
+		expect(fixture.kasus?.length).toBeGreaterThan(0);
+		for (const k of fixture.kasus) {
+			const m = hitung(basis, k.pus, k.desa, k.lingkup, k.tahun);
+			const r = ringkas(m.d, 'semua')[0];
+			expect({
+				asn: r.asn,
+				perlu: r.perlu,
+				awal: r.awal,
+				pensiun: r.pensiun,
+				aktif: r.aktif,
+				pasca: r.pasca,
+				alih: r.alih,
+				masuk: r.masuk,
+				sisa: r.sisa,
+				lebih_pasca: r.lebih_pasca,
+				lebih_akhir: r.lebih_akhir,
+				kecamatan_sisa_pos: m.d.filter((x) => x.sisa > 0).length
+			}).toEqual(k.ringkasan);
+		}
+	});
 });
 
 describe('model pemindahan ASN aktif + pensiun', () => {

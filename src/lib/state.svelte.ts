@@ -29,6 +29,7 @@ class AppState {
 	geoBatas = $state<{ kec: any; prov: any } | null>(null);
 	geoLoading = $state(false);
 	geoError = $state<string | null>(null);
+	urlTimer: ReturnType<typeof setTimeout> | null = null;
 
 	w = $derived.by((): FilterWilayah => {
 		if (!this.data) return { prov: '*', kab: '*', kode: '*' };
@@ -119,7 +120,7 @@ class AppState {
 		}
 		if (q.has('pus')) {
 			const p = Number(q.get('pus'));
-			if (p >= 700 && p <= 2000 && p % 50 === 0) this.pus = p;
+			if (p >= 700 && p <= 2000 && Number.isInteger(p)) this.pus = p;
 		}
 		if (q.has('desa')) {
 			const d = Number(q.get('desa'));
@@ -129,6 +130,16 @@ class AppState {
 
 	tulisUrl() {
 		if (typeof window === 'undefined' || !this.data) return;
+		if (this.urlTimer) clearTimeout(this.urlTimer);
+		this.urlTimer = setTimeout(() => this.tulisUrlSegera(), 120);
+	}
+
+	tulisUrlSegera() {
+		if (typeof window === 'undefined' || !this.data) return;
+		if (this.urlTimer) {
+			clearTimeout(this.urlTimer);
+			this.urlTimer = null;
+		}
 		const q = new URLSearchParams();
 		q.set('menu', this.menu);
 		if (this.prov !== '*') q.set('prov', this.prov);
@@ -139,7 +150,11 @@ class AppState {
 		if (this.pus !== BEBAN_AWAL.pus) q.set('pus', String(this.pus));
 		if (this.desa !== BEBAN_AWAL.desa) q.set('desa', String(this.desa));
 		const url = `${window.location.pathname}?${q.toString()}${window.location.hash}`;
-		window.history.replaceState(null, '', url);
+		try {
+			window.history.replaceState(null, '', url);
+		} catch {
+			// riwayat peramban ditolak; URL tetap berfungsi tanpa sinkronisasi
+		}
 	}
 }
 

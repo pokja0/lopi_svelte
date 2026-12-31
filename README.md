@@ -14,8 +14,9 @@ Butuh [Bun](https://bun.sh) (diuji dengan Bun 1.4.4).
 bun install
 bun run dev        # pratinjau pengembangan di http://localhost:5173
 bun run build      # build Vercel (adapter-vercel, .vercel/output)
-bun test           # 32 tes: mesin simulasi + tools/validasi Tanya Data
+bun test           # 34 tes: mesin simulasi + tools/validasi Tanya Data + fixture + parser CSV
 bun run check      # svelte-check (0 error, 0 warning)
+bun run fixture    # bangun ulang fixture referensi uji dari engine
 ```
 
 Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` dari workspace OpenCode Go Anda. Tanpa kunci, dasbor tetap berjalan dan panel Tanya Data menampilkan pesan konfigurasi.
@@ -75,7 +76,8 @@ lopi_svelte/
 │   ├── data/sumber/          # dokumen sumber batas wilayah dan CPNS 2026
 │   ├── fonts/                # Rubik + lisensi OFL
 │   └── logo/lopi.svg
-├── tools/ekspor_data_svelte.R # penyalin data + ekspor beban_kb
+├── tools/ekspor_data_svelte.R # penyalin data + ekspor beban_kb (tanpa fixture model lama)
+├── tools/buat_fixture_referensi.ts # penulis tests/fixtures dari engine model baru
 ├── tests/engine.test.ts      # uji model pemindahan ASN aktif + pensiun
 ├── tests/tools.test.ts       # uji tools Tanya Data + validasi payload
 ├── tests/fixtures/           # data acuan dasar (info wilayah dan judul)
@@ -88,7 +90,7 @@ lopi_svelte/
 
 - Data petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII). Layanan KB: SIGA Januari–November 2026. Peta Jabatan 2026: 203/KEP/B2/2026. CPNS 2026: SSCASN 28 Desember 2026. Batas wilayah: `cahyadsn/wilayah_boundaries` dan `ardian28/GeoJson-Indonesia-38-Provinsi` (MIT).
 - **Hanya agregat wilayah Non-PII** yang ada di repositori ini. Data mentah SIGA/K/0 yang memuat data pribadi tidak disertakan dan tidak boleh ditambahkan.
-- `bun test` memeriksa 1.007 kecamatan dalam basis (1.026 baris wilayah, 19 kecamatan perlu verifikasi), invarian model (ASN tidak di bawah kebutuhan di sumber, penerima tidak melebihi kebutuhan, total akhir = ASN − pensiun, total dipindahkan = total diterima), angka acuan, penilaian kemampuan kecamatan, skenario, arus tahap, `bupTahunan`, dan `judul()`, ditambah tes tools Tanya Data serta validasi payload. Seluruh **32 tes lulus**.
+- `bun test` memeriksa 1.007 kecamatan dalam basis (1.026 baris wilayah, 19 kecamatan perlu verifikasi), invarian model (ASN tidak di bawah kebutuhan di sumber, penerima tidak melebihi kebutuhan, total akhir = ASN − pensiun, total dipindahkan = total diterima), angka acuan, penilaian kemampuan kecamatan, skenario, arus tahap, `bupTahunan`, `judul()`, 8 kasus fixture referensi model pemindahan ASN aktif, parser CSV, serta tools Tanya Data dan validasi payload. Seluruh **34 tes lulus**.
 - Angka acuan utama:
   - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: ASN 3.747; kebutuhan 4.136; kekurangan awal 1.014; pensiun 736; ASN tersisa 3.011; kekurangan setelah pensiun 1.451; dipindahkan 326; diterima 326; sisa kekurangan 1.125 di 454 kecamatan; kelebihan setelah pemindahan 0.
   - Sisa kekurangan menurut lingkup pada pengaturan awal: tanpa pemindahan 1.451; dalam kabupaten/kota 1.294; dalam provinsi 1.202; antarprovinsi 1.125. Jumlah dipindahkan: 0; 157; 249; 326.
@@ -128,4 +130,4 @@ Panel Tanya Data juga menyediakan:
 - **Kontrol ukuran baca** — tombol `A−`/`A+` (tiga tingkat: normal, besar, sangat besar) dan tombol **perbesar panel** untuk membaca lebih lega; pilihan disimpan di `localStorage`.
 - **Indikator berpikir** — status “Sedang berpikir…”, status tool yang berjalan, dan penghitung detik selama menunggu jawaban.
 
-Untuk pengembangan lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` (file `.env` sudah di-ignore). Uji otomatis: `bun test` (32 tes).
+Untuk pengembangan lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` (file `.env` sudah di-ignore). Uji otomatis: `bun test` (34 tes).

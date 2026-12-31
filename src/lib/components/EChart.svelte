@@ -10,10 +10,22 @@
 	let { option, height = 245, cls = '', onclick = null, onZrClick = null, ariaLabel = '' } = $props();
 	let el;
 	let chart;
+	let kurangiGerak = $state(false);
+
+	function opsiAman(o) {
+		if (!o || !kurangiGerak) return o;
+		return { ...o, animation: false, animationDuration: 0, animationDurationUpdate: 0, stateAnimation: { duration: 0 } };
+	}
 
 	onMount(() => {
+		const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+		const terapkanPreferensi = () => {
+			kurangiGerak = Boolean(mq?.matches);
+		};
+		terapkanPreferensi();
+		mq?.addEventListener?.('change', terapkanPreferensi);
 		chart = echarts.init(el, null, { renderer: 'svg' });
-		chart.setOption(option);
+		chart.setOption(opsiAman(option));
 		if (onclick) chart.on('click', (p) => onclick(p));
 		if (onZrClick) {
 			chart.getZr().on('click', (ev) => onZrClick(ev, chart));
@@ -24,6 +36,7 @@
 		ro.observe(el);
 		if (document.fonts?.ready) document.fonts.ready.then(() => chart?.resize());
 		return () => {
+			mq?.removeEventListener?.('change', terapkanPreferensi);
 			ro.disconnect();
 			chart?.dispose();
 			chart = null;
@@ -31,7 +44,7 @@
 	});
 
 	$effect(() => {
-		if (chart && option) chart.setOption(option, { notMerge: true });
+		if (chart && option) chart.setOption(opsiAman(option), { notMerge: true });
 	});
 
 	export function instance() {

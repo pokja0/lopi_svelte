@@ -23,6 +23,8 @@
 	let ukuran = $state(1);
 	let lebar = $state(false);
 	let waktuCetak = $state('');
+	let konteksTerkirim = $state('');
+	let idMemori = '';
 
 	onMount(() => {
 		try {
@@ -34,13 +36,27 @@
 		}
 	});
 
-	function ambilSessionId() {
-		let id = sessionStorage.getItem('lopi-chat-session');
-		if (!id) {
-			id = crypto.randomUUID();
-			sessionStorage.setItem('lopi-chat-session', id);
+	function idAcak() {
+		try {
+			if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+		} catch {
+			// lanjut ke fallback
 		}
-		return id;
+		return `sesi-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+	}
+
+	function ambilSessionId() {
+		try {
+			let id = sessionStorage.getItem('lopi-chat-session');
+			if (!id) {
+				id = idAcak();
+				sessionStorage.setItem('lopi-chat-session', id);
+			}
+			return id;
+		} catch {
+			if (!idMemori) idMemori = idAcak();
+			return idMemori;
+		}
 	}
 
 	function konteksSekarang() {
@@ -97,11 +113,16 @@
 		hitung_simulasi: 'Menghitung simulasi',
 		cari_wilayah: 'Mencari wilayah',
 		rincian_kecamatan: 'Membaca rincian kecamatan',
+		cek_kemampuan_kecamatan: 'Memeriksa kemampuan kecamatan',
 		peringkat_wilayah: 'Menyusun peringkat wilayah',
 		statistik_petugas: 'Membaca data desa dan petugas',
 		statistik_layanan: 'Membaca layanan dan data',
 		statistik_nonasn: 'Membaca data Non-ASN'
 	};
+
+	const konteksBerubah = $derived(
+		chat.messages.length > 0 && konteksTerkirim !== '' && konteksLabel !== konteksTerkirim
+	);
 
 	function toolsAktif(m) {
 		const out = [];
@@ -182,8 +203,8 @@
 	function kirimTeks(teks) {
 		const t = String(teks ?? input).trim();
 		if (!t || proses) return;
-		if (t !== input) input = '';
-		else input = '';
+		input = '';
+		konteksTerkirim = konteksLabel;
 		chat.sendMessage({ text: t.slice(0, 2000) }).catch(() => {});
 	}
 
@@ -193,7 +214,7 @@
 	}
 
 	function onKeydown(e) {
-		if (e.key === 'Enter' && !e.shiftKey) {
+		if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
 			e.preventDefault();
 			kirimTeks(input);
 		}
@@ -211,6 +232,7 @@
 		await hentikan();
 		chat = buatChat();
 		input = '';
+		konteksTerkirim = '';
 		await tick();
 		inputEl?.focus();
 	}
@@ -333,6 +355,11 @@
 				</button>
 			</div>
 		</div>
+		{#if konteksBerubah}
+			<div class="tanya-berubah" role="status">
+				<i class="bi bi-arrow-repeat"></i> Filter berubah — pertanyaan berikutnya memakai konteks terbaru.
+			</div>
+		{/if}
 
 		<div class="tanya-pesan" bind:this={pesanEl} aria-live="polite">
 			{#if !chat.messages.length}

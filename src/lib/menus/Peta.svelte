@@ -29,37 +29,60 @@
 	let geoErr = $state(null);
 	let geoLoading = $state(true);
 	let filterKeySebelum = null;
+	let layerKode = new Map();
+	let kunciLayer = null;
+	let kunciProv = null;
+	let kunciFit = null;
+	let dibuang = false;
+
+	function gayaKec(r, modeAktif) {
+		const v = r ? r[modeAktif] : undefined;
+		const isi = v === undefined || v === null ? WARNA_PETA[5] : WARNA_PETA[Math.min(4, Math.max(0, v))];
+		return { fillColor: isi, fillOpacity: 0.96, color: '#FFFFFF', weight: 0.55, opacity: 1 };
+	}
+
+	function labelTooltip(r, modeAktif) {
+		if (!r) return '';
+		const v = r[modeAktif];
+		const isi = v === undefined || v === null ? LABEL_VERIFIKASI : `${LABEL_FORMASI[modeAktif]} ${angka(v)} ASN`;
+		return `${judul(r.kec)} · ${judul(r.kab)} — ${isi}`;
+	}
 
 	onMount(async () => {
+		if (elPeta) {
+			peta = L.map(elPeta, {
+				zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 4, maxZoom: 15,
+				attributionControl: false, scrollWheelZoom: false
+			});
+			peta.setView([-1.5, 121], 6);
+			const ro = new ResizeObserver(() => {
+				if (elPeta && elPeta.clientWidth > 0 && elPeta.clientHeight > 0) {
+					peta?.invalidateSize();
+				}
+			});
+			ro.observe(elPeta);
+			elPeta._ro = ro;
+			petaSiap = true;
+		}
 		try {
 			const g = await muatGeo();
+			if (dibuang) return;
 			geo = g;
 		} catch (e) {
-			geoErr = e.message || String(e);
+			if (!dibuang) geoErr = e.message || String(e);
 		} finally {
-			geoLoading = false;
+			if (!dibuang) geoLoading = false;
 		}
-		peta = L.map(elPeta, {
-			zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 4, maxZoom: 15,
-			attributionControl: false, scrollWheelZoom: false
-		});
-		peta.setView([-1.5, 121], 6);
-		const ro = new ResizeObserver(() => {
-			if (elPeta && elPeta.clientWidth > 0 && elPeta.clientHeight > 0) {
-				peta?.invalidateSize();
-			}
-		});
-		ro.observe(elPeta);
-		elPeta._ro = ro;
-		petaSiap = true;
 	});
 
 	onDestroy(() => {
+		dibuang = true;
 		if (elPeta?._ro) elPeta._ro.disconnect();
 		if (peta) {
 			peta.remove();
 			peta = null;
 		}
+		layerKode.clear();
 	});
 
 	// Reset dari tombol Atur ulang global.
@@ -98,44 +121,52 @@
 		});
 	});
 
-	function warnaBaris(r) {
-		const v = r[mode];
-		if (v === undefined || v === null) return WARNA_PETA[5];
-		return WARNA_PETA[Math.min(4, Math.max(0, v))];
-	}
-
 	$effect(() => {
 		if (!petaSiap || !peta || !geo) return;
 		const rows = dataPeta;
+		const modeAktif = mode;
+		const kunciWilayah = `${app.w.prov}|${app.w.kab}|${app.w.kode}`;
 		const items = new Map(rows.map((r) => [r.kode, r]));
-		if (layerKec) peta.removeLayer(layerKec);
-		const currentMode = mode;
-		layerKec = L.geoJSON(geo.kec, {
-			filter: (f) => items.has(f.properties.kode),
-			style: (f) => {
-				const r = items.get(f.properties.kode);
-				return { fillColor: warnaBaris(r), fillOpacity: 0.96, color: '#FFFFFF', weight: 0.55, opacity: 1 };
-			},
-			onEachFeature: (f, layer) => {
-				const r = items.get(f.properties.kode);
-				const v = r[currentMode];
-				const label = `${judul(r.kec)} · ${judul(r.kab)} — ${v === undefined ? LABEL_VERIFIKASI : `${LABEL_FORMASI[currentMode]} ${angka(v)} ASN`}`;
-				layer.bindTooltip(label, { sticky: true, direction: 'auto' });
-				layer.on({
-					click: () => { if (app.lok.some((x) => x.kode === r.kode)) kodeAktif = r.kode; },
-					mouseover: () => layer.setStyle({ color: WARNA.tua, weight: 2 }),
-					mouseout: () => layer.setStyle({ color: '#FFFFFF', weight: 0.55 })
-				});
-			}
-		}).addTo(peta);
-		if (layerKec.getLayers().length) {
-			peta.fitBounds(layerKec.getBounds(), { padding: [6, 6] });
+
+		if (layerKec && kunciLayer !== kunciWilayah) {
+			peta.removeLayer(layerKec);
+			layerKec = null;
+			layerKode.clear();
 		}
-		if (layerProv) {
+		if (!layerKec) {
+			layerKec = L.geoJSON(geo.kec, {
+				filter: (f) => items.has(f.properties.kode),
+				style: (f) => gayaKec(items.get(f.properties.kode), modeAktif),
+				onEachFeature: (f, layer) => {
+					const kode = f.properties.kode;
+					const r = items.get(kode);
+					layerKode.set(kode, layer);
+					layer.bindTooltip(labelTooltip(r, modeAktif), { sticky: true, direction: 'auto' });
+					layer.on({
+						click: () => { if (app.lok.some((x) => x.kode === kode)) kodeAktif = kode; },
+						mouseover: () => layer.setStyle({ color: WARNA.tua, weight: 2 }),
+						mouseout: () => layer.setStyle({ color: '#FFFFFF', weight: 0.55 })
+					});
+				}
+			}).addTo(peta);
+			kunciLayer = kunciWilayah;
+			if (kunciFit !== kunciWilayah) {
+				if (layerKec.getLayers().length) peta.fitBounds(layerKec.getBounds(), { padding: [6, 6] });
+				kunciFit = kunciWilayah;
+			}
+		}
+		layerKode.forEach((layer, kode) => {
+			const r = items.get(kode);
+			if (!r) return;
+			layer.setStyle(gayaKec(r, modeAktif));
+			layer.setTooltipContent(labelTooltip(r, modeAktif));
+		});
+
+		if (layerProv && kunciProv !== kunciWilayah) {
 			peta.removeLayer(layerProv);
 			layerProv = null;
 		}
-		if (app.w.kab === '*') {
+		if (!layerProv && app.w.kab === '*') {
 			const provSet = new Set(rows.map((r) => r.prov.toUpperCase()));
 			layerProv = L.geoJSON(geo.prov, {
 				filter: (f) => provSet.has(String(f.properties.PROVINSI).toUpperCase()),
@@ -143,6 +174,7 @@
 				interactive: false
 			}).addTo(peta);
 		}
+		kunciProv = kunciWilayah;
 	});
 
 	const fokus = $derived.by(() => {
@@ -192,7 +224,7 @@
 		{ key: 'pensiun_tahun', label: 'Pensiun tahun itu', align: 'right' },
 		{ key: 'pensiun_kumulatif', label: 'Kumulatif', align: 'right' },
 		{ key: 'asn_tersisa', label: 'ASN tersisa', align: 'right' },
-		{ key: 'pasca', label: 'Kekurangan', align: 'right' },
+		{ key: 'pasca', label: 'Kekurangan setelah pensiun', align: 'right' },
 		{ key: 'status', label: 'Status' }
 	];
 
@@ -344,6 +376,9 @@
 					<span><i style="background:{WARNA_PETA[i]}"></i>{l}</span>
 				{/each}
 			</div>
+			<div class="keterangan">
+				<i class="bi bi-info-circle"></i>Batas wilayah: cahyadsn/wilayah_boundaries dan ardian28/GeoJson-Indonesia-38-Provinsi (MIT).
+			</div>
 		</Panel>
 
 		<Panel
@@ -464,6 +499,7 @@
 				<div class="kosong kecil"><i class="bi bi-info-circle"></i><span>{LABEL_VERIFIKASI}</span></div>
 			{:else}
 				<PlainTable columns={kolomTahunDetail} rows={detail.barisTahun} cls="tabel-tahun-kec" />
+				<div class="keterangan"><i class="bi bi-asterisk"></i>*2027 termasuk tunggakan BUP hingga 2026.</div>
 			{/if}
 		</Panel>
 	</div>

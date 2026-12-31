@@ -9,7 +9,6 @@
 		PESAN_TANPA_USULAN, formatId, unduhCsv
 	} from '../ui';
 	import Panel from '../components/Panel.svelte';
-	import Kpi from '../components/Kpi.svelte';
 	import EChart from '../components/EChart.svelte';
 	import DataTable from '../components/DataTable.svelte';
 
@@ -36,16 +35,8 @@
 
 	// --- Kartu keputusan ---
 	const ring = $derived({
-		awal: jumlah(d, 'awal'),
 		pasca: jumlah(d, 'pasca'),
 		sisa: jumlah(d, 'sisa'),
-		masuk: jumlah(d, 'masuk'),
-		pensiun: jumlah(d, 'pensiun'),
-		alih: jumlah(d, 'alih'),
-		lebihPasca: jumlah(d, 'lebih_pasca'),
-		lebihAkhir: jumlah(d, 'lebih_akhir'),
-		nAwal: d.filter((r) => r.awal > 0).length,
-		nPasca: d.filter((r) => r.pasca > 0).length,
 		nSisa: d.filter((r) => r.sisa > 0).length
 	});
 	const teratasi = $derived(ring.pasca > 0 ? (100 * (ring.pasca - ring.sisa)) / ring.pasca : null);
@@ -313,6 +304,31 @@
 		...(modeLebih === 'sisa' ? [{ key: 'akhir', label: LABEL_ASN.akhir, align: 'right' }] : [])
 	]);
 
+	function unduhDivergen() {
+		if (!dataDivergen) return;
+		const kolom = [
+			...kolomDivergen.map((c) => ({ key: c.key, label: c.label })),
+			{ key: 'Tahun_akhir', label: 'Tahun_akhir' },
+			{ key: 'Ambang_PUS', label: 'Ambang_PUS' },
+			{ key: 'Ambang_desa', label: 'Ambang_desa' },
+			{ key: 'Lingkup', label: 'Lingkup' },
+			{ key: 'Mode', label: 'Mode' }
+		];
+		const rows = dataDivergen.tabel.map((r) => ({
+			...r,
+			Tahun_akhir: app.periode,
+			Ambang_PUS: app.pus,
+			Ambang_desa: app.desa,
+			Lingkup: LINGKUP_NAMA[app.lingkup],
+			Mode: dataDivergen.mode === 'awal' ? 'Sebelum simulasi' : 'Sesudah simulasi'
+		}));
+		unduhCsv(
+			`kekurangan_kelebihan_${divergenLevel}_${dataDivergen.mode}_${app.periode}_${app.pus}_${app.desa}_lingkup${app.lingkup}.csv`,
+			kolom,
+			rows
+		);
+	}
+
 	// --- Sankey ---
 	const dataSankey = $derived.by(() => {
 		if (!app.model || !d.length) return null;
@@ -440,7 +456,7 @@
 		};
 	});
 	const kolomSankey = $derived([
-		{ key: 'tahun', label: 'Tahun' },
+		{ key: 'tahun', label: 'Hingga tahun' },
 		...(sankeyLevel !== 'prov' ? [{ key: 'prov_asal', label: 'Provinsi asal' }] : []),
 		{ key: 'asal', label: 'Asal' },
 		...(sankeyLevel !== 'prov' ? [{ key: 'prov_tujuan', label: 'Provinsi tujuan' }] : []),
@@ -475,24 +491,7 @@
 					<div class="keputusan-progres-isi" style="width:{teratasi === null ? 0 : Math.min(100, Math.max(0, teratasi))}%"></div>
 				</div>
 				<div class="keputusan-ket">
-					Kekurangan yang teratasi <strong>{persen(ring.pasca - ring.sisa, ring.pasca)}</strong>
-					{#if ring.pasca > 0} · {angka(ring.masuk)} dari {angka(ring.pasca)} ASN terpenuhi{:else} · Tidak ada kekurangan setelah pensiun{/if}
-				</div>
-			</div>
-			<div class="keputusan-pendukung">
-				<div class="keputusan-alur">
-					<span>Kekurangan awal <strong>{angka(ring.awal)}</strong></span>
-					<i class="bi bi-arrow-right"></i>
-					<span>Setelah pensiun <strong>{angka(ring.pasca)}</strong></span>
-					<i class="bi bi-arrow-right"></i>
-					<span>Diterima dari kecamatan lain <strong>{angka(ring.masuk)}</strong></span>
-					<i class="bi bi-arrow-right"></i>
-					<span>Sisa kekurangan <strong>{angka(ring.sisa)}</strong></span>
-				</div>
-				<div class="kumpulan keputusan-tiga">
-					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="{angka(ring.nPasca)} kecamatan" icon="bi-people" tone="biru" hint="Kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum pemindahan ASN." />
-					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="dari {angka(ring.lebihPasca)} ASN berlebih setelah pensiun" icon="bi-arrow-left-right" tone="emas" hint="ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih, dipindahkan ke kecamatan yang kekurangan sesuai lingkup." />
-					<Kpi label={LABEL_TERATASI} value={persen(ring.pasca - ring.sisa, ring.pasca)} sub={ring.pasca > 0 ? `${angka(ring.masuk)} dari ${angka(ring.pasca)} terpenuhi` : 'Tidak ada kekurangan setelah pensiun'} icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang diterima dari kecamatan lain; — bila kekurangan setelah pensiun nol." />
+					{LABEL_TERATASI} <strong>{persen(ring.pasca - ring.sisa, ring.pasca)}</strong>
 				</div>
 			</div>
 		</div>
@@ -562,6 +561,11 @@
 						{/each}
 					</select>
 				</label>
+				{#if divergenView === 'tabel' && dataDivergen}
+					<button type="button" class="btn unduh" onclick={unduhDivergen}>
+						<i class="bi bi-download"></i> Unduh CSV
+					</button>
+				{/if}
 			</div>
 		{/snippet}
 
@@ -625,10 +629,12 @@
 			{/if}
 		{/if}
 
-		{#if !dataSankey}
-			<div class="keterangan">{PESAN_TANPA_USULAN}</div>
-		{:else if sankeyView === 'tabel'}
-			<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
+		{#if sankeyView === 'tabel'}
+			{#if dataSankey}
+				<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />
+			{:else}
+				<div class="keterangan">{PESAN_TANPA_USULAN}</div>
+			{/if}
 		{/if}
 	</Panel>
 </div>

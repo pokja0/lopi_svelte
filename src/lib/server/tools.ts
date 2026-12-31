@@ -6,15 +6,24 @@ import {
 } from '../engine';
 import type { DataBundle } from '../data-core';
 
+const SIM_CACHE_MAX = 24;
 const simCache = new Map<string, Model[]>();
 
 function simulasi(data: DataBundle, pus: number, desa: number, tahun: number): Model[] {
 	const key = `${pus}|${desa}|${tahun}`;
-	let m = simCache.get(key);
-	if (!m) {
-		m = [0, 1, 2, 3].map((i) => hitung(data.basis, pus, desa, i, tahun));
-		simCache.set(key, m);
+	const ada = simCache.get(key);
+	if (ada) {
+		simCache.delete(key);
+		simCache.set(key, ada);
+		return ada;
 	}
+	const m = [0, 1, 2, 3].map((i) => hitung(data.basis, pus, desa, i, tahun));
+	while (simCache.size >= SIM_CACHE_MAX) {
+		const tertua = simCache.keys().next().value;
+		if (tertua === undefined) break;
+		simCache.delete(tertua);
+	}
+	simCache.set(key, m);
 	return m;
 }
 
