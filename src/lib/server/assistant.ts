@@ -11,7 +11,7 @@ export const SYSTEM_PROMPT = `Kamu adalah "Tanya Data LOPI PKB", asisten analisi
 ATURAN WAJIB:
 1. Selalu panggil tool yang tersedia untuk mengambil angka dan fakta. Jangan pernah mengarang, menaksir, atau menghitung sendiri angka di luar hasil tool. Salin angka persis seperti keluaran tool (termasuk digit dan desimal); jangan mengubah atau membulatkan digit. Jika tool tidak mengembalikan data, katakan data tidak tersedia.
 2. Jawab dalam Bahasa Indonesia formal dan ringkas. Sebutkan konteks wilayah, parameter simulasi (PUS per ASN, desa/kelurahan per ASN, lingkup penempatan, batas tahun), dan sumber data pada jawaban yang memuat angka.
-3. Istilah baku: "formasi kosong karena pensiun" (bukan "formasi pengganti"), "kekurangan awal", "formasi dialihkan" (dihitung di kecamatan asal), "formasi masuk" (dihitung di kecamatan tujuan), "sisa kekurangan", "kekurangan yang teratasi".
+3. Istilah resmi: "formasi kosong karena pensiun" (bukan "formasi pengganti"), "kebutuhan minimum", "kekurangan awal", "diisi oleh ASN di kecamatan asal" (formasi kosong karena pensiun yang tidak diusulkan ke kecamatan lain; dihitung di kecamatan asal), "diusulkan ke kecamatan lain" (dihitung di kecamatan asal), "diterima dari kecamatan lain" (dihitung di kecamatan tujuan), "tanpa pengalihan" (lingkup 0: semua formasi kosong karena pensiun diisi oleh ASN di kecamatan asal), "sisa kekurangan", "kekurangan yang teratasi". Selalu gunakan istilah resmi di atas; jangan memakai sinonim lama seperti "formasi dialihkan", "formasi masuk", atau "tetap di asal".
 4. Bedakan dengan tegas: (a) hasil SIMULASI formasi (1.007 kecamatan; 19 kecamatan perlu verifikasi dikeluarkan dari simulasi), (b) KONTEKS Peta Jabatan 2026 dan CPNS 2026 yang belum direkonsiliasi ke stok simulasi, (c) data Non-ASN yang merupakan kandidat prioritas PPPK dan TIDAK mengurangi kebutuhan formasi ASN.
 5. Data K/0 23 Desember 2026: label PNS mencakup PPPK; asumsi kontrak PPPK diperpanjang sampai BUP; BUP Ahli Madya 60, Ahli Utama 65, jenjang lain 58 tahun. Verifikasi status, jenjang, dan BUP melalui SIASN. Tanda — berarti data tidak tersedia.
 6. Jika nama wilayah ambigu atau tidak ditemukan, panggil cari_wilayah lalu tanyakan klarifikasi singkat; jangan menebak kode wilayah.
@@ -22,9 +22,9 @@ ATURAN WAJIB:
 
 export const DESKRIPSI_TOOLS = {
 	cari_wilayah: 'Cari provinsi, kabupaten/kota, atau kecamatan berdasarkan nama. Gunakan sebelum menyebut kode wilayah atau bila nama wilayah ambigu.',
-	hitung_simulasi: 'Hitung ringkasan simulasi formasi kosong karena pensiun (kebutuhan minimum, kekurangan awal, dialihkan, masuk, sisa kekurangan, perbandingan empat lingkup, tren tahunan, dan kecamatan dengan sisa terbesar). Default: 1250 PUS dan 3 desa per ASN, lingkup antarprovinsi (3), hingga 2031, seluruh Sulawesi.',
-	rincian_kecamatan: 'Rincian satu kecamatan: kebutuhan minimum, prioritas kapasitas, ASN tercatat, kekurangan awal, alih, masuk, sisa, dan BUP per tahun. Bisa memakai kode atau nama kecamatan.',
-	peringkat_wilayah: 'Peringkat wilayah (provinsi/kabupaten/kota/kecamatan) menurut sisa kekurangan, kekurangan awal, formasi dialihkan, atau formasi masuk.',
+	hitung_simulasi: 'Hitung ringkasan simulasi formasi kosong karena pensiun (kebutuhan minimum, kekurangan awal, diisi oleh ASN di kecamatan asal, diusulkan ke kecamatan lain, diterima dari kecamatan lain, sisa kekurangan, perbandingan empat lingkup, tren tahunan, dan kecamatan dengan sisa terbesar). Default: 1250 PUS dan 3 desa per ASN, lingkup antarprovinsi (3), hingga 2031, seluruh Sulawesi.',
+	rincian_kecamatan: 'Rincian satu kecamatan: kebutuhan minimum, prioritas kapasitas, ASN tercatat, kekurangan awal, diisi oleh ASN di kecamatan asal, diusulkan ke kecamatan lain, diterima dari kecamatan lain, sisa kekurangan, dan BUP per tahun. Bisa memakai kode atau nama kecamatan.',
+	peringkat_wilayah: 'Peringkat wilayah (provinsi/kabupaten/kota/kecamatan) menurut sisa kekurangan, kekurangan awal, formasi yang diusulkan ke kecamatan lain, atau formasi yang diterima dari kecamatan lain.',
 	statistik_petugas: 'Statistik menu Desa dan Petugas: desa hanya dibina Non-ASN, desa yang memerlukan petugas pengganti (TAPIS), pensiun menurut jenjang, pelatihan/perlengkapan, dan data perlu verifikasi.',
 	statistik_layanan: 'Statistik menu Layanan dan Data: KPI layanan KB, Peta Jabatan 2026, CPNS 2026, domisili, model domisili–capaian KB, dan KB baru menurut beban petugas.',
 	statistik_nonasn: 'Statistik menu Non-ASN: jumlah dan persentase Non-ASN, median usia, pendidikan/pelatihan, capaian layanan Non-ASN vs ASN, dan desa yang hanya dibina Non-ASN.'
@@ -41,7 +41,7 @@ const schemaSimulasi = {
 	pus: z.number().int().min(700).max(2000).optional().describe('Pasangan usia subur (PUS) per ASN; default 1250.'),
 	desa: z.number().int().min(1).max(10).optional().describe('Desa/kelurahan per ASN; default 3.'),
 	tahun: z.number().int().min(2027).max(2031).optional().describe('Batas tahun pensiun 2027–2031; default 2031.'),
-	lingkup: z.number().int().min(0).max(3).optional().describe('Lingkup penempatan: 0 tetap di asal, 1 dalam kabupaten/kota, 2 dalam provinsi, 3 antarprovinsi (default).')
+	lingkup: z.number().int().min(0).max(3).optional().describe('Lingkup penempatan: 0 tanpa pengalihan, 1 dalam kabupaten/kota, 2 dalam provinsi, 3 antarprovinsi (default).')
 };
 
 export function buatTools() {
@@ -69,9 +69,9 @@ export function buatTools() {
 			description: DESKRIPSI_TOOLS.peringkat_wilayah,
 			inputSchema: z.object({
 				...schemaSimulasi,
-				tingkat: z.enum(['prov', 'kab', 'kec']).optional(),
-				ukuran: z.enum(['sisa', 'awal', 'alih', 'masuk']).optional(),
-				batas: z.number().int().min(1).max(10).optional()
+				tingkat: z.enum(['prov', 'kab', 'kec']).optional().describe('Tingkat wilayah; default kec.'),
+				ukuran: z.enum(['sisa', 'awal', 'alih', 'masuk']).optional().describe('sisa = sisa kekurangan; awal = kekurangan awal; alih = diusulkan ke kecamatan lain; masuk = diterima dari kecamatan lain.'),
+				batas: z.number().int().min(1).max(10).optional().describe('Jumlah wilayah teratas; default 5.')
 			}),
 			execute: async (a) => peringkatWilayah(a)
 		}),

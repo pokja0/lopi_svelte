@@ -5,7 +5,7 @@
 	import { app } from '../state.svelte';
 	import { muatGeo } from '../data';
 	import {
-		LABEL_FORMASI, JALUR, PIHAK, angka, persen, judul, saring, ringkas, keputusan,
+		LABEL_FORMASI, LINGKUP_NAMA, JALUR, PIHAK, angka, judul, saring, ringkas, keputusan,
 		arusKab, bupTahunan, kebutuhanAsn, urutSisa
 	} from '../engine';
 	import {
@@ -178,18 +178,18 @@
 		{
 			kab: 'Total dari kecamatan dalam simulasi di kabupaten/kota terpilih.',
 			kec: 'ASN dan formasi kosong karena pensiun mengikuti K/0. Kebutuhan minimum dibatasi jumlah desa/kelurahan; kecamatan diprioritaskan jika kebutuhan PUS melebihi batas. Tanda — berarti hasil simulasi tidak tersedia untuk kecamatan perlu verifikasi.',
-			arus: 'Formasi dari atau menuju kabupaten/kota terpilih; tahun 2027 mencakup BUP hingga 2026. Pengalihan hanya dari kelebihan ASN dan tidak menambah kekurangan di asal.',
+			arus: 'Formasi yang diusulkan ke atau dari kabupaten/kota terpilih; tahun 2027 mencakup BUP hingga 2026. Usulan hanya dari kelebihan ASN dan tidak menambah kekurangan di asal.',
 			cek: 'Empat formasi kosong karena pensiun hingga 2031 di Sulawesi perlu verifikasi; lokasi setiap formasi belum dapat dipastikan.'
 		}[jenis]
 	);
 
 	const kolomKab = [
 		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Formasi kosong karena pensiun',
-		'Formasi tetap di asal', 'Formasi dialihkan', 'Formasi masuk', 'Kekurangan awal', 'Sisa kekurangan'
+		'Diisi oleh ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan'
 	];
 	const kolomKec = [
 		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Formasi kosong karena pensiun',
-		'Formasi tetap di asal', 'Formasi dialihkan', 'Formasi masuk', 'Kekurangan awal', 'Sisa kekurangan', 'Verifikasi'
+		'Diisi oleh ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan', 'Verifikasi'
 	];
 	const kolomArus = ['Tahun', 'Provinsi asal', 'Asal', 'Provinsi tujuan', 'Tujuan', 'Formasi', 'Jalur', 'Koordinasi'];
 	const kolomCek = ['Provinsi', 'Kabupaten/kota', 'Kecamatan', 'Keterangan'];
@@ -261,7 +261,7 @@
 
 	const kolomTabel = $derived.by(() => {
 		const labels = jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : jenis === 'arus' ? kolomArus : kolomCek;
-		const numerik = new Set(['ASN tercatat', 'Kebutuhan minimum', 'Formasi kosong karena pensiun', 'Formasi tetap di asal', 'Formasi dialihkan', 'Formasi masuk', 'Kekurangan awal', 'Sisa kekurangan', 'Tahun', 'Formasi']);
+		const numerik = new Set(['ASN tercatat', 'Kebutuhan minimum', 'Formasi kosong karena pensiun', 'Diisi oleh ASN di kecamatan asal', 'Diusulkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Sisa kekurangan', 'Tahun', 'Formasi']);
 		return labels.map((l) => ({
 			key: l,
 			label: l,
@@ -287,7 +287,7 @@
 			Tahun_akhir: app.periode,
 			Ambang_PUS: app.pus,
 			Ambang_desa: app.desa,
-			Lingkup: ['Tetap di asal', 'Dalam kabupaten/kota', 'Dalam provinsi', 'Antarprovinsi'][app.lingkup]
+			Lingkup: LINGKUP_NAMA[app.lingkup]
 		}));
 		unduhCsv(`formasi_${jenis}_${app.periode}_${app.pus}_${app.desa}_lingkup${app.lingkup}.csv`, kolom, rows);
 	}
@@ -403,7 +403,7 @@
 
 	<Panel
 		title="Lembar Keputusan"
-		hint="CSV mengikuti tampilan dan pencarian. Pengalihan hanya memakai kelebihan ASN di atas kebutuhan minimum asal."
+		hint="CSV mengikuti tampilan dan pencarian. Formasi yang diusulkan ke kecamatan lain hanya memakai kelebihan ASN di atas kebutuhan minimum asal."
 	>
 		{#snippet action()}
 			<button type="button" class="btn unduh" onclick={unduh}>

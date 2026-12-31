@@ -1,5 +1,5 @@
 <script>
-	import { tick } from 'svelte';
+	import { tick, onMount } from 'svelte';
 	import { Chat } from '@ai-sdk/svelte';
 	import { DefaultChatTransport } from 'ai';
 	import { app } from '../state.svelte';
@@ -19,6 +19,19 @@
 	let inputEl = $state(null);
 	let detik = $state(0);
 	let mulai = 0;
+	let ukuran = $state(1);
+	let lebar = $state(false);
+	let waktuCetak = $state('');
+
+	onMount(() => {
+		try {
+			const u = Number(localStorage.getItem('lopi-chat-ukuran'));
+			if ([1, 2, 3].includes(u)) ukuran = u;
+			lebar = localStorage.getItem('lopi-chat-lebar') === '1';
+		} catch {
+			// localStorage tidak tersedia
+		}
+	});
 
 	function ambilSessionId() {
 		let id = sessionStorage.getItem('lopi-chat-session');
@@ -186,6 +199,43 @@
 		inputEl?.focus();
 	}
 
+	function ubahUkuran(delta) {
+		const baru = Math.min(3, Math.max(1, ukuran + delta));
+		if (baru === ukuran) return;
+		ukuran = baru;
+		try {
+			localStorage.setItem('lopi-chat-ukuran', String(baru));
+		} catch {
+			// abaikan
+		}
+	}
+
+	function toggleLebar() {
+		lebar = !lebar;
+		try {
+			localStorage.setItem('lopi-chat-lebar', lebar ? '1' : '0');
+		} catch {
+			// abaikan
+		}
+	}
+
+	function simpanPdf() {
+		if (!chat.messages.length || proses) return;
+		waktuCetak = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+		document.body.classList.add('cetak-chat');
+		const bersih = () => {
+			document.body.classList.remove('cetak-chat');
+			window.removeEventListener('afterprint', bersih);
+		};
+		window.addEventListener('afterprint', bersih);
+		setTimeout(() => {
+			window.print();
+			setTimeout(bersih, 2000);
+		}, 80);
+	}
+
+	const namaUkuran = $derived(ukuran === 1 ? 'normal' : ukuran === 2 ? 'besar' : 'sangat besar');
+
 	$effect(() => {
 		if (!terbuka) return;
 		function onKey(e) {
@@ -211,7 +261,12 @@
 </button>
 
 {#if terbuka}
-	<div class="tanya-panel" role="dialog" aria-modal="false" aria-label="Tanya Data LOPI PKB">
+	<div class="tanya-panel ukuran-{ukuran} {lebar ? 'lebar' : ''}" role="dialog" aria-modal="false" aria-label="Tanya Data LOPI PKB">
+		<div class="cetak-kepala">
+			<h1>LOPI PKB — Percakapan Tanya Data</h1>
+			<p>{konteksLabel}</p>
+			<p>Disimpan: {waktuCetak}</p>
+		</div>
 		<header class="tanya-kepala">
 			<div class="tanya-judul">
 				<span class="tanya-ikon"><i class="bi bi-stars"></i></span>
@@ -221,6 +276,16 @@
 				</div>
 			</div>
 			<div class="tanya-aksi">
+				<button
+					type="button"
+					class="btn-ikon"
+					onclick={simpanPdf}
+					title={proses ? 'Tunggu jawaban selesai sebelum menyimpan PDF' : 'Simpan percakapan sebagai PDF'}
+					aria-label="Simpan percakapan sebagai PDF"
+					disabled={!chat.messages.length || proses}
+				>
+					<i class="bi bi-file-earmark-pdf"></i>
+				</button>
 				<button type="button" class="btn-ikon" onclick={hapus} title="Hapus percakapan" aria-label="Hapus percakapan" disabled={!chat.messages.length && !proses}>
 					<i class="bi bi-trash3"></i>
 				</button>
@@ -229,8 +294,23 @@
 				</button>
 			</div>
 		</header>
-		<div class="tanya-konteks" title="Konteks filter yang dikirim ke asisten">
-			<i class="bi bi-sliders2"></i><span>{konteksLabel}</span>
+		<div class="tanya-konteks">
+			<div class="tanya-konteks-teks" title="Konteks filter yang dikirim ke asisten">
+				<i class="bi bi-sliders2"></i><span>{konteksLabel}</span>
+			</div>
+			<div class="tanya-alat" role="group" aria-label="Pengaturan tampilan percakapan">
+				<button type="button" class="btn-teks" onclick={() => ubahUkuran(-1)} disabled={ukuran <= 1} title="Perkecil teks" aria-label="Perkecil teks">A−</button>
+				<button type="button" class="btn-teks" onclick={() => ubahUkuran(1)} disabled={ukuran >= 3} title="Perbesar teks (sekarang: {namaUkuran})" aria-label="Perbesar teks">A+</button>
+				<button
+					type="button"
+					class="btn-teks"
+					onclick={toggleLebar}
+					title={lebar ? 'Kembalikan ukuran panel' : 'Perbesar panel untuk membaca lebih lega'}
+					aria-label={lebar ? 'Kembalikan ukuran panel' : 'Perbesar panel'}
+				>
+					<i class="bi {lebar ? 'bi-arrows-angle-contract' : 'bi-arrows-angle-expand'}"></i>
+				</button>
+			</div>
 		</div>
 
 		<div class="tanya-pesan" bind:this={pesanEl} aria-live="polite">
@@ -303,5 +383,8 @@
 			{/if}
 		</form>
 		<div class="tanya-kaki">Jawaban AI dapat keliru; verifikasi angka penting di dasbor. Jangan masukkan data pribadi.</div>
+		<div class="cetak-kaki">
+			Dibuat dengan dasbor LOPI PKB — Tanya Data · Data agregat Non-PII · Jawaban AI dapat keliru; verifikasi angka penting di dasbor.
+		</div>
 	</div>
 {/if}

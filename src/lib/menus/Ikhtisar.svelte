@@ -477,14 +477,14 @@
 				<div class="keputusan-alur">
 					<span>Kekurangan awal <strong>{angka(ring.awal)}</strong></span>
 					<i class="bi bi-arrow-right"></i>
-					<span>Formasi masuk <strong>{angka(ring.masuk)}</strong></span>
+					<span>Diterima dari kecamatan lain <strong>{angka(ring.masuk)}</strong></span>
 					<i class="bi bi-arrow-right"></i>
 					<span>Sisa kekurangan <strong>{angka(ring.sisa)}</strong></span>
 				</div>
 				<div class="kumpulan keputusan-tiga">
 					<Kpi label={LABEL_FORMASI.awal} value={angka(ring.awal)} sub="{angka(ring.nAwal)} kecamatan" icon="bi-people" tone="biru" hint="Formasi yang diperlukan agar setiap kecamatan mencapai kebutuhan minimum sebelum simulasi." />
-					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="dari {angka(ring.bup)} formasi kosong karena pensiun" icon="bi-arrow-left-right" tone="emas" hint="Formasi kosong karena pensiun yang dialihkan ke kecamatan lain, dihitung di kecamatan asal." />
-					<Kpi label={LABEL_TERATASI} value={persen(ring.awal - ring.sisa, ring.awal)} sub={ring.awal > 0 ? `${angka(ring.awal - ring.sisa)} dari ${angka(ring.awal)} formasi` : 'Tidak ada kekurangan awal'} icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan awal yang dipenuhi formasi masuk; — bila kekurangan awal nol." />
+					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="dari {angka(ring.bup)} formasi kosong karena pensiun" icon="bi-arrow-left-right" tone="emas" hint="Formasi kosong karena pensiun yang diusulkan ke kecamatan lain, dihitung di kecamatan asal." />
+					<Kpi label={LABEL_TERATASI} value={persen(ring.awal - ring.sisa, ring.awal)} sub={ring.awal > 0 ? `${angka(ring.awal - ring.sisa)} dari ${angka(ring.awal)} formasi` : 'Tidak ada kekurangan awal'} icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan awal yang dipenuhi formasi yang diterima dari kecamatan lain; — bila kekurangan awal nol." />
 				</div>
 			</div>
 		</div>
@@ -512,7 +512,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: hasil jika semua formasi tetap di kecamatan asal.">
+		<Panel title="Sisa kekurangan per tahun" hint="2026 adalah kekurangan awal. Garis putus-putus: hasil lingkup tanpa pengalihan, yaitu semua formasi diisi oleh ASN di kecamatan asal.">
 			{#if kosongVerifikasi || !opsiTren}
 				<div class="chart-kosong" style="height:201px">Wilayah perlu verifikasi</div>
 			{:else}
@@ -540,7 +540,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Penempatan formasi kosong karena pensiun" hint="Formasi tetap dan formasi dialihkan dihitung di kecamatan asal.">
+		<Panel title="Penempatan formasi kosong karena pensiun" hint="Formasi kosong karena pensiun di kecamatan asal dibagi menjadi yang diisi oleh ASN di kecamatan asal dan yang diusulkan ke kecamatan lain.">
 			{#if kosongVerifikasi}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{PESAN_VERIFIKASI}</span></div>
 			{:else}
@@ -553,15 +553,15 @@
 					<div class="bagian"><span><i style="background:{WARNA.abu}"></i>{LABEL_FORMASI.tetap}</span><strong>{angka(jalur.t)}</strong></div>
 					<div class="bagian"><span><i style="background:{WARNA.biru}"></i>{LABEL_FORMASI.alih}</span><strong>{angka(jalur.b - jalur.t)}</strong></div>
 				</div>
-				<h3>Formasi dialihkan menurut jalur</h3>
+				<h3>Diusulkan ke kecamatan lain menurut jalur</h3>
 				{#each JALUR as label, j}
 					<div class="lintasan">
 						<span>{label}<button type="button" class="info" title={PIHAK[j]} aria-label="Keterangan"><i class="bi bi-info-circle"></i></button></span>
 						<strong>{angka(jalur.n[j])}</strong>
 					</div>
 				{/each}
-				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} formasi masuk</div>
-				<div class="keterangan"><i class="bi bi-info-circle"></i>Pengalihan hanya memakai kelebihan ASN sehingga tidak menambah kekurangan di kecamatan asal. Sisa kekurangan menjadi dasar usulan formasi baru.</div>
+				<div class="keterangan"><i class="bi bi-arrow-down-left"></i>{angka(ring.masuk)} formasi diterima dari kecamatan lain</div>
+				<div class="keterangan"><i class="bi bi-info-circle"></i>Formasi yang diusulkan ke kecamatan lain hanya memakai kelebihan ASN sehingga tidak menambah kekurangan di kecamatan asal. Sisa kekurangan menjadi dasar usulan formasi baru.</div>
 			{/if}
 		</Panel>
 	</div>
@@ -624,7 +624,7 @@
 
 	<Panel
 		title="Asal dan tujuan formasi"
-		hint="Lebar pita menunjukkan jumlah formasi yang dialihkan dari wilayah asal ke wilayah tujuan."
+		hint="Lebar pita menunjukkan jumlah formasi yang diusulkan dari wilayah asal ke wilayah tujuan."
 		cls="penuh"
 	>
 		{#snippet action()}
@@ -653,7 +653,7 @@
 					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey asal dan tujuan formasi" />
 				</div>
 			{:else}
-				<div class="chart-kosong" style="height:480px">Tidak ada pengalihan formasi pada wilayah ini</div>
+				<div class="chart-kosong" style="height:480px">Tidak ada formasi yang diusulkan ke kecamatan lain pada wilayah ini</div>
 			{/if}
 		{/if}
 
@@ -661,7 +661,7 @@
 			<div class="keterangan">{PESAN_TANPA_ALIRAN}</div>
 		{:else}
 			<div class="keterangan">
-				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.formasi)} dari {angka(dataSankey.total)} formasi dialihkan di Sulawesi berasal dari atau menuju wilayah ini. Formasi tetap di asal ({angka(jumlah(app.model?.d ?? [], 'tetap'))}) tidak ditampilkan.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir di dalam diagram untuk melihat seluruh wilayah.' : ''}
+				Tingkat {dataSankey.nama_tingkat} · {sankeyView === 'tabel' ? 'Tabel lengkap' : 'Sankey'} · {angka(dataSankey.formasi)} dari {angka(dataSankey.total)} formasi yang diusulkan ke kecamatan lain di Sulawesi berasal dari atau menuju wilayah ini. Formasi yang diisi oleh ASN di kecamatan asal ({angka(jumlah(app.model?.d ?? [], 'tetap'))}) tidak ditampilkan.{sankeyView !== 'tabel' && dataSankey.n_link > 35 ? ' Gulir di dalam diagram untuk melihat seluruh wilayah.' : ''}
 			</div>
 			{#if sankeyView === 'tabel'}
 				<DataTable columns={kolomSankey} rows={dataSankey.tabel} pageSizeDefault={10} />

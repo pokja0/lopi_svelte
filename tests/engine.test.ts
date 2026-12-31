@@ -183,9 +183,9 @@ describe('acuan tambahan versi Shiny', () => {
 			'ASN tercatat',
 			'Kebutuhan minimum',
 			'Formasi kosong karena pensiun',
-			'Formasi tetap di asal',
-			'Formasi dialihkan',
-			'Formasi masuk',
+			'Diisi oleh ASN di kecamatan asal',
+			'Diusulkan ke kecamatan lain',
+			'Diterima dari kecamatan lain',
 			'Kekurangan awal',
 			'Sisa kekurangan'
 		]);

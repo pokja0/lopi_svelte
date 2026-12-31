@@ -145,7 +145,7 @@ export function hitungSimulasi(args: any = {}) {
 		.slice(0, 5)
 		.map((r) => ({
 			kode: r.kode, kecamatan: judul(r.kec), kabupaten_kota: judul(r.kab), provinsi: judul(r.prov),
-			sisa_kekurangan: r.sisa, kekurangan_awal: r.awal, formasi_masuk: r.masuk,
+			sisa_kekurangan: r.sisa, kekurangan_awal: r.awal, diterima_dari_kecamatan_lain: r.masuk,
 			asn_tercatat: r.asn, kebutuhan_minimum: r.perlu
 		}));
 	return {
@@ -154,9 +154,9 @@ export function hitungSimulasi(args: any = {}) {
 			asn_tercatat: asn,
 			kebutuhan_minimum: perlu,
 			kekurangan_awal: awal,
-			formasi_dialihkan: alih,
-			formasi_tetap_di_asal: tetap,
-			formasi_masuk: masuk,
+			diusulkan_ke_kecamatan_lain: alih,
+			diisi_oleh_asn_di_kecamatan_asal: tetap,
+			diterima_dari_kecamatan_lain: masuk,
 			formasi_kosong_karena_pensiun: bup,
 			sisa_kekurangan: sisa,
 			kecamatan_kekurangan_awal: hasil.filter((r) => r.awal > 0).length,
@@ -226,9 +226,9 @@ export function rincianKecamatan(args: any = {}) {
 		simulasi: {
 			kebutuhan_minimum: row.perlu,
 			kekurangan_awal: row.awal,
-			formasi_dialihkan: row.alih,
-			formasi_tetap_di_asal: row.tetap,
-			formasi_masuk: row.masuk,
+			diusulkan_ke_kecamatan_lain: row.alih,
+			diisi_oleh_asn_di_kecamatan_asal: row.tetap,
+			diterima_dari_kecamatan_lain: row.masuk,
 			sisa_kekurangan: row.sisa,
 			asn_setelah_simulasi: row.akhir,
 			prioritas_pengisian: row.prioritas
@@ -257,14 +257,14 @@ export function peringkatWilayah(args: any = {}) {
 				: tingkat === 'kab' ? { kabupaten_kota: judul(x.kab), provinsi: judul(x.prov), wilayah: `${judul(x.kab)}, ${judul(x.prov)}` }
 				: { kode: x.kode, kecamatan: judul(x.kec), kabupaten_kota: judul(x.kab), provinsi: judul(x.prov), wilayah: `${judul(x.kec)}, ${judul(x.kab)}` }),
 			[ukuran]: x[ukuran],
-			kekurangan_awal: x.awal, sisa_kekurangan: x.sisa, formasi_dialihkan: x.alih, formasi_masuk: x.masuk, asn_tercatat: x.asn, kebutuhan_minimum: x.perlu
+			kekurangan_awal: x.awal, sisa_kekurangan: x.sisa, diusulkan_ke_kecamatan_lain: x.alih, diterima_dari_kecamatan_lain: x.masuk, asn_tercatat: x.asn, kebutuhan_minimum: x.perlu
 		}));
 	return {
 		konteks: f.label,
 		tingkat, urut_menurut: ukuran, batas,
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		daftar: r,
-		catatan: 'Diurutkan dari nilai terbesar. "alih" dihitung di kecamatan asal; "masuk" di kecamatan tujuan.'
+		catatan: 'Diurutkan dari nilai terbesar. Formasi yang diusulkan ke kecamatan lain dihitung di kecamatan asal; formasi yang diterima dari kecamatan lain dihitung di kecamatan tujuan.'
 	};
 }
 

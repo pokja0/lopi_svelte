@@ -243,14 +243,14 @@
 			<h4>1. Baca empat indikator Ringkasan Formasi</h4>
 			<ul>
 				<li><strong>Kekurangan awal</strong> adalah jumlah formasi yang diperlukan agar setiap kecamatan mencapai kebutuhan minimum sebelum simulasi.</li>
-				<li><strong>Formasi dialihkan</strong> dihitung di kecamatan asal. Di kecamatan tujuan, formasi yang sama dihitung sebagai <strong>formasi masuk</strong>.</li>
-				<li><strong>Sisa kekurangan</strong> adalah kekurangan awal dikurangi formasi masuk. Angka ini menjadi dasar usulan formasi baru.</li>
-				<li><strong>Kekurangan yang teratasi</strong> menunjukkan persentase kekurangan awal yang dapat dipenuhi oleh formasi masuk. Jika kekurangan awal nol, persentase tidak dihitung.</li>
+				<li><strong>Diisi oleh ASN di kecamatan asal</strong> adalah formasi kosong karena pensiun yang tidak diusulkan ke kecamatan lain. <strong>Diusulkan ke kecamatan lain</strong> dihitung di kecamatan asal; di kecamatan tujuan, formasi yang sama dihitung sebagai <strong>Diterima dari kecamatan lain</strong>.</li>
+				<li><strong>Sisa kekurangan</strong> adalah kekurangan awal dikurangi formasi yang diterima dari kecamatan lain. Angka ini menjadi dasar usulan formasi baru.</li>
+				<li><strong>Kekurangan yang teratasi</strong> menunjukkan persentase kekurangan awal yang dapat dipenuhi oleh formasi yang diterima dari kecamatan lain. Jika kekurangan awal nol, persentase tidak dihitung.</li>
 			</ul>
-			<p>Filter wilayah menyaring hasil simulasi enam provinsi. Formasi dialihkan dan formasi masuk bisa berbeda di wilayah terpilih. Peta menandai kecamatan yang perlu verifikasi dengan warna abu-abu.</p>
+			<p>Filter wilayah menyaring hasil simulasi enam provinsi. Jumlah formasi yang diusulkan ke kecamatan lain dan yang diterima dari kecamatan lain bisa berbeda di wilayah terpilih. Peta menandai kecamatan yang perlu verifikasi dengan warna abu-abu.</p>
 			<h4>2. Bandingkan lingkup penempatan</h4>
-			<p>Gunakan filter Lingkup penempatan atau pilih batang grafik. Simulasi mempertahankan formasi di kecamatan asal hingga kebutuhan minimum terpenuhi. Hanya formasi dari kecamatan dengan kelebihan ASN yang dapat dialihkan.</p>
-			<p>Simulasi mencari tujuan di kabupaten/kota yang sama terlebih dahulu, lalu di provinsi yang sama, lalu di provinsi lain sesuai lingkup penempatan. Jika tidak ada tujuan yang memenuhi syarat, formasi tetap di asal.</p>
+			<p>Gunakan filter Lingkup penempatan atau pilih batang grafik. Lingkup Tanpa pengalihan berarti semua formasi kosong karena pensiun diisi oleh ASN di kecamatan asal. Pada lingkup lain, hanya formasi dari kecamatan dengan kelebihan ASN yang dapat diusulkan ke kecamatan lain.</p>
+			<p>Simulasi mencari tujuan di kabupaten/kota yang sama terlebih dahulu, lalu di provinsi yang sama, lalu di provinsi lain sesuai lingkup penempatan. Jika tidak ada tujuan yang memenuhi syarat, formasi diisi oleh ASN di kecamatan asal.</p>
 			<h4>3. Periksa kebutuhan minimum</h4>
 			<p>Gunakan tombol Atur Simulasi untuk menetapkan batas pasangan usia subur (PUS) dan desa/kelurahan per ASN. Bagi jumlah PUS dan jumlah desa/kelurahan dengan batas masing-masing. Bulatkan kedua hasil ke atas dan ambil yang terbesar, paling sedikit satu ASN. Kebutuhan minimum tidak melebihi jumlah desa/kelurahan.</p>
 			<p>Kecamatan mendapat prioritas pengisian jika kebutuhan ASN berdasarkan PUS melebihi jumlah desa/kelurahan. Urutan berikutnya mengikuti rasio kebutuhan minimum terhadap jumlah ASN, lalu jumlah PUS.</p>

@@ -22,10 +22,12 @@ describe('tool hitung_simulasi', () => {
 		const r = hitungSimulasi({});
 		expect(r.ringkasan.perlu ?? r.ringkasan.kebutuhan_minimum).toBe(4136);
 		expect(r.ringkasan.kekurangan_awal).toBe(1014);
-		expect(r.ringkasan.formasi_dialihkan).toBe(299);
+		expect(r.ringkasan.diusulkan_ke_kecamatan_lain).toBe(299);
 		expect(r.ringkasan.sisa_kekurangan).toBe(715);
-		expect(r.ringkasan.formasi_masuk).toBe(299);
+		expect(r.ringkasan.diterima_dari_kecamatan_lain).toBe(299);
+		expect(r.ringkasan.diisi_oleh_asn_di_kecamatan_asal).toBe(437);
 		expect(r.ringkasan.kecamatan_masih_kekurangan).toBe(301);
+		expect(r.sisa_menurut_lingkup[0].lingkup).toBe('Tanpa pengalihan');
 		expect(r.ringkasan.kekurangan_teratasi_persen).toBe(29.5);
 		expect(r.sisa_menurut_lingkup.map((x) => x.sisa_kekurangan)).toEqual([1014, 905, 858, 715]);
 		expect(r.sisa_per_tahun.map((x) => x.sisa_kekurangan)).toEqual([1014, 874, 834, 798, 750, 715]);
@@ -36,7 +38,7 @@ describe('tool hitung_simulasi', () => {
 		const r = hitungSimulasi({ pus: 1000, desa: 5 });
 		expect(r.ringkasan.kebutuhan_minimum).toBe(3490);
 		expect(r.ringkasan.formasi_kosong_karena_pensiun).toBe(736);
-		expect(r.ringkasan.formasi_dialihkan).toBe(348);
+		expect(r.ringkasan.diusulkan_ke_kecamatan_lain).toBe(348);
 		expect(r.ringkasan.sisa_kekurangan).toBe(245);
 		expect(r.ringkasan.kecamatan_masih_kekurangan).toBe(134);
 		expect(r.ringkasan.kekurangan_awal).toBe(593);
@@ -46,7 +48,8 @@ describe('tool hitung_simulasi', () => {
 	test('filter Sulawesi Barat: 11 kekurangan teratasi 100%', () => {
 		const r = hitungSimulasi({ prov: 'Sulawesi Barat' });
 		expect(r.ringkasan.kekurangan_awal).toBe(11);
-		expect(r.ringkasan.formasi_dialihkan).toBe(38);
+		expect(r.ringkasan.diusulkan_ke_kecamatan_lain).toBe(38);
+		expect(r.ringkasan.diterima_dari_kecamatan_lain).toBe(11);
 		expect(r.ringkasan.sisa_kekurangan).toBe(0);
 		expect(r.ringkasan.kekurangan_teratasi_persen).toBe(100);
 	});
