@@ -512,7 +512,7 @@
 							<div class="lintasan"><span>Dipakai angka terbesar</span><strong>{angka(Math.max(1, detail.hitungAsn.dariPus, detail.hitungAsn.dariDesa))} ASN</strong></div>
 							<div class="lintasan"><span>Kebutuhan minimum</span><strong>{angka(detail.hitungAsn.minimum)} ASN</strong></div>
 							<div class="keterangan">
-								Kebutuhan minimum <strong>{angka(detail.hitungAsn.minimum)} ASN</strong>. Angka {angka(detail.desaSetaraNilai, 2)} adalah jumlah {angka(detail.sumber.desa)} desa/kelurahan setelah dibobot jumlah PUS-nya: desa dengan PUS sedikit dihitung minimal {Math.round(W_MIN_DESA * 100)}% dari satu desa, desa dengan PUS banyak dihitung maksimal satu desa penuh (acuan {angka(app.pus / app.desa, 0)} PUS per desa).
+								Angka {angka(detail.desaSetaraNilai, 2)} adalah jumlah {angka(detail.sumber.desa)} desa/kelurahan setelah dibobot jumlah PUS-nya: desa dengan PUS sedikit dihitung minimal {Math.round(W_MIN_DESA * 100)}% dari satu desa, desa dengan PUS banyak dihitung maksimal satu desa penuh (acuan {angka(app.pus / app.desa, 0)} PUS per desa).
 							</div>
 							{#if detail.hitungAsn.terbatas}
 								<div class="keterangan"><i class="bi bi-info-circle"></i>Kebutuhan dari PUS ({angka(detail.hitungAsn.dariPus)} ASN) melebihi jumlah desa/kelurahan ({angka(detail.sumber.desa)}), sehingga kebutuhan dibatasi menjadi {angka(detail.hitungAsn.minimum)} ASN (paling banyak satu ASN per desa/kelurahan).</div>
