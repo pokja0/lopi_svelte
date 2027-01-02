@@ -507,11 +507,13 @@
 					<details class="rincian-lipat">
 						<summary>Dasar perhitungan kebutuhan minimum</summary>
 						<div class="isi-rincian">
-							<div class="lintasan"><span>PUS</span><strong>{angka(detail.sumber.pus)} ÷ {angka(app.pus)} → {angka(detail.hitungAsn.dariPus)} ASN</strong></div>
-							<div class="lintasan"><span>Desa setara berbobot</span><strong>{angka(detail.desaSetaraNilai, 2)} ÷ {angka(app.desa)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
-							<div class="keterangan">Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN. Bobot tiap desa mengikuti PUS desa terhadap acuan {angka(app.pus)} PUS per {app.desa} desa, dengan lantai {Math.round(W_MIN_DESA * 100)}% per desa.</div>
+							<div class="lintasan"><span>Kebutuhan menurut PUS</span><strong>{angka(detail.sumber.pus)} ÷ {angka(app.pus)} = {angka(detail.sumber.pus / app.pus, 2)} → {angka(detail.hitungAsn.dariPus)} ASN</strong></div>
+							<div class="lintasan"><span>Kebutuhan menurut desa setara</span><strong>{angka(detail.desaSetaraNilai, 2)} ÷ {angka(app.desa)} = {angka(detail.desaSetaraNilai / app.desa, 2)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
+							<div class="lintasan"><span>Nilai tertinggi</span><strong>max(1; {angka(detail.hitungAsn.dariPus)}; {angka(detail.hitungAsn.dariDesa)}) = {angka(Math.max(1, detail.hitungAsn.dariPus, detail.hitungAsn.dariDesa))} ASN</strong></div>
+							<div class="lintasan"><span>Batas kapasitas desa/kelurahan</span><strong>min({angka(detail.sumber.desa)}; {angka(Math.max(1, detail.hitungAsn.dariPus, detail.hitungAsn.dariDesa))}) = {angka(detail.hitungAsn.minimum)} ASN</strong></div>
+							<div class="keterangan">Desa setara {angka(detail.desaSetaraNilai, 2)} adalah jumlah bobot dari {angka(detail.sumber.desa)} desa/kelurahan. Bobot tiap desa = PUS desa ÷ ({angka(app.pus)} ÷ {angka(app.desa)}) = PUS desa ÷ {angka(app.pus / app.desa, 0)}, dibatasi minimal {Math.round(W_MIN_DESA * 100)}% dan maksimal 100%.</div>
 							{#if detail.hitungAsn.terbatas}
-								<div class="keterangan">Prioritas kapasitas PUS.</div>
+								<div class="keterangan"><i class="bi bi-info-circle"></i>Prioritas kapasitas PUS: kebutuhan menurut PUS ({angka(detail.hitungAsn.dariPus)}) melebihi jumlah desa/kelurahan ({angka(detail.sumber.desa)}), sehingga satu desa/kelurahan maksimal dihitung satu ASN dan kebutuhan minimum dibatasi menjadi {angka(detail.hitungAsn.minimum)} ASN.</div>
 							{/if}
 						</div>
 					</details>

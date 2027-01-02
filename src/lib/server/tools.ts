@@ -252,7 +252,7 @@ export function rincianKecamatan(args: any = {}) {
 			dari_pus: kb.dariPus, dari_desa: kb.dariDesa, desa_setara: bulat(ds, 2),
 			bobot_min_desa: W_MIN_DESA, minimum: kb.minimum,
 			prioritas_kapasitas: kb.terbatas,
-			penjelasan: `ceil(${sumber.pus}/${p.pus})=${kb.dariPus}; desa setara berbobot=${bulat(ds, 2)} (bobot minimum ${Math.round(W_MIN_DESA * 100)}% per desa) ÷ ${p.desa}=${kb.dariDesa}; minimum=min(desa, max(1, keduanya))=${kb.minimum}.`
+			penjelasan: `Kebutuhan menurut PUS: ceil(${sumber.pus}/${p.pus})=${kb.dariPus} ASN. Kebutuhan menurut desa setara: ${bulat(ds, 2)} ÷ ${p.desa}=${kb.dariDesa} ASN (desa setara = jumlah bobot ${sumber.desa} desa/kelurahan; bobot tiap desa = PUS desa ÷ (${p.pus} ÷ ${p.desa}), minimal ${Math.round(W_MIN_DESA * 100)}%). Nilai tertinggi: max(1, ${kb.dariPus}, ${kb.dariDesa})=${Math.max(1, kb.dariPus, kb.dariDesa)} ASN. Batas kapasitas desa/kelurahan: min(${sumber.desa}, ${Math.max(1, kb.dariPus, kb.dariDesa)})=${kb.minimum} ASN.`
 		},
 		simulasi: {
 			kebutuhan_minimum: row.perlu,
