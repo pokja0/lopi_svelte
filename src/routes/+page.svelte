@@ -321,7 +321,7 @@
 				<FilterSelect
 					label="Lingkup pemindahan"
 					value={app.lingkup}
-					options={LINGKUP_NAMA.map((nm, i) => ({ value: i, label: nm }))}
+					options={LINGKUP_NAMA.map((nm, i) => ({ value: i, label: nm })).filter((o) => o.value > 0)}
 					onchange={(v) => (app.lingkup = Number(v))}
 					searchable={false}
 				/>

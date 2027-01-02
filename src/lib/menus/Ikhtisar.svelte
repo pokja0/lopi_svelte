@@ -507,7 +507,7 @@
 	{/if}
 
 	<div class="pasang atas">
-		<Panel title="Sisa kekurangan menurut lingkup pemindahan" hint="Gunakan grafik ini untuk menetapkan lingkup pemindahan. Pilih batang untuk mengganti lingkup; batang yang lebih pendek menunjukkan sisa kekurangan yang lebih kecil." cls="panel-banding">
+		<Panel title="Sisa kekurangan menurut lingkup pemindahan" hint="Batang Tanpa pemindahan merupakan pembanding dasar. Pilih salah satu batang lingkup untuk mengganti lingkup; batang yang lebih pendek menunjukkan sisa kekurangan yang lebih kecil." cls="panel-banding">
 			{#snippet action()}
 				<span class="tanda">ASN</span>
 			{/snippet}
@@ -521,7 +521,7 @@
 						ariaLabel="Sisa kekurangan menurut lingkup pemindahan"
 						onZrClick={(ev, chart) => {
 							const v = chart.convertFromPixel({ yAxisIndex: 0 }, ev.offsetY);
-							if (v >= 0 && v <= 3) app.pilihLingkup(Math.round(v));
+							if (v >= 1 && v <= 3) app.pilihLingkup(Math.round(v));
 						}}
 					/>
 				</div>

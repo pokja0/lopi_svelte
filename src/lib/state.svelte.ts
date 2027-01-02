@@ -85,7 +85,7 @@ class AppState {
 	}
 
 	pilihLingkup(i: number) {
-		if (i >= 0 && i <= 3) this.lingkup = i;
+		if (i >= 1 && i <= 3) this.lingkup = i;
 	}
 
 	ubahProv(v: string) {
@@ -116,7 +116,7 @@ class AppState {
 		}
 		if (q.has('lingkup')) {
 			const lk = Number(q.get('lingkup'));
-			if ([0, 1, 2, 3].includes(lk)) this.lingkup = lk;
+			if ([1, 2, 3].includes(lk)) this.lingkup = lk;
 		}
 		if (q.has('pus')) {
 			const p = Number(q.get('pus'));
