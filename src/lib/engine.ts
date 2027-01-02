@@ -7,8 +7,15 @@ import type { MatriksWaktu } from './waktu-tempuh';
 
 export const RENTANG_PUS: readonly [number, number] = [700, 2000];
 export const RENTANG_DESA: readonly [number, number] = [1, 10];
-/** Bobot minimum satu desa pada perhitungan desa setara berbobot (25%). */
-export const W_MIN_DESA = 0.25;
+/** Bobot minimum PUS satu desa pada perhitungan desa setara berbobot (50%). */
+export const W_MIN_DESA = 0.5;
+/** Luas acuan satu desa/kelurahan (km2) untuk faktor luas. */
+export const L_REF_KM2 = 10;
+/** Faktor luas minimum dan maksimum per desa/kelurahan. */
+export const W_LUAS_MIN = 0.5;
+export const W_LUAS_MAKS = 2;
+/** Bobot indeks akses (0-1) pada faktor akses. */
+export const BETA_AKSES = 0.5;
 export const LINGKUP_NAMA = ['Tanpa pemindahan', 'Dalam kabupaten/kota', 'Dalam provinsi', 'Antarprovinsi'] as const;
 export const JALUR = ['Satu kabupaten/kota', 'Lintas kabupaten/kota', 'Lintas provinsi'] as const;
 export const PIHAK = [
@@ -62,6 +69,12 @@ export interface Kecamatan {
 	lat: number;
 	/** Jumlah PUS tiap desa/kelurahan (opsional; dipakai untuk bobot desa setara). */
 	pus_desa?: number[];
+	/** Luas tiap desa/kelurahan dalam km2 (urutannya sama dengan pus_desa). */
+	luas_desa?: number[];
+	/** Waktu tempuh desa ke pusat kecamatan dalam menit (urutannya sama dengan pus_desa). */
+	akses_menit?: number[];
+	/** Indeks akses kecamatan 0-1 (0 = paling mudah, 1 = paling sulit). */
+	indeks_akses?: number;
 }
 
 export interface Kebutuhan {
@@ -148,31 +161,41 @@ export function saring<T extends Record<string, any>>(rows: T[], w: FilterWilaya
 
 /**
  * Jumlah desa setara berbobot. Tiap desa berbobot PUS_desa / (pus/desa) dengan
- * lantai W_MIN_DESA; desa tanpa daftar PUS memakai rasio rata-rata kecamatan.
+ * lantai wMin, dikali faktor luas (luas_desa / L_REF_KM2, dibatasi W_LUAS_MIN-
+ * W_LUAS_MAKS) dan faktor akses (1 + BETA_AKSES x indeks_akses kecamatan).
  */
 export function desaSetara(
-	row: Pick<Kecamatan, 'pus' | 'desa' | 'pus_desa'>,
+	row: Pick<Kecamatan, 'pus' | 'desa' | 'pus_desa' | 'luas_desa' | 'indeks_akses'>,
 	pus: number,
 	desa: number,
 	wMin = W_MIN_DESA
 ): number {
 	const acuan = pus / desa;
 	const daftar = row.pus_desa ?? [];
+	const luas = row.luas_desa ?? [];
+	const indeks = Number.isFinite(Number(row.indeks_akses))
+		? Math.max(0, Math.min(1, Number(row.indeks_akses)))
+		: 0;
+	const fAkses = 1 + BETA_AKSES * indeks;
+	let total = 0;
 	if (daftar.length) {
-		let total = daftar.reduce((s, nilai) => {
-			const p = Number.isFinite(Number(nilai)) ? Number(nilai) : 0;
-			return s + (acuan > 0 ? Math.max(wMin, Math.min(1, p / acuan)) : 1);
-		}, 0);
+		for (let i = 0; i < daftar.length; i++) {
+			const p = Number.isFinite(Number(daftar[i])) ? Number(daftar[i]) : 0;
+			const wP = acuan > 0 ? Math.max(wMin, Math.min(1, p / acuan)) : 1;
+			const l = Number(luas[i]);
+			const wL = Number.isFinite(l) && l > 0 ? Math.max(W_LUAS_MIN, Math.min(W_LUAS_MAKS, l / L_REF_KM2)) : 1;
+			total += wP * wL;
+		}
 		if (daftar.length < row.desa) total += (row.desa - daftar.length) * wMin;
-		return total;
+		return total * fAkses;
 	}
 	const rasio = row.desa > 0 ? row.pus / row.desa : 0;
 	const bobot = acuan > 0 ? Math.max(wMin, Math.min(1, rasio / acuan)) : 1;
-	return row.desa * bobot;
+	return row.desa * bobot * fAkses;
 }
 
 export function kebutuhanAsn(
-	row: Pick<Kecamatan, 'pus' | 'desa' | 'pus_desa'>,
+	row: Pick<Kecamatan, 'pus' | 'desa' | 'pus_desa' | 'luas_desa' | 'indeks_akses'>,
 	pus: number,
 	desa: number,
 	wMin = W_MIN_DESA

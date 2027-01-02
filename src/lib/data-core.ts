@@ -45,11 +45,15 @@ export function validasiMentah(raw: Record<string, Record<string, string>[]>) {
 	pastikanKolom('jenjang_jabatan', raw.jenjang_jabatan, ['jabatan']);
 	pastikanKolom('beban_kb', raw.beban_kb, ['prov', 'kab', 'kec', 'kode', 'pus', 'baru', 'kelompok_desa', 'kelompok_pus']);
 	pastikanKolom('pus_desa_kecamatan', raw.pus_desa_kecamatan, ['kode', 'pus_desa']);
+	pastikanKolom('luas_akses_kecamatan', raw.luas_akses_kecamatan, ['kode', 'luas_desa', 'akses_menit', 'indeks_akses']);
 	if (raw.kecamatan_1026.length < 1000) {
 		throw new Error(`Jumlah kecamatan tidak wajar: ${raw.kecamatan_1026.length} baris`);
 	}
 	if (raw.pus_desa_kecamatan.length !== raw.kecamatan_1026.length) {
 		throw new Error(`Jumlah baris pus_desa_kecamatan tidak sama dengan kecamatan_1026: ${raw.pus_desa_kecamatan.length} vs ${raw.kecamatan_1026.length}`);
+	}
+	if (raw.luas_akses_kecamatan.length !== raw.kecamatan_1026.length) {
+		throw new Error(`Jumlah baris luas_akses_kecamatan tidak sama dengan kecamatan_1026: ${raw.luas_akses_kecamatan.length} vs ${raw.kecamatan_1026.length}`);
 	}
 }
 
@@ -87,7 +91,7 @@ export const NAMA_CSV = [
 	'kecamatan_1026', 'rawan_desa', 'desa_non_asn', 'profil_petugas', 'pensiun_jenjang',
 	'mutu_desa', 'sdm', 'sdm_usia', 'capaian_kecamatan', 'domisili', 'capaian_domisili',
 	'model_domisili', 'cpns_2026', 'peta_jabatan_provinsi', 'jenjang_jabatan', 'beban_kb',
-	'pus_desa_kecamatan'
+	'pus_desa_kecamatan', 'luas_akses_kecamatan'
 ] as const;
 
 /** Membangun seluruh DataBundle dari baris CSV mentah (dipakai klien dan server). */
@@ -104,7 +108,8 @@ export function bangunData(raw: Record<string, Record<string, string>[]>, waktuT
 		pensiun_jenjang: pensiunR, mutu_desa: mutuR, sdm: sdmR, sdm_usia: usiaR,
 		capaian_kecamatan: capaianKecR, domisili: domisiliR, capaian_domisili: capaianR,
 		model_domisili: modelR, cpns_2026: cpnsR, peta_jabatan_provinsi: petaR,
-		jenjang_jabatan: jenjangR, beban_kb: bebanR, pus_desa_kecamatan: pusDesaR
+		jenjang_jabatan: jenjangR, beban_kb: bebanR, pus_desa_kecamatan: pusDesaR,
+		luas_akses_kecamatan: luasAksesR
 	} = raw;
 
 	const petaPusDesa = new Map<string, number[]>();
@@ -116,12 +121,33 @@ export function bangunData(raw: Record<string, Record<string, string>[]>, waktuT
 		petaPusDesa.set(s(r.kode), daftar);
 	}
 
+	const petaLuasAkses = new Map<string, { luas: number[]; akses: number[]; indeks: number }>();
+	for (const r of luasAksesR) {
+		const kode = s(r.kode);
+		const luas = s(r.luas_desa)
+			.split(';')
+			.filter((x) => x !== '')
+			.map((x) => Number(x) || 0);
+		const akses = s(r.akses_menit)
+			.split(';')
+			.filter((x) => x !== '')
+			.map((x) => Number(x) || 0);
+		const daftarPus = petaPusDesa.get(kode) ?? [];
+		if (luas.length !== daftarPus.length || akses.length !== daftarPus.length) {
+			throw new Error(`Jumlah luas/akses desa tidak sama dengan PUS pada ${kode}: ${luas.length}/${akses.length} vs ${daftarPus.length}`);
+		}
+		petaLuasAkses.set(kode, { luas, akses, indeks: n(r.indeks_akses) });
+	}
+
 	const wilayah: Kecamatan[] = kecR.map((r) => ({
 		prov: s(r.prov), kab: s(r.kab), kec: s(r.kec), desa: n(r.desa), pus: n(r.pus), asn: n(r.asn),
 		non: n(r.non), k26: n(r.k26), k27: n(r.k27), k28: n(r.k28), k29: n(r.k29), k30: n(r.k30),
 		k31: n(r.k31), faskes: n(r.faskes), rs: n(r.rs), baru: n(r.baru), kbpp: n(r.kbpp),
 		modern: n(r.modern), unmet: n(r.unmet), verifikasi: s(r.verifikasi), kode: s(r.kode),
-		lon: n(r.lon), lat: n(r.lat), pus_desa: petaPusDesa.get(s(r.kode)) ?? []
+		lon: n(r.lon), lat: n(r.lat), pus_desa: petaPusDesa.get(s(r.kode)) ?? [],
+		luas_desa: petaLuasAkses.get(s(r.kode))?.luas ?? [],
+		akses_menit: petaLuasAkses.get(s(r.kode))?.akses ?? [],
+		indeks_akses: petaLuasAkses.get(s(r.kode))?.indeks ?? 0
 	}));
 	const basis = wilayah.filter((r) => r.verifikasi === '');
 

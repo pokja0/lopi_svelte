@@ -9,7 +9,7 @@
     "n_verifikasi": 19,
     "n_kab": 81,
     "sum_asn": 3747,
-    "sum_perlu_1250_3": 2734
+    "sum_perlu_1250_3": 3898
   },
   "judul": {
     "ABELI": "Abeli",
@@ -1109,17 +1109,17 @@
       "tahun": 2031,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 2734,
-        "awal": 270,
+        "perlu": 3898,
+        "awal": 850,
         "pensiun": 736,
         "aktif": 3011,
-        "pasca": 550,
-        "alih": 550,
-        "masuk": 550,
-        "sisa": 0,
-        "lebih_pasca": 827,
-        "lebih_akhir": 277,
-        "kecamatan_sisa_pos": 0
+        "pasca": 1293,
+        "alih": 406,
+        "masuk": 406,
+        "sisa": 887,
+        "lebih_pasca": 406,
+        "lebih_akhir": 0,
+        "kecamatan_sisa_pos": 372
       }
     },
     {
@@ -1130,17 +1130,17 @@
       "tahun": 2031,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 2734,
-        "awal": 270,
+        "perlu": 3898,
+        "awal": 850,
         "pensiun": 736,
         "aktif": 3011,
-        "pasca": 550,
+        "pasca": 1293,
         "alih": 0,
         "masuk": 0,
-        "sisa": 550,
-        "lebih_pasca": 827,
-        "lebih_akhir": 827,
-        "kecamatan_sisa_pos": 303
+        "sisa": 1293,
+        "lebih_pasca": 406,
+        "lebih_akhir": 406,
+        "kecamatan_sisa_pos": 586
       }
     },
     {
@@ -1151,17 +1151,17 @@
       "tahun": 2031,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 2734,
-        "awal": 270,
+        "perlu": 3898,
+        "awal": 850,
         "pensiun": 736,
         "aktif": 3011,
-        "pasca": 550,
-        "alih": 149,
-        "masuk": 149,
-        "sisa": 401,
-        "lebih_pasca": 827,
-        "lebih_akhir": 678,
-        "kecamatan_sisa_pos": 203
+        "pasca": 1293,
+        "alih": 210,
+        "masuk": 210,
+        "sisa": 1083,
+        "lebih_pasca": 406,
+        "lebih_akhir": 196,
+        "kecamatan_sisa_pos": 459
       }
     },
     {
@@ -1172,17 +1172,17 @@
       "tahun": 2031,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 2734,
-        "awal": 270,
+        "perlu": 3898,
+        "awal": 850,
         "pensiun": 736,
         "aktif": 3011,
-        "pasca": 550,
-        "alih": 382,
-        "masuk": 382,
-        "sisa": 168,
-        "lebih_pasca": 827,
-        "lebih_akhir": 445,
-        "kecamatan_sisa_pos": 109
+        "pasca": 1293,
+        "alih": 358,
+        "masuk": 358,
+        "sisa": 935,
+        "lebih_pasca": 406,
+        "lebih_akhir": 48,
+        "kecamatan_sisa_pos": 389
       }
     },
     {
@@ -1193,17 +1193,17 @@
       "tahun": 2031,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 3166,
-        "awal": 430,
+        "perlu": 3670,
+        "awal": 668,
         "pensiun": 736,
         "aktif": 3011,
-        "pasca": 787,
+        "pasca": 1088,
         "alih": 0,
         "masuk": 0,
-        "sisa": 787,
-        "lebih_pasca": 632,
-        "lebih_akhir": 632,
-        "kecamatan_sisa_pos": 365
+        "sisa": 1088,
+        "lebih_pasca": 429,
+        "lebih_akhir": 429,
+        "kecamatan_sisa_pos": 507
       }
     },
     {
@@ -1214,17 +1214,17 @@
       "tahun": 2031,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 3166,
-        "awal": 430,
+        "perlu": 3670,
+        "awal": 668,
         "pensiun": 736,
         "aktif": 3011,
-        "pasca": 787,
-        "alih": 632,
-        "masuk": 632,
-        "sisa": 155,
-        "lebih_pasca": 632,
+        "pasca": 1088,
+        "alih": 429,
+        "masuk": 429,
+        "sisa": 659,
+        "lebih_pasca": 429,
         "lebih_akhir": 0,
-        "kecamatan_sisa_pos": 81
+        "kecamatan_sisa_pos": 293
       }
     },
     {
@@ -1235,17 +1235,17 @@
       "tahun": 2027,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 3166,
-        "awal": 430,
+        "perlu": 3670,
+        "awal": 668,
         "pensiun": 274,
         "aktif": 3473,
-        "pasca": 541,
-        "alih": 541,
-        "masuk": 541,
-        "sisa": 0,
-        "lebih_pasca": 848,
-        "lebih_akhir": 307,
-        "kecamatan_sisa_pos": 0
+        "pasca": 797,
+        "alih": 600,
+        "masuk": 600,
+        "sisa": 197,
+        "lebih_pasca": 600,
+        "lebih_akhir": 0,
+        "kecamatan_sisa_pos": 105
       }
     },
     {
@@ -1256,17 +1256,17 @@
       "tahun": 2031,
       "ringkasan": {
         "asn": 3747,
-        "perlu": 3782,
-        "awal": 738,
+        "perlu": 4185,
+        "awal": 960,
         "pensiun": 736,
         "aktif": 3011,
-        "pasca": 1204,
-        "alih": 433,
-        "masuk": 433,
-        "sisa": 771,
-        "lebih_pasca": 433,
+        "pasca": 1472,
+        "alih": 298,
+        "masuk": 298,
+        "sisa": 1174,
+        "lebih_pasca": 298,
         "lebih_akhir": 0,
-        "kecamatan_sisa_pos": 328
+        "kecamatan_sisa_pos": 474
       }
     }
   ]

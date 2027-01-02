@@ -2,14 +2,15 @@
 
 Folder ini berisi seluruh data yang dibaca aplikasi, semuanya **agregat wilayah Non-PII**: tidak ada nama, NIP, NIK, tanggal lahir, nomor register, atau data pribadi lain. Data mentah SIGA/K/0 tidak disertakan dan tidak boleh ditambahkan ke repositori ini.
 
-Sumber: `dashboard-shiny/data/` commit `0990b30`, diekspor ulang dengan `tools/ekspor_data_svelte.R`; `pus_desa_kecamatan.csv` dibangun dengan `tools/ekspor_pus_desa.ts` dari `master_desa.csv` (PUS November 2026); `waktu_tempuh.csv` dibangun dengan `tools/siapkan_waktu_tempuh.py` dari OSRM/OpenStreetMap (2 Januari 2027).
+Sumber: `dashboard-shiny/data/` commit `0990b30`, diekspor ulang dengan `tools/ekspor_data_svelte.R`; `pus_desa_kecamatan.csv` dibangun dengan `tools/ekspor_pus_desa.ts` dari `master_desa.csv` (PUS November 2026); `waktu_tempuh.csv` dibangun dengan `tools/siapkan_waktu_tempuh.py` dari OSRM/OpenStreetMap (2 Januari 2027); `luas_akses_kecamatan.csv` dibangun dengan `tools/siapkan_luas_akses.py` dari batas desa cahyadsn/wilayah_boundaries, master_desa, dan OSRM/OpenStreetMap (2 Januari 2027).
 
 ## CSV agregat (`csv/`)
 
 | Berkas | Baris | Isi pokok |
 |---|---:|---|
 | `kecamatan_1026.csv` | 1.026 | Tabel dasar kecamatan; `k26`–`k31` = ASN mencapai BUP 2026–2031; `verifikasi` terisi untuk 19 kecamatan yang ditahan dari simulasi; `lon`/`lat` = centroid batas wilayah (tidak lagi dipakai untuk pemilihan tujuan) |
-| `pus_desa_kecamatan.csv` | 1.026 | Daftar PUS tiap desa/kelurahan per kecamatan (`kode`, `pus_desa` dipisahkan `;`); 10.580 desa, berasal dari PUS November 2026 (`master_desa.csv` ide-03), dipakai untuk bobot desa setara (bobot minimum 25%); 3 desa tanpa baris PUS diisi 0 |
+| `pus_desa_kecamatan.csv` | 1.026 | Daftar PUS tiap desa/kelurahan per kecamatan (`kode`, `pus_desa` dipisahkan `;`); 10.580 entri desa, berasal dari PUS November 2026 (`master_desa.csv` ide-03), dipakai untuk bobot PUS desa setara (bobot minimum 50%); 3 desa tanpa baris PUS diisi 0 |
+| `luas_akses_kecamatan.csv` | 1.026 | `kode,luas_desa,akses_menit,indeks_akses`: daftar luas desa/kelurahan (km²) dan waktu tempuh desa→pusat kecamatan (menit) dipisah `;`, urutan sama dengan `pus_desa`; indeks akses kecamatan 0–1. Sumber batas desa cahyadsn (MIT), OSRM/OpenStreetMap; 10.504 dari 10.580 entri desa cocok dengan batas desa, sisanya fallback rata-rata kecamatan; lihat `sumber/LUAS_AKSES.md` |
 | `waktu_tempuh.csv` | 1.026 | Matriks perkiraan waktu tempuh jalan antarkecamatan (menit, bilangan bulat) 1.026 × 1.026; baris pertama `kode;<tujuan...>`, baris berikutnya `<asal>;<nilai...>`. Sumber OSRM/OpenStreetMap profil mobil; 1.008 kecamatan terhubung jaringan jalan; 18 kecamatan kepulauan/tanpa jalan OSM memakai waktu cadangan 6.000 menit + 1,5 menit/km jarak garis lurus; lihat `sumber/WAKTU_TEMPUH.md` |
 | `beban_kb.csv` | 1.026 | Agregat beban petugas per kecamatan: `pus`, `baru`, `kelompok_desa`, `kelompok_pus` (dari `konteks.rds$beban_kb`) |
 | `rawan_desa.csv` | 3.060 | Desa yang memerlukan petugas pengganti per periode TAPIS: `kode`, `tahun`, `rawan`, `pus` |
@@ -37,6 +38,7 @@ Sumber: `dashboard-shiny/data/` commit `0990b30`, diekspor ulang dengan `tools/e
 - `SUMBER_BATAS_WILAYAH.md` — sumber, lisensi MIT, dan pencocokan batas wilayah.
 - `CPNS_2026.md` dan `spf_kemendukbangga_2026.csv` — sumber dan ekstrak publik formasi CPNS 2026 Kemendukbangga/BKKBN.
 - `WAKTU_TEMPUH.md` — metode, sumber OpenStreetMap/OSRM, titik acuan, waktu cadangan, dan batas interpretasi matriks waktu tempuh.
+- `LUAS_AKSES.md` — sumber batas desa, metode luas dan indeks akses desa/kecamatan, cakupan pencocokan, serta pemakaiannya pada kebutuhan minimum.
 - `kec_code_map.csv` — pemetaan kode wilayah.
 
 ## Sumber dan batas data
@@ -47,4 +49,5 @@ Sumber: `dashboard-shiny/data/` commit `0990b30`, diekspor ulang dengan `tools/e
 - CPNS 2026: SSCASN per 28 Desember 2026.
 - Batas wilayah: MIT; lihat `sumber/SUMBER_BATAS_WILAYAH.md`.
 - Waktu tempuh jalan: OpenStreetMap © kontributor OpenStreetMap (ODbL) melalui OSRM profil mobil, dihitung 2 Januari 2027; perkiraan tanpa lalu lintas, musim, atau jadwal feri rinci; lihat `sumber/WAKTU_TEMPUH.md`.
+- Luas desa dan indeks akses: batas desa cahyadsn/wilayah_boundaries (MIT) dan routing OSRM/OpenStreetMap; lihat `sumber/LUAS_AKSES.md`.
 - Ambang simulasi, definisi indikator, dan cara membaca dasbor ada di `../README.md` (versi Svelte) dan README versi R Shiny.

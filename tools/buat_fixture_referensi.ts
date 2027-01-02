@@ -18,6 +18,17 @@ const pusDesaMap = new Map(
 		String(r.pus_desa ?? '').split(';').filter((x) => x !== '').map(Number)
 	])
 );
+const teksLuasAkses = await Bun.file('static/data/csv/luas_akses_kecamatan.csv').text();
+const luasAksesMap = new Map(
+	Papa.parse<Record<string, string>>(teksLuasAkses, { header: true, skipEmptyLines: true }).data.map((r) => [
+		r.kode,
+		{
+			luas: String(r.luas_desa ?? '').split(';').filter((x) => x !== '').map(Number),
+			akses: String(r.akses_menit ?? '').split(';').filter((x) => x !== '').map(Number),
+			indeks: Number(r.indeks_akses) || 0
+		}
+	])
+);
 const num = (v: string | undefined) => (v === '' || v == null ? 0 : Number(v));
 const wilayah: Kecamatan[] = parsed.data.map((r) => ({
 	prov: r.prov,
@@ -43,7 +54,10 @@ const wilayah: Kecamatan[] = parsed.data.map((r) => ({
 	kode: r.kode,
 	lon: num(r.lon),
 	lat: num(r.lat),
-	pus_desa: pusDesaMap.get(r.kode) ?? []
+	pus_desa: pusDesaMap.get(r.kode) ?? [],
+	luas_desa: luasAksesMap.get(r.kode)?.luas ?? [],
+	akses_menit: luasAksesMap.get(r.kode)?.akses ?? [],
+	indeks_akses: luasAksesMap.get(r.kode)?.indeks ?? 0
 }));
 const basis = wilayah.filter((r) => r.verifikasi === '');
 

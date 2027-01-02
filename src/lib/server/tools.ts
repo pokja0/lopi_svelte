@@ -2,7 +2,7 @@ import { dataServer } from './data.server';
 import {
 	hitung, saring, ringkas, bupTahunan, kebutuhanAsn, desaSetara, colSumsKurang, judul,
 	kemampuanKecamatan, ubahPensiunTahun, pensiunTahun, pensiunKumulatif,
-	LINGKUP_NAMA, W_MIN_DESA, type Model
+	LINGKUP_NAMA, W_MIN_DESA, L_REF_KM2, W_LUAS_MIN, W_LUAS_MAKS, BETA_AKSES, type Model
 } from '../engine';
 import type { DataBundle } from '../data-core';
 
@@ -123,7 +123,7 @@ export function hitungSimulasi(args: any = {}) {
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		sumber: 'Simulasi LOPI PKB atas agregat SIGA K/0 23 Desember 2026',
 		batasan: 'Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP; verifikasi status, jenjang, dan BUP melalui SIASN.',
-		kerangka: 'Pensiun mengurangi ASN yang tersedia. Kebutuhan minimum memakai desa setara berbobot PUS tiap desa (bobot minimum 25% per desa). ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dapat dipindahkan ke kecamatan yang kekurangan sesuai lingkup. Pensiunan tidak termasuk ASN yang dapat dipindahkan; kecamatan asal tidak turun di bawah kebutuhan minimum.'
+		kerangka: 'Pensiun mengurangi ASN yang tersedia. Kebutuhan minimum memakai desa setara berbobot PUS, luas desa, dan akses: bobot PUS minimal 50%, bobot luas = luas desa ÷ 10 km² dibatasi 0,5–2, faktor akses = 1 + 0,5 × indeks akses kecamatan (0–1). ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dapat dipindahkan ke kecamatan yang kekurangan sesuai lingkup. Pensiunan tidak termasuk ASN yang dapat dipindahkan; kecamatan asal tidak turun di bawah kebutuhan minimum.'
 	};
 	const nVerif = f.lok.filter((r) => r.verifikasi !== '').length;
 	if (!hasil.length) {
@@ -250,9 +250,13 @@ export function rincianKecamatan(args: any = {}) {
 		status: 'dalam_simulasi',
 		perhitungan_kebutuhan_minimum: {
 			dari_pus: kb.dariPus, dari_desa: kb.dariDesa, desa_setara: bulat(ds, 2),
-			bobot_min_desa: W_MIN_DESA, minimum: kb.minimum,
+			luas_desa_total_km2: bulat((sumber.luas_desa ?? []).reduce((s, v) => s + (Number(v) || 0), 0), 1),
+			indeks_akses: bulat(sumber.indeks_akses ?? 0, 4),
+			bobot_min_desa: W_MIN_DESA, luas_acuan_km2: L_REF_KM2,
+			faktor_luas_min: W_LUAS_MIN, faktor_luas_maks: W_LUAS_MAKS, beta_akses: BETA_AKSES,
+			minimum: kb.minimum,
 			prioritas_kapasitas: kb.terbatas,
-			penjelasan: `Kebutuhan minimum ${kb.minimum} ASN. Dari jumlah PUS: ${sumber.pus} ÷ ${p.pus} = ${bulat(sumber.pus / p.pus, 2)} → ${kb.dariPus} ASN. Dari jumlah desa (dibobot PUS): ${bulat(ds, 2)} ÷ ${p.desa} = ${bulat(ds / p.desa, 2)} → ${kb.dariDesa} ASN; angka ${bulat(ds, 2)} adalah jumlah ${sumber.desa} desa/kelurahan setelah dibobot PUS-nya (minimal ${Math.round(W_MIN_DESA * 100)}% dan maksimal 100% per desa; acuan ${bulat(p.pus / p.desa, 0)} PUS per desa). Dipakai angka terbesar: ${Math.max(1, kb.dariPus, kb.dariDesa)} ASN. Dibatasi jumlah desa/kelurahan (paling banyak satu ASN per desa): ${kb.minimum} ASN.${kb.terbatas ? ` Karena kebutuhan dari PUS (${kb.dariPus} ASN) melebihi jumlah desa/kelurahan (${sumber.desa}), kebutuhan dibatasi menjadi ${kb.minimum} ASN.` : ''}`
+			penjelasan: `Kebutuhan minimum ${kb.minimum} ASN. Dari jumlah PUS: ${sumber.pus} ÷ ${p.pus} = ${bulat(sumber.pus / p.pus, 2)} → ${kb.dariPus} ASN. Dari jumlah desa (bobot PUS × luas × akses): ${bulat(ds, 2)} ÷ ${p.desa} = ${bulat(ds / p.desa, 2)} → ${kb.dariDesa} ASN; angka ${bulat(ds, 2)} adalah jumlah ${sumber.desa} desa/kelurahan setelah dibobot: bobot PUS minimal ${Math.round(W_MIN_DESA * 100)}% (acuan ${bulat(p.pus / p.desa, 0)} PUS per desa), bobot luas = luas desa ÷ ${L_REF_KM2} km² dibatasi ${W_LUAS_MIN}–${W_LUAS_MAKS}, faktor akses = 1 + ${BETA_AKSES} × indeks akses kecamatan ${bulat(sumber.indeks_akses ?? 0, 2)} (0 paling mudah, 1 paling sulit). Dipakai angka terbesar: ${Math.max(1, kb.dariPus, kb.dariDesa)} ASN. Dibatasi jumlah desa/kelurahan (paling banyak satu ASN per desa): ${kb.minimum} ASN.${kb.terbatas ? ` Karena kebutuhan dari PUS (${kb.dariPus} ASN) melebihi jumlah desa/kelurahan (${sumber.desa}), kebutuhan dibatasi menjadi ${kb.minimum} ASN.` : ''}`
 		},
 		simulasi: {
 			kebutuhan_minimum: row.perlu,
