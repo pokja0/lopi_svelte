@@ -214,9 +214,10 @@ i.bi { line-height: 1; }
 .btn-ikon:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ============ Popover simulasi ============ */
-.popover-wrap { position: relative; }
+/* Konteks tumpukan sendiri di atas filter (.saringan z-index 1100) dan di bawah panel Tanya Data/modal. */
+.popover-wrap { position: relative; z-index: 1150; }
 .ambang-panel {
-	position: absolute; right: 0; top: calc(100% + 10px); z-index: 1000;
+	position: absolute; right: 0; top: calc(100% + 10px); z-index: 1;
 	width: min(310px, 90vw); background: var(--paper); border: 1px solid var(--line);
 	border-radius: 13px; padding: 16px 18px;
 	box-shadow: 0 12px 38px #0b1a3a26;
@@ -705,6 +706,7 @@ i.bi { line-height: 1; }
 	.saringan.pendukung { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	.saringan.pendukung .saring-item { grid-column: auto; }
 	.kepala { flex-wrap: wrap; gap: 14px; margin-block: 18px; }
+	.ambang-panel { left: 0; right: auto; width: min(310px, calc(100vw - 28px)); }
 }
 @media (max-width: 650px) {
 	:root { --gap: 12px; --gutter: 14px; --tepi: 14px; --radius: 12px; }

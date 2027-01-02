@@ -128,18 +128,8 @@ class AppState {
 		}
 	}
 
-	tulisUrl() {
-		if (typeof window === 'undefined' || !this.data) return;
-		if (this.urlTimer) clearTimeout(this.urlTimer);
-		this.urlTimer = setTimeout(() => this.tulisUrlSegera(), 120);
-	}
-
-	tulisUrlSegera() {
-		if (typeof window === 'undefined' || !this.data) return;
-		if (this.urlTimer) {
-			clearTimeout(this.urlTimer);
-			this.urlTimer = null;
-		}
+	/** Susun URL dari state saat ini; dipanggil sinkron agar effect Svelte melacak semua state. */
+	susunUrl() {
 		const q = new URLSearchParams();
 		q.set('menu', this.menu);
 		if (this.prov !== '*') q.set('prov', this.prov);
@@ -149,12 +139,34 @@ class AppState {
 		if (this.lingkup !== 3) q.set('lingkup', String(this.lingkup));
 		if (this.pus !== BEBAN_AWAL.pus) q.set('pus', String(this.pus));
 		if (this.desa !== BEBAN_AWAL.desa) q.set('desa', String(this.desa));
-		const url = `${window.location.pathname}?${q.toString()}${window.location.hash}`;
+		return `${window.location.pathname}?${q.toString()}${window.location.hash}`;
+	}
+
+	terapkanUrl(url: string) {
 		try {
 			window.history.replaceState(null, '', url);
 		} catch {
 			// riwayat peramban ditolak; URL tetap berfungsi tanpa sinkronisasi
 		}
+	}
+
+	tulisUrl() {
+		if (typeof window === 'undefined' || !this.data) return;
+		const url = this.susunUrl();
+		if (this.urlTimer) clearTimeout(this.urlTimer);
+		this.urlTimer = setTimeout(() => {
+			this.urlTimer = null;
+			this.terapkanUrl(url);
+		}, 120);
+	}
+
+	tulisUrlSegera() {
+		if (typeof window === 'undefined' || !this.data) return;
+		if (this.urlTimer) {
+			clearTimeout(this.urlTimer);
+			this.urlTimer = null;
+		}
+		this.terapkanUrl(this.susunUrl());
 	}
 }
 
