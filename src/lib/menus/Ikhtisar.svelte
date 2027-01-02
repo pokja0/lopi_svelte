@@ -2,7 +2,7 @@
 	import { app } from '../state.svelte';
 	import {
 		LABEL_FORMASI, LABEL_ASN, LINGKUP_NAMA, JALUR, PIHAK, angka, persen, saring,
-		colSumsKurang, judul
+		colSumsKurang, judul, ringkas, keputusan, urutSisa, pensiunKumulatif
 	} from '../engine';
 	import {
 		WARNA, TINGKAT, PILIHAN_TINGKAT, MODE_SIMULASI, LABEL_TERATASI, PESAN_VERIFIKASI,
@@ -477,6 +477,149 @@
 			dataSankey.tabel
 		);
 	}
+
+	// --- Lembar Keputusan (rekap dan rincian wilayah) ---
+	let keputusanJenis = $state('kab');
+	let keputusanCari = $state('');
+	let keputusanHalaman = $state(1);
+	let keputusanFilterKey = null;
+	let keputusanResetTerakhir = app.resetToken;
+
+	const keputusanKolomProv = [
+		'Provinsi', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
+		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+	];
+	const keputusanKolomKab = [
+		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
+		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+	];
+	const keputusanKolomKec = [
+		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
+		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan', 'Verifikasi'
+	];
+	const keputusanKolomCek = ['Provinsi', 'Kabupaten/kota', 'Kecamatan', 'Keterangan'];
+
+	const keputusanDaftar = $derived.by(() => {
+		if (!app.data || !app.model) return [];
+		const w2 = { prov: app.w.prov, kab: app.w.kab };
+		if (keputusanJenis === 'prov') {
+			const x = ringkas(saring(app.model.d, { prov: app.w.prov }), ['prov'])
+				.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
+			return keputusan(x);
+		}
+		if (keputusanJenis === 'kab') {
+			const x = ringkas(saring(app.model.d, w2), ['prov', 'kab'])
+				.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
+			return keputusan(x);
+		}
+		if (keputusanJenis === 'kec') {
+			const z = app.lok;
+			const hasilMap = new Map(app.hasil.map((r) => [r.kode, r]));
+			const x = z.map((r) => {
+				const h = hasilMap.get(r.kode);
+				return {
+					prov: r.prov, kab: r.kab, kec: r.kec, kode: r.kode, asn: r.asn, verifikasi: r.verifikasi,
+					perlu: h ? h.perlu : null,
+					pensiun: h ? h.pensiun : pensiunKumulatif(r, app.periode),
+					alih: h ? h.alih : null, masuk: h ? h.masuk : null,
+					awal: h ? h.awal : null, pasca: h ? h.pasca : null, sisa: h ? h.sisa : null
+				};
+			});
+			return keputusan(urutSisa(x));
+		}
+		return app.lok
+			.filter((r) => r.verifikasi !== '')
+			.map((r) => ({
+				Provinsi: judul(r.prov),
+				'Kabupaten/kota': judul(r.kab),
+				Kecamatan: judul(r.kec),
+				Keterangan: r.verifikasi
+			}));
+	});
+
+	const keputusanNamaTampilan = $derived(
+		{ kab: 'Rekap kabupaten/kota', prov: 'Rincian Provinsi', kec: 'Rincian kecamatan', cek: 'Perlu verifikasi' }[keputusanJenis]
+	);
+
+	const keputusanDaftarCari = $derived.by(() => {
+		const q = keputusanCari.trim().toLowerCase();
+		if (!q) return keputusanDaftar;
+		const fields = ['Provinsi', 'Kabupaten/kota', 'Kecamatan'].filter(
+			(f) => keputusanDaftar.length && f in keputusanDaftar[0]
+		);
+		if (!fields.length) return keputusanDaftar;
+		return keputusanDaftar.filter((r) => fields.some((f) => String(r[f] ?? '').toLowerCase().includes(q)));
+	});
+
+	$effect(() => {
+		const kunci = `${app.w.prov}|${app.w.kab}|${app.w.kode}`;
+		if (kunci !== keputusanFilterKey) {
+			keputusanFilterKey = kunci;
+			keputusanCari = '';
+			keputusanHalaman = 1;
+			keputusanJenis = app.w.kode !== '*' || app.w.kab !== '*' ? 'kec' : 'kab';
+		}
+	});
+
+	$effect(() => {
+		const t = app.resetToken;
+		if (t !== keputusanResetTerakhir) {
+			keputusanResetTerakhir = t;
+			keputusanJenis = app.w.kode !== '*' || app.w.kab !== '*' ? 'kec' : 'kab';
+			keputusanCari = '';
+			keputusanHalaman = 1;
+		}
+	});
+
+	$effect(() => {
+		keputusanDaftarCari;
+		keputusanHalaman = 1;
+	});
+
+	const keputusanPerHal = 10;
+	const keputusanAkhir = $derived(Math.max(1, Math.ceil(keputusanDaftarCari.length / keputusanPerHal)));
+	const keputusanHal = $derived(Math.min(keputusanHalaman, keputusanAkhir));
+	const keputusanPotongan = $derived(
+		keputusanDaftarCari.slice((keputusanHal - 1) * keputusanPerHal, (keputusanHal - 1) * keputusanPerHal + keputusanPerHal)
+	);
+
+	const keputusanKolomTabel = $derived.by(() => {
+		const labels = keputusanJenis === 'prov' ? keputusanKolomProv
+			: keputusanJenis === 'kab' ? keputusanKolomKab
+			: keputusanJenis === 'kec' ? keputusanKolomKec : keputusanKolomCek;
+		const numerik = new Set([
+			'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun', LABEL_FORMASI.alih,
+			LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+		]);
+		return labels.map((l) => ({
+			key: l,
+			label: l,
+			align: numerik.has(l) ? 'right' : '',
+			get: (r) => (r[l] === undefined ? null : r[l]),
+			format: (v) => {
+				if (v === null || v === undefined || v === '') return '—';
+				return typeof v === 'number' ? angka(v) : v;
+			}
+		}));
+	});
+
+	function unduhKeputusan() {
+		const kolom = [
+			...keputusanKolomTabel.map((c) => ({ key: c.key, label: c.label })),
+			{ key: 'Tahun_akhir', label: 'Tahun_akhir' },
+			{ key: 'Ambang_PUS', label: 'Ambang_PUS' },
+			{ key: 'Ambang_desa', label: 'Ambang_desa' },
+			{ key: 'Lingkup', label: 'Lingkup' }
+		];
+		const rows = keputusanDaftarCari.map((r) => ({
+			...r,
+			Tahun_akhir: app.periode,
+			Ambang_PUS: app.pus,
+			Ambang_desa: app.desa,
+			Lingkup: LINGKUP_NAMA[app.lingkup]
+		}));
+		unduhCsv(`pemindahan_asn_${keputusanJenis}_${app.periode}_${app.pus}_${app.desa}_lingkup${app.lingkup}.csv`, kolom, rows);
+	}
 </script>
 
 <div class="menu-pane">
@@ -650,6 +793,62 @@
 				<PlainTable columns={kolomSankey} rows={dataSankey.tabel} />
 			{:else}
 				<div class="keterangan">{PESAN_TANPA_USULAN}</div>
+			{/if}
+		</div>
+	</Panel>
+
+	<Panel
+		title="Lembar Keputusan"
+		hint="Rekap dan rincian keputusan penataan ASN per wilayah. Tampilan awal mengikuti tingkat wilayah yang dipilih; pilih Tampilan untuk melihat rekap kabupaten/kota, rincian provinsi, rincian kecamatan, atau perlu verifikasi. Unduhan CSV mengikuti tampilan dan pencarian aktif."
+		cls="panel-keputusan"
+	>
+		{#snippet action()}
+			<button type="button" class="btn unduh" onclick={unduhKeputusan}>
+				<i class="bi bi-download"></i> Unduh CSV
+			</button>
+		{/snippet}
+
+		<div class="kendali-tabel">
+			<label class="kendali-mini">
+				<span>Tampilan</span>
+				<select bind:value={keputusanJenis} aria-label="Tampilan Lembar Keputusan">
+					<option value="kec">Rincian kecamatan</option>
+					<option value="kab">Rekap kabupaten/kota</option>
+					<option value="prov">Rincian Provinsi</option>
+					<option value="cek">Perlu verifikasi</option>
+				</select>
+			</label>
+			<label class="kendali-mini">
+				<span>Cari wilayah</span>
+				<input type="search" placeholder="Nama wilayah" bind:value={keputusanCari} />
+			</label>
+			<div class="paginasi">
+				<span>{angka(keputusanDaftarCari.length)} baris</span>
+				<button type="button" class="btn-ikon" disabled={keputusanHal <= 1} onclick={() => (keputusanHalaman = keputusanHal - 1)} aria-label="Sebelumnya">
+					<i class="bi bi-chevron-left"></i>
+				</button>
+				<span>{keputusanHal} / {keputusanAkhir}</span>
+				<button type="button" class="btn-ikon" disabled={keputusanHal >= keputusanAkhir} onclick={() => (keputusanHalaman = keputusanHal + 1)} aria-label="Berikutnya">
+					<i class="bi bi-chevron-right"></i>
+				</button>
+			</div>
+		</div>
+
+		<div class="tabel-layar">
+			{#if !keputusanDaftarCari.length}
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia data untuk pilihan ini.</span></div>
+			{:else}
+				<PlainTable columns={keputusanKolomTabel} rows={keputusanPotongan} />
+			{/if}
+		</div>
+		<div class="cetak-saja">
+			<div class="keterangan">
+				Tampilan: {keputusanNamaTampilan} · {angka(keputusanDaftar.length)} baris.
+			</div>
+			{#if keputusanDaftar.length}
+				<PlainTable columns={keputusanKolomTabel} rows={keputusanDaftar} />
+			{:else}
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia data untuk pilihan ini.</span></div>
 			{/if}
 		</div>
 	</Panel>

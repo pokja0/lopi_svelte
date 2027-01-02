@@ -5,19 +5,16 @@
 	import { app } from '../state.svelte';
 	import { muatGeo } from '../data';
 	import {
-		LABEL_FORMASI, LINGKUP_NAMA, angka, judul, saring, ringkas, keputusan,
+		LABEL_FORMASI, LINGKUP_NAMA, angka, judul,
 		bupTahunan, kebutuhanAsn, desaSetara, W_MIN_DESA, urutSisa, kemampuanKecamatan, pensiunKumulatif
 	} from '../engine';
 	import {
-		WARNA, WARNA_PETA, PILIHAN_TINGKAT, MODE_SIMULASI, LABEL_VERIFIKASI, unduhCsv
+		WARNA, WARNA_PETA, MODE_SIMULASI, LABEL_VERIFIKASI
 	} from '../ui';
 	import Panel from '../components/Panel.svelte';
 	import PlainTable from '../components/PlainTable.svelte';
 
 	let mode = $state('sisa');
-	let jenis = $state('kab');
-	let cari = $state('');
-	let halaman = $state(1);
 	let kodeAktif = $state(null);
 
 	let elPeta;
@@ -102,9 +99,6 @@
 		const t = app.resetToken;
 		if (t >= 0) {
 			mode = 'sisa';
-			jenis = 'kab';
-			cari = '';
-			halaman = 1;
 			kodeAktif = null;
 		}
 	});
@@ -115,8 +109,6 @@
 		if (kunci !== filterKeySebelum) {
 			filterKeySebelum = kunci;
 			kodeAktif = null;
-			cari = '';
-			halaman = 1;
 		}
 	});
 
@@ -226,6 +218,7 @@
 		const desaSetaraNilai = verifikasi ? 0 : desaSetara(sumber, app.pus, app.desa);
 		return {
 			f, sumber, bup, tahunBup, barisTahun, hitungAsn, verifikasi, kemampuan, desaSetaraNilai,
+			awal: Math.max(0, hitungAsn.minimum - sumber.asn),
 			totalBup: pensiunKumulatif(sumber, app.periode),
 			lingkupAktif: kemampuan ? kemampuan.lingkup[app.lingkup] : null,
 			sisaAktif: kemampuan ? (kemampuan.lingkup[app.lingkup]?.sisa ?? kemampuan.pasca) : null,
@@ -262,126 +255,6 @@
 		{ key: 'pasca', label: 'Kekurangan setelah pensiun', align: 'right' },
 		{ key: 'status', label: 'Status' }
 	];
-
-	function telusuri() {
-		if (!fokus) return;
-		jenis = 'kec';
-		cari = judul(fokus.kec);
-		halaman = 1;
-		setTimeout(() => document.querySelector('.kendali-tabel')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30);
-	}
-
-	const kolomProv = [
-		'Provinsi', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
-		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
-	];
-	const kolomKab = [
-		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
-		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
-	];
-	const kolomKec = [
-		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
-		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan', 'Verifikasi'
-	];
-	const kolomCek = ['Provinsi', 'Kabupaten/kota', 'Kecamatan', 'Keterangan'];
-
-	const daftar = $derived.by(() => {
-		if (!app.data || !app.model) return [];
-		const w2 = { prov: app.w.prov, kab: app.w.kab };
-		if (jenis === 'prov') {
-			const x = ringkas(saring(app.model.d, { prov: app.w.prov }), ['prov'])
-				.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
-			return keputusan(x);
-		}
-		if (jenis === 'kab') {
-			const x = ringkas(saring(app.model.d, w2), ['prov', 'kab'])
-				.sort((a, b) => (b.sisa - a.sisa) || (b.awal - a.awal));
-			return keputusan(x);
-		}
-		if (jenis === 'kec') {
-			const z = app.lok;
-			const hasilMap = new Map(app.hasil.map((r) => [r.kode, r]));
-			const x = z.map((r) => {
-				const h = hasilMap.get(r.kode);
-				return {
-					prov: r.prov, kab: r.kab, kec: r.kec, kode: r.kode, asn: r.asn, verifikasi: r.verifikasi,
-					perlu: h ? h.perlu : null,
-					pensiun: h ? h.pensiun : pensiunKumulatif(r, app.periode),
-					alih: h ? h.alih : null, masuk: h ? h.masuk : null,
-					awal: h ? h.awal : null, pasca: h ? h.pasca : null, sisa: h ? h.sisa : null
-				};
-			});
-			return keputusan(urutSisa(x));
-		}
-		return app.lok
-			.filter((r) => r.verifikasi !== '')
-			.map((r) => ({
-				Provinsi: judul(r.prov),
-				'Kabupaten/kota': judul(r.kab),
-				Kecamatan: judul(r.kec),
-				Keterangan: r.verifikasi
-			}));
-	});
-
-	const namaTampilan = $derived(
-		{ kab: 'Rekap kabupaten/kota', prov: 'Rincian Provinsi', kec: 'Rincian kecamatan', cek: 'Perlu verifikasi' }[jenis]
-	);
-
-	const daftarCari = $derived.by(() => {
-		const q = cari.trim().toLowerCase();
-		if (!q) return daftar;
-		const fields = ['Provinsi', 'Kabupaten/kota', 'Kecamatan'].filter(
-			(f) => daftar.length && f in daftar[0]
-		);
-		if (!fields.length) return daftar;
-		return daftar.filter((r) => fields.some((f) => String(r[f] ?? '').toLowerCase().includes(q)));
-	});
-
-	$effect(() => {
-		daftarCari;
-		halaman = 1;
-	});
-
-	const perHal = 10;
-	const akhir = $derived(Math.max(1, Math.ceil(daftarCari.length / perHal)));
-	const hal = $derived(Math.min(halaman, akhir));
-	const potongan = $derived(daftarCari.slice((hal - 1) * perHal, (hal - 1) * perHal + perHal));
-
-	const kolomTabel = $derived.by(() => {
-		const labels = jenis === 'prov' ? kolomProv : jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : kolomCek;
-		const numerik = new Set([
-			'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun', LABEL_FORMASI.alih,
-			LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
-		]);
-		return labels.map((l) => ({
-			key: l,
-			label: l,
-			align: numerik.has(l) ? 'right' : '',
-			get: (r) => (r[l] === undefined ? null : r[l]),
-			format: (v) => {
-				if (v === null || v === undefined || v === '') return '—';
-				return typeof v === 'number' ? angka(v) : v;
-			}
-		}));
-	});
-
-	function unduh() {
-		const kolom = [
-			...kolomTabel.map((c) => ({ key: c.key, label: c.label })),
-			{ key: 'Tahun_akhir', label: 'Tahun_akhir' },
-			{ key: 'Ambang_PUS', label: 'Ambang_PUS' },
-			{ key: 'Ambang_desa', label: 'Ambang_desa' },
-			{ key: 'Lingkup', label: 'Lingkup' }
-		];
-		const rows = daftarCari.map((r) => ({
-			...r,
-			Tahun_akhir: app.periode,
-			Ambang_PUS: app.pus,
-			Ambang_desa: app.desa,
-			Lingkup: LINGKUP_NAMA[app.lingkup]
-		}));
-		unduhCsv(`pemindahan_asn_${jenis}_${app.periode}_${app.pus}_${app.desa}_lingkup${app.lingkup}.csv`, kolom, rows);
-	}
 
 	const legendaPeta = ['0', '1', '2', '3', '≥4', LABEL_VERIFIKASI];
 </script>
@@ -457,6 +330,12 @@
 					<div class="lintasan"><span>Pensiun s.d. {app.periode}</span><strong>{angka(detail.kemampuan.pensiun_kumulatif)}</strong></div>
 					<div class="lintasan"><span>ASN tersisa setelah pensiun</span><strong>{angka(detail.kemampuan.asn_tersisa)}</strong></div>
 					<div class="lintasan"><span>{LABEL_FORMASI.perlu}</span><strong>{angka(detail.kemampuan.kebutuhan_minimum)}</strong></div>
+					<div class="lintasan"><span>{LABEL_FORMASI.awal}</span><strong>{angka(detail.awal)}</strong></div>
+					<div class="lintasan"><span>{LABEL_FORMASI.pasca}</span><strong>{angka(detail.kemampuan.pasca)}</strong></div>
+					{#if detail.lingkupAktif}
+						<div class="lintasan"><span>{LABEL_FORMASI.alih}</span><strong>{angka(detail.lingkupAktif.alih)} ASN</strong></div>
+						<div class="lintasan"><span>{LABEL_FORMASI.masuk}</span><strong>{angka(detail.lingkupAktif.masuk)} ASN</strong></div>
+					{/if}
 
 					{#if detail.kemampuan.mampu}
 						<div class="keterangan">
@@ -465,7 +344,6 @@
 						</div>
 						{#if detail.kemampuan.lebih_pasca > 0 && detail.lingkupAktif}
 							{#if detail.lingkupAktif.alih > 0}
-								<div class="lintasan"><span>{LABEL_FORMASI.alih}</span><strong>{angka(detail.lingkupAktif.alih)} ASN</strong></div>
 								{#if detail.lingkupAktif.tujuan.length}
 									<div class="keterangan">Rekomendasi tujuan penempatan: {detail.lingkupAktif.tujuan.slice(0, 6).map((t) => `${t.kecamatan} (${angka(t.jumlah)})`).join(', ')}{detail.lingkupAktif.tujuan.length > 6 ? `, +${detail.lingkupAktif.tujuan.length - 6} kecamatan lain` : ''}.</div>
 								{/if}
@@ -520,10 +398,6 @@
 						</div>
 					</details>
 				{/if}
-
-				<button type="button" class="btn tautan" onclick={telusuri}>
-					<i class="bi bi-arrow-down"></i> Tampilkan rincian di tabel
-				</button>
 			{:else}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia wilayah pada filter ini.</span></div>
 			{/if}
@@ -544,60 +418,4 @@
 			{/if}
 		</Panel>
 	</div>
-
-	<Panel
-		title="Lembar Keputusan"
-		hint="Unduhan CSV mengikuti tampilan dan pencarian aktif. Tabel memuat dasar rekomendasi penataan ASN per wilayah."
-		cls="panel-keputusan"
-	>
-		{#snippet action()}
-			<button type="button" class="btn unduh" onclick={unduh}>
-				<i class="bi bi-download"></i> Unduh CSV
-			</button>
-		{/snippet}
-
-		<div class="kendali-tabel">
-			<label class="kendali-mini">
-				<span>Tampilan</span>
-				<select bind:value={jenis} aria-label="Tampilan Lembar Keputusan">
-					<option value="kab">Rekap kabupaten/kota</option>
-					<option value="prov">Rincian Provinsi</option>
-					<option value="kec">Rincian kecamatan</option>
-					<option value="cek">Perlu verifikasi</option>
-				</select>
-			</label>
-			<label class="kendali-mini">
-				<span>Cari wilayah</span>
-				<input type="search" placeholder="Nama wilayah" bind:value={cari} />
-			</label>
-			<div class="paginasi">
-				<span>{angka(daftarCari.length)} baris</span>
-				<button type="button" class="btn-ikon" disabled={hal <= 1} onclick={() => (halaman = hal - 1)} aria-label="Sebelumnya">
-					<i class="bi bi-chevron-left"></i>
-				</button>
-				<span>{hal} / {akhir}</span>
-				<button type="button" class="btn-ikon" disabled={hal >= akhir} onclick={() => (halaman = hal + 1)} aria-label="Berikutnya">
-					<i class="bi bi-chevron-right"></i>
-				</button>
-			</div>
-		</div>
-
-		<div class="tabel-layar">
-			{#if !daftarCari.length}
-				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia data untuk pilihan ini.</span></div>
-			{:else}
-				<PlainTable columns={kolomTabel} rows={potongan} />
-			{/if}
-		</div>
-		<div class="cetak-saja">
-			<div class="keterangan">
-				Tampilan: {namaTampilan} · {angka(daftar.length)} baris.
-			</div>
-			{#if daftar.length}
-				<PlainTable columns={kolomTabel} rows={daftar} />
-			{:else}
-				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia data untuk pilihan ini.</span></div>
-			{/if}
-		</div>
-	</Panel>
 </div>
