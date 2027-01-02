@@ -1,5 +1,6 @@
 import Papa from 'papaparse';
 import { judul, type Kecamatan } from './engine';
+import { parseWaktuTempuh, type MatriksWaktu } from './waktu-tempuh';
 
 export const n = (v: string | undefined) => (v === '' || v == null ? 0 : Number(v));
 export const s = (v: string | undefined) => v ?? '';
@@ -63,6 +64,7 @@ export interface WilayahFilterRow {
 export interface DataBundle {
 	wilayah: Kecamatan[];
 	basis: Kecamatan[];
+	waktu: MatriksWaktu;
 	wilayahUrut: WilayahFilterRow[];
 	profil: any[];
 	pensiun: any[];
@@ -89,8 +91,14 @@ export const NAMA_CSV = [
 ] as const;
 
 /** Membangun seluruh DataBundle dari baris CSV mentah (dipakai klien dan server). */
-export function bangunData(raw: Record<string, Record<string, string>[]>): DataBundle {
+export function bangunData(raw: Record<string, Record<string, string>[]>, waktuTeks: string): DataBundle {
 	validasiMentah(raw);
+	const waktu = parseWaktuTempuh(waktuTeks);
+	const kodeAda = new Set(waktu.kode);
+	const kodeHilang = raw.kecamatan_1026.map((r) => s(r.kode)).filter((k) => !kodeAda.has(k));
+	if (kodeHilang.length) {
+		throw new Error(`Matriks waktu tempuh tidak memuat ${kodeHilang.length} kecamatan: ${kodeHilang.slice(0, 5).join(', ')}`);
+	}
 	const {
 		kecamatan_1026: kecR, rawan_desa: rawanR, desa_non_asn: nonR, profil_petugas: profilR,
 		pensiun_jenjang: pensiunR, mutu_desa: mutuR, sdm: sdmR, sdm_usia: usiaR,
@@ -169,7 +177,7 @@ export function bangunData(raw: Record<string, Record<string, string>[]>): DataB
 	}));
 
 	return {
-		wilayah, basis, wilayahUrut, rawan, non, profil, pensiun, mutu, sdm, sdm_usia,
+		wilayah, basis, waktu, wilayahUrut, rawan, non, profil, pensiun, mutu, sdm, sdm_usia,
 		capaian_kec, domisili, capaian, model, cpns, petaJabatan, jenjang, beban
 	};
 }

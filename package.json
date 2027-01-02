@@ -11,6 +11,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "fixture": "bun tools/buat_fixture_referensi.ts",
     "pus:desa": "bun tools/ekspor_pus_desa.ts",
+    "waktu:tempuh": "python tools/siapkan_waktu_tempuh.py",
     "data:export": "Rscript --vanilla tools/ekspor_data_svelte.R && bun tools/ekspor_pus_desa.ts && bun tools/buat_fixture_referensi.ts"
   },
   "devDependencies": {

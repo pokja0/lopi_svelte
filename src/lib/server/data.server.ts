@@ -17,6 +17,7 @@ import petaJabatan from '../../../static/data/csv/peta_jabatan_provinsi.csv?raw'
 import jenjang from '../../../static/data/csv/jenjang_jabatan.csv?raw';
 import beban from '../../../static/data/csv/beban_kb.csv?raw';
 import pusDesa from '../../../static/data/csv/pus_desa_kecamatan.csv?raw';
+import waktuTempuh from '../../../static/data/csv/waktu_tempuh.csv?raw';
 
 let cache: DataBundle | null = null;
 
@@ -41,7 +42,7 @@ export function dataServer(): DataBundle {
 			jenjang_jabatan: parseCsv(jenjang),
 			beban_kb: parseCsv(beban),
 			pus_desa_kecamatan: parseCsv(pusDesa)
-		});
+		}, waktuTempuh);
 	}
 	return cache;
 }

@@ -3,6 +3,10 @@
 // Jalankan dari akar lopi_svelte: bun tools/buat_fixture_referensi.ts
 import Papa from 'papaparse';
 import { hitung, judul, ringkas, type Kecamatan } from '../src/lib/engine';
+import { parseWaktuTempuh } from '../src/lib/waktu-tempuh';
+
+const teksWaktu = await Bun.file('static/data/csv/waktu_tempuh.csv').text();
+const waktu = parseWaktuTempuh(teksWaktu);
 
 const teks = await Bun.file('static/data/csv/kecamatan_1026.csv').text();
 const parsed = Papa.parse<Record<string, string>>(teks, { header: true, skipEmptyLines: true });
@@ -55,7 +59,7 @@ const KASUS = [
 ];
 
 const kasus = KASUS.map((k) => {
-	const m = hitung(basis, k.pus, k.desa, k.lingkup, k.tahun);
+	const m = hitung(basis, k.pus, k.desa, k.lingkup, k.tahun, waktu);
 	const r = ringkas(m.d, 'semua')[0];
 	return {
 		...k,
@@ -80,7 +84,7 @@ const namaJudul = [...new Set(wilayah.flatMap((r) => [r.prov, r.kab, r.kec]))].s
 const judulMap: Record<string, string> = {};
 for (const nama of namaJudul) judulMap[nama] = judul(nama);
 
-const acuan = hitung(basis, 1250, 3, 3, 2031);
+const acuan = hitung(basis, 1250, 3, 3, 2031, waktu);
 const fixture = {
 	meta: {
 		sumber: 'tools/buat_fixture_referensi.ts (src/lib/engine.ts)',

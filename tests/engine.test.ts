@@ -20,6 +20,7 @@ import {
 	W_MIN_DESA,
 	LABEL_FORMASI
 } from '../src/lib/engine.ts';
+import { parseWaktuTempuh } from '../src/lib/waktu-tempuh.ts';
 
 const csvText = await Bun.file('static/data/csv/kecamatan_1026.csv').text();
 const parsed = Papa.parse(csvText, { header: true, skipEmptyLines: true });
@@ -58,7 +59,10 @@ const wilayah = parsed.data.map((r) => ({
 	pus_desa: pusDesaMap.get(r.kode) ?? []
 }));
 const basis = wilayah.filter((r) => r.verifikasi === '');
+const waktu = parseWaktuTempuh(await Bun.file('static/data/csv/waktu_tempuh.csv').text());
 const fixture = JSON.parse(await Bun.file('tests/fixtures/referensi-simulasi.json').text());
+
+const hitungUji = (b, pus, desa, lingkup, tahun) => hitung(b, pus, desa, lingkup, tahun, waktu);
 
 const ringkasSatu = (d) => ringkas(d, 'semua')[0];
 
@@ -85,11 +89,28 @@ describe('data dasar', () => {
 		expect(persen(326, 1451)).toBe('22,5%');
 		expect(persen(1, 0)).toBe('—');
 	});
+	test('matriks waktu tempuh jalan lengkap dan valid', () => {
+		expect(waktu.n).toBe(1026);
+		expect(waktu.kode.length).toBe(1026);
+		expect(waktu.indeks.size).toBe(1026);
+		for (const r of basis) {
+			const i = waktu.indeks.get(r.kode);
+			expect(i).toBeDefined();
+			expect(waktu.menit[i * waktu.n + i]).toBe(0);
+		}
+		let nol = 0;
+		for (let i = 0; i < waktu.menit.length; i++) if (waktu.menit[i] === 0) nol += 1;
+		expect(nol).toBe(1026);
+	});
+	test('mesin menolak pemanggilan tanpa matriks atau kode yang tidak dikenal', () => {
+		expect(() => hitung(basis, 1250, 3, 3, 2031)).toThrow();
+		expect(() => hitung([{ ...basis[0], kode: '00.00.00' }], 1250, 3, 3, 2031, waktu)).toThrow();
+	});
 	test('fixture referensi sesuai engine model pemindahan ASN aktif', () => {
 		expect(fixture.meta?.catatan).toContain('pemindahan ASN aktif');
 		expect(fixture.kasus?.length).toBeGreaterThan(0);
 		for (const k of fixture.kasus) {
-			const m = hitung(basis, k.pus, k.desa, k.lingkup, k.tahun);
+			const m = hitungUji(basis, k.pus, k.desa, k.lingkup, k.tahun);
 			const r = ringkas(m.d, 'semua')[0];
 			expect({
 				asn: r.asn,
@@ -111,7 +132,7 @@ describe('data dasar', () => {
 
 describe('model pemindahan ASN aktif + pensiun', () => {
 	test('default 1250/3, antarprovinsi, 2031: angka utama dan invarian', () => {
-		const m = hitung(basis, 1250, 3, 3, 2031);
+		const m = hitungUji(basis, 1250, 3, 3, 2031);
 		const d = m.d;
 		const r = ringkasSatu(d);
 		expect(r.perlu).toBe(2734);
@@ -144,7 +165,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 	});
 
 	test('lingkup pemindahan: sisa, dipindahkan, kelebihan tersisa', () => {
-		const models = [0, 1, 2, 3].map((i) => hitung(basis, 1250, 3, i, 2031));
+		const models = [0, 1, 2, 3].map((i) => hitungUji(basis, 1250, 3, i, 2031));
 		const rs = models.map((m) => ringkasSatu(m.d));
 		expect(rs.map((r) => r.sisa)).toEqual([550, 401, 168, 0]);
 		expect(rs.map((r) => r.alih)).toEqual([0, 149, 382, 550]);
@@ -159,7 +180,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 	});
 
 	test('skenario pembanding 1000/5, 2031', () => {
-		const models = [0, 1, 2, 3].map((i) => hitung(basis, 1000, 5, i, 2031));
+		const models = [0, 1, 2, 3].map((i) => hitungUji(basis, 1000, 5, i, 2031));
 		const r = ringkasSatu(models[3].d);
 		expect(r.perlu).toBe(3166);
 		expect(r.awal).toBe(430);
@@ -169,13 +190,13 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 		expect(r.sisa).toBe(155);
 		expect(r.lebih_pasca).toBe(632);
 		expect(r.lebih_akhir).toBe(0);
-		expect(models[3].d.filter((x) => x.sisa > 0).length).toBe(83);
+		expect(models[3].d.filter((x) => x.sisa > 0).length).toBe(81);
 		expect(models.map((m) => ringkasSatu(m.d).sisa)).toEqual([787, 630, 455, 155]);
 		expect(models.map((m) => ringkasSatu(m.d).alih)).toEqual([0, 157, 332, 632]);
 	});
 
 	test('Sulawesi Barat dan Sulawesi Selatan menjadi provinsi pengirim neto pada default 2031', () => {
-		const m = hitung(basis, 1250, 3, 3, 2031);
+		const m = hitungUji(basis, 1250, 3, 3, 2031);
 		const prov = ringkas(m.d, 'prov');
 		const sw = prov.find((r) => r.prov === 'SULAWESI BARAT');
 		expect(sw.asn).toBe(406);
@@ -195,7 +216,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 
 	test('Pamboang: pensiun 2 pada 2027 masih mampu, 9 ASN dapat dipindahkan s.d. 2031', () => {
 		const p = basis.find((r) => r.kec === 'PAMBOANG');
-		const m27 = [0, 1, 2, 3].map((i) => hitung(basis, 1250, 3, i, 2027));
+		const m27 = [0, 1, 2, 3].map((i) => hitungUji(basis, 1250, 3, i, 2027));
 		const k27 = kemampuanKecamatan(p, 1250, 3, 2027, m27);
 		expect(k27.asn_tercatat).toBe(15);
 		expect(k27.kebutuhan_minimum).toBe(3);
@@ -206,7 +227,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 		expect(k27.status).toBe('mampu');
 		expect(k27.pasca).toBe(0);
 		expect(k27.lebih_pasca).toBe(10);
-		const m31 = [0, 1, 2, 3].map((i) => hitung(basis, 1250, 3, i, 2031));
+		const m31 = [0, 1, 2, 3].map((i) => hitungUji(basis, 1250, 3, i, 2031));
 		const row31 = m31[3].d.find((r) => r.kec === 'PAMBOANG');
 		expect(row31.pensiun).toBe(3);
 		expect(row31.aktif).toBe(12);
@@ -218,7 +239,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 
 	test('Biringkanaya 2027: 2 pensiun, tidak mampu, dapat dibantu dari kecamatan lain', () => {
 		const bir = basis.find((r) => r.kec === 'BIRINGKANAYA');
-		const m27 = [0, 1, 2, 3].map((i) => hitung(basis, 1250, 3, i, 2027));
+		const m27 = [0, 1, 2, 3].map((i) => hitungUji(basis, 1250, 3, i, 2027));
 		const k = kemampuanKecamatan(bir, 1250, 3, 2027, m27);
 		expect(k.asn_tercatat).toBe(10);
 		expect(k.kebutuhan_minimum).toBe(11);
@@ -244,7 +265,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 		const p = basis.find((r) => r.kec === 'PAMBOANG');
 		const basisSk = ubahPensiunTahun(basis, p.kode, 2027, 14);
 		const target = basisSk.find((r) => r.kode === p.kode);
-		const models = [0, 1, 2, 3].map((i) => hitung(basisSk, 1250, 3, i, 2027));
+		const models = [0, 1, 2, 3].map((i) => hitungUji(basisSk, 1250, 3, i, 2027));
 		const k = kemampuanKecamatan(target, 1250, 3, 2027, models);
 		expect(k.pensiun_tahun).toBe(14);
 		expect(k.asn_tersisa).toBe(1);
@@ -258,7 +279,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 
 	test('pensiun tahunan dan kumulatif konsisten', () => {
 		for (const th of [2027, 2028, 2029, 2030, 2031]) {
-			const m = hitung(basis, 1000, 5, 3, th);
+			const m = hitungUji(basis, 1000, 5, 3, th);
 			const bup = bupTahunan(basis, th);
 			const kol = colSumsKurang(m, null);
 			expect(kol[kol.length - 1]).toBe(m.d.reduce((s, r) => s + r.sisa, 0));
@@ -273,7 +294,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 	});
 
 	test('arus tahap dan arusKab konsisten', () => {
-		const m = hitung(basis, 1250, 3, 3, 2031);
+		const m = hitungUji(basis, 1250, 3, 3, 2031);
 		expect(m.arus.length).toBe(550);
 		for (const a of m.arus) {
 			const asal = m.d[a.asal];
@@ -284,9 +305,9 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 			if (a.tahap === 2) expect(asal.prov).toBe(tujuan.prov);
 		}
 		expect(m.arus.filter((a) => a.tahap === 3).length).toBe(168);
-		const m1 = hitung(basis, 1250, 3, 1, 2031);
+		const m1 = hitungUji(basis, 1250, 3, 1, 2031);
 		expect(m1.arus.every((a) => m1.d[a.asal].kab === m1.d[a.tujuan].kab)).toBe(true);
-		const m2 = hitung(basis, 1250, 3, 2, 2031);
+		const m2 = hitungUji(basis, 1250, 3, 2, 2031);
 		expect(m2.arus.every((a) => m2.d[a.asal].prov === m2.d[a.tujuan].prov)).toBe(true);
 		const wajo = arusKab(m, { kab: 'WAJO' });
 		expect(wajo.length).toBeGreaterThan(0);
@@ -294,7 +315,7 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 	});
 
 	test('keputusan() memakai judul kolom baru', () => {
-		const k = keputusan(ringkas(hitung(basis, 1250, 3, 3, 2031).d, ['prov', 'kab']));
+		const k = keputusan(ringkas(hitungUji(basis, 1250, 3, 3, 2031).d, ['prov', 'kab']));
 		expect(k.length).toBe(81);
 		expect(Object.keys(k[0])).toEqual([
 			'Provinsi',
@@ -311,17 +332,17 @@ describe('model pemindahan ASN aktif + pensiun', () => {
 	});
 
 	test('ambang batas bawah dan atas valid', () => {
-		const min = hitung(basis, 700, 1, 3, 2031);
-		const max = hitung(basis, 2000, 10, 3, 2031);
+		const min = hitungUji(basis, 700, 1, 3, 2031);
+		const max = hitungUji(basis, 2000, 10, 3, 2031);
 		const peta = new Map(basis.map((r) => [r.kode, r]));
 		expect(min.d.every((r) => r.perlu === kebutuhanAsn(peta.get(r.kode), 700, 1).minimum)).toBe(true);
 		expect(max.d.every((r) => r.perlu === kebutuhanAsn(peta.get(r.kode), 2000, 10).minimum)).toBe(true);
 		expect(kebutuhanAsn(basis.find((r) => r.kec === 'BIRINGKANAYA'), 1250, 3)).toEqual({ dariPus: 22, dariDesa: 4, minimum: 11, terbatas: true });
 		const talaud = basis.filter((r) => r.kab.includes('TALAUD'));
-		expect(ringkasSatu(hitung(talaud, 1250, 3, 3, 2031).d).perlu).toBe(21);
+		expect(ringkasSatu(hitungUji(talaud, 1250, 3, 3, 2031).d).perlu).toBe(21);
 		expect(desaSetara(talaud[0], 1250, 3)).toBeGreaterThanOrEqual(talaud[0].desa * W_MIN_DESA);
-		expect(() => hitung(basis, 500, 3, 3, 2031)).toThrow();
-		expect(() => hitung(basis, 1250, 3, 4, 2031)).toThrow();
-		expect(() => hitung(basis, 1250, 3, 3, 2032)).toThrow();
+		expect(() => hitungUji(basis, 500, 3, 3, 2031)).toThrow();
+		expect(() => hitungUji(basis, 1250, 3, 4, 2031)).toThrow();
+		expect(() => hitungUji(basis, 1250, 3, 3, 2032)).toThrow();
 	});
 });

@@ -14,9 +14,10 @@ Butuh [Bun](https://bun.sh) (diuji dengan Bun 1.4.4).
 bun install
 bun run dev        # pratinjau pengembangan di http://localhost:5173
 bun run build      # build Vercel (adapter-vercel, .vercel/output)
-bun test           # 34 tes: mesin simulasi + tools/validasi Tanya Data + fixture + parser CSV
+bun test           # 36 tes: mesin simulasi + tools/validasi Tanya Data + fixture + parser CSV + matriks waktu tempuh
 bun run check      # svelte-check (0 error, 0 warning)
 bun run fixture    # bangun ulang fixture referensi uji dari engine
+bun run waktu:tempuh # hitung ulang matriks waktu tempuh OSM/OSRM (butuh internet)
 ```
 
 Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` dari workspace OpenCode Go Anda. Tanpa kunci, dasbor tetap berjalan dan panel Tanya Data menampilkan pesan konfigurasi.
@@ -28,7 +29,7 @@ Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu 
 3. ASN tersisa setelah pensiun = `ASN tercatat − pensiun kumulatif`.
 4. Kecamatan sumber: ASN aktif yang dapat dipindahkan = `ASN tersisa − kebutuhan minimum` bila positif.
 5. Kecamatan tujuan: kekurangan setelah pensiun = `kebutuhan minimum − ASN tersisa` bila positif.
-6. Pemindahan dilakukan bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, jarak terdekat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data.
+6. Pemindahan dilakukan bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, perkiraan waktu tempuh jalan tercepat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data. Waktu tempuh berasal dari matriks `static/data/csv/waktu_tempuh.csv` (OSRM/OpenStreetMap profil mobil, dihitung sekali di luar dasbor) antara titik terdekat jaringan jalan dari pusat kecamatan (polylabel/centroid); 18 kecamatan kepulauan kecil yang tidak terhubung jaringan jalan OSM diurutkan setelah kecamatan terhubung dengan waktu cadangan `6.000 menit + 1,5 menit/km jarak garis lurus`. Perkiraan belum memperhitungkan lalu lintas, musim, atau jadwal feri rinci. Lihat `static/data/sumber/WAKTU_TEMPUH.md`.
 7. Sisa kekurangan = `kekurangan setelah pensiun − ASN yang dapat diterima dari kecamatan lain`. Kecamatan asal tidak turun di bawah kebutuhan minimum; penerima tidak melebihi kebutuhan minimum. Rekomendasi bersifat indikatif dan tidak mengikat; keputusan mutasi tetap mempertimbangkan kesediaan pegawai, kondisi keluarga, kesesuaian jabatan, jarak dan akses, serta ketentuan kepegawaian.
 
 Yang dapat dipindahkan adalah **ASN aktif**, bukan pegawai yang pensiun. Simulasi tidak mengubah data mentah dan hanya memakai agregat Non-PII di `static/data/`.
@@ -71,13 +72,15 @@ lopi_svelte/
 │   │   └── menus/            # Ikhtisar, Peta, Pengaman, Analisis, NonAsn
 │   └── routes/               # +layout, +page (shell, navigasi, filter, panduan), api/chat/+server.ts
 ├── static/
-│   ├── data/csv/             # 17 CSV agregat Non-PII (termasuk beban_kb.csv dan pus_desa_kecamatan.csv)
+│   ├── data/csv/             # 18 CSV agregat Non-PII (termasuk beban_kb.csv, pus_desa_kecamatan.csv, waktu_tempuh.csv)
 │   ├── data/geojson/         # batas kecamatan dan provinsi
-│   ├── data/sumber/          # dokumen sumber batas wilayah dan CPNS 2026
+│   ├── data/sumber/          # dokumen sumber batas wilayah, CPNS 2026, dan waktu tempuh OSM/OSRM
 │   ├── fonts/                # Rubik + lisensi OFL
 │   └── logo/lopi.svg
 ├── tools/ekspor_data_svelte.R # penyalin data + ekspor beban_kb (tanpa fixture model lama)
 ├── tools/ekspor_pus_desa.ts   # pembentuk pus_desa_kecamatan.csv dari master_desa.csv
+├── tools/siapkan_waktu_tempuh.py # pembentuk waktu_tempuh.csv dan titik acuan OSM/OSRM
+├── tools/data/titik_acuan.csv # titik acuan routing per kecamatan (polylabel/centroid terdekat jalan)
 ├── tools/buat_fixture_referensi.ts # penulis tests/fixtures dari engine model baru
 ├── tests/engine.test.ts      # uji model pemindahan ASN aktif + pensiun
 ├── tests/tools.test.ts       # uji tools Tanya Data + validasi payload
@@ -89,13 +92,13 @@ lopi_svelte/
 
 ## Sumber data dan angka acuan
 
-- Data petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII). PUS per desa: SIGA November 2026 (`master_desa.csv` ide-03; total 10.580 desa 6 provinsi). Layanan KB: SIGA Januari–November 2026. Peta Jabatan 2026: 203/KEP/B2/2026. CPNS 2026: SSCASN 28 Desember 2026. Batas wilayah: `cahyadsn/wilayah_boundaries` dan `ardian28/GeoJson-Indonesia-38-Provinsi` (MIT).
+- Data petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII). PUS per desa: SIGA November 2026 (`master_desa.csv` ide-03; total 10.580 desa 6 provinsi). Layanan KB: SIGA Januari–November 2026. Peta Jabatan 2026: 203/KEP/B2/2026. CPNS 2026: SSCASN 28 Desember 2026. Batas wilayah: `cahyadsn/wilayah_boundaries` dan `ardian28/GeoJson-Indonesia-38-Provinsi` (MIT). Waktu tempuh jalan: OpenStreetMap © kontributor OpenStreetMap (ODbL) melalui OSRM profil mobil, dihitung 2 Januari 2027 (`tools/siapkan_waktu_tempuh.py`); bukan panggilan API saat runtime.
 - **Hanya agregat wilayah Non-PII** yang ada di repositori ini. Data mentah SIGA/K/0 yang memuat data pribadi tidak disertakan dan tidak boleh ditambahkan.
-- `bun test` memeriksa 1.007 kecamatan dalam basis (1.026 baris wilayah, 19 kecamatan perlu verifikasi), invarian model (ASN tidak di bawah kebutuhan di sumber, penerima tidak melebihi kebutuhan, total akhir = ASN − pensiun, total dipindahkan = total diterima), angka acuan, penilaian kemampuan kecamatan, skenario, arus tahap, `bupTahunan`, `judul()`, 8 kasus fixture referensi model pemindahan ASN aktif, parser CSV, serta tools Tanya Data dan validasi payload. Seluruh **34 tes lulus**.
+- `bun test` memeriksa 1.007 kecamatan dalam basis (1.026 baris wilayah, 19 kecamatan perlu verifikasi), invarian model (ASN tidak di bawah kebutuhan di sumber, penerima tidak melebihi kebutuhan, total akhir = ASN − pensiun, total dipindahkan = total diterima), angka acuan, penilaian kemampuan kecamatan, skenario, arus tahap, `bupTahunan`, `judul()`, 8 kasus fixture referensi model pemindahan ASN aktif, parser CSV, matriks waktu tempuh, serta tools Tanya Data dan validasi payload. Seluruh **36 tes lulus**.
 - Angka acuan utama (desa setara berbobot, bobot minimum 25%):
   - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: ASN 3.747; kebutuhan 2.734; kekurangan awal 270; pensiun 736; ASN tersisa 3.011; kekurangan setelah pensiun 550; dapat dipindahkan 550; dapat diterima 550; sisa kekurangan 0; kelebihan setelah pensiun 827; kelebihan setelah pemindahan 277.
   - Sisa kekurangan menurut lingkup pada pengaturan awal: tanpa pemindahan 550; dalam kabupaten/kota 401; dalam provinsi 168; antarprovinsi 0. Jumlah dapat dipindahkan: 0; 149; 382; 550.
-  - Skenario pembanding 1.000 PUS / 5 desa, antarprovinsi, 2031: kebutuhan 3.166; kekurangan awal 430; kekurangan setelah pensiun 787; pensiun 736; dapat dipindahkan 632; sisa 155 di 83 kecamatan. Sisa menurut lingkup: 787; 630; 455; 155.
+  - Skenario pembanding 1.000 PUS / 5 desa, antarprovinsi, 2031: kebutuhan 3.166; kekurangan awal 430; kekurangan setelah pensiun 787; pensiun 736; dapat dipindahkan 632; sisa 155 di 81 kecamatan (83 dengan jarak garis lurus sebelum matriks waktu tempuh). Sisa menurut lingkup: 787; 630; 455; 155.
   - Sulawesi Barat default 2031: ASN 406; kebutuhan 211; pensiun 51; ASN tersisa 355; kekurangan setelah pensiun 7; dapat dipindahkan 151; dapat diterima 7; sisa 0. Sulawesi Barat dan Sulawesi Selatan menjadi provinsi pengirim neto.
   - Tabongo (Gorontalo): 3 ASN; pensiun 2 s.d. 2031 (1 pada 2027 termasuk tunggakan 2026, 1 pada 2030).
   - Biringkanaya 2027: 2 pensiun; ASN 10 → tersisa 8; kebutuhan minimum 11 → perlu bantuan 3 ASN; lingkup dalam kabupaten/kota belum ada pendonor, lingkup dalam provinsi/antarprovinsi menerima 3 ASN dari Tompo Bulu.
@@ -133,4 +136,4 @@ Panel Tanya Data juga menyediakan:
 - **Kontrol ukuran baca** — tombol `A−`/`A+` (tiga tingkat: normal, besar, sangat besar) dan tombol **perbesar panel** untuk membaca lebih lega; pilihan disimpan di `localStorage`.
 - **Indikator berpikir** — status “Sedang berpikir…”, status tool yang berjalan, dan penghitung detik selama menunggu jawaban.
 
-Untuk pengembangan lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` (file `.env` sudah di-ignore). Uji otomatis: `bun test` (34 tes).
+Untuk pengembangan lokal, salin `.env.example` menjadi `.env` lalu isi `OPENCODE_API_KEY` (file `.env` sudah di-ignore). Uji otomatis: `bun test` (36 tes).

@@ -47,7 +47,7 @@ describe('tool hitung_simulasi', () => {
 		expect(r.ringkasan.kekurangan_setelah_pensiun).toBe(787);
 		expect(r.ringkasan.dipindahkan_ke_kecamatan_lain).toBe(632);
 		expect(r.ringkasan.sisa_kekurangan).toBe(155);
-		expect(r.ringkasan.kecamatan_masih_kekurangan).toBe(83);
+		expect(r.ringkasan.kecamatan_masih_kekurangan).toBe(81);
 		expect(r.ringkasan.kekurangan_awal).toBe(430);
 		expect(r.sisa_menurut_lingkup.map((x) => x.sisa_kekurangan)).toEqual([787, 630, 455, 155]);
 	});

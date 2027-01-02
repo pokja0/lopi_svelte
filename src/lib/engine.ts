@@ -3,6 +3,8 @@
 // memperhitungkan pensiun sampai tahun terpilih ke kecamatan yang kekurangan.
 // Semua fungsi deterministik dan tidak bergantung pada browser.
 
+import type { MatriksWaktu } from './waktu-tempuh';
+
 export const RENTANG_PUS: readonly [number, number] = [700, 2000];
 export const RENTANG_DESA: readonly [number, number] = [1, 10];
 /** Bobot minimum satu desa pada perhitungan desa setara berbobot (25%). */
@@ -205,24 +207,28 @@ interface Konteks {
 	pusArr: number[];
 	kab: Int32Array;
 	prov: Int32Array;
-	lon: number[];
-	lat: number[];
-	cosLat: Float64Array;
+	waktu: MatriksWaktu;
+	barisWaktu: Int32Array;
+	kolomWaktu: Int32Array;
 }
 
-function siapkanKonteks(basis: Kecamatan[], pus: number, desa: number): Konteks {
+function siapkanKonteks(basis: Kecamatan[], pus: number, desa: number, waktu: MatriksWaktu): Konteks {
 	const n = basis.length;
 	const kb = basis.map((r) => kebutuhanAsn(r, pus, desa));
 	const butuh = kb.map((k) => k.minimum);
 	const prioritas = kb.map((k) => k.terbatas);
 	const pusArr = basis.map((r) => r.pus);
-	const lon = basis.map((r) => r.lon);
-	const lat = basis.map((r) => r.lat);
 	const kabIdMap = new Map<string, number>();
 	const provIdMap = new Map<string, number>();
 	const kab = new Int32Array(n);
 	const prov = new Int32Array(n);
+	const barisWaktu = new Int32Array(n);
+	const kolomWaktu = new Int32Array(n);
 	for (let i = 0; i < n; i++) {
+		const idx = waktu.indeks.get(basis[i].kode);
+		if (idx === undefined) throw new Error(`Kode kecamatan tidak ada pada matriks waktu tempuh: ${basis[i].kode}`);
+		barisWaktu[i] = idx;
+		kolomWaktu[i] = idx;
 		const kk = `${basis[i].prov}\u0000${basis[i].kab}`;
 		let id = kabIdMap.get(kk);
 		if (id === undefined) {
@@ -238,13 +244,13 @@ function siapkanKonteks(basis: Kecamatan[], pus: number, desa: number): Konteks 
 		}
 		prov[i] = pid;
 	}
-	const cosLat = new Float64Array(n);
-	for (let i = 0; i < n; i++) cosLat[i] = Math.cos((lat[i] * Math.PI) / 180);
-	return { n, kb, butuh, prioritas, pusArr, kab, prov, lon, lat, cosLat };
+	return { n, kb, butuh, prioritas, pusArr, kab, prov, waktu, barisWaktu, kolomWaktu };
 }
 
 function satuHorizon(basis: Kecamatan[], ctx: Konteks, lingkup: number, tahun: number): { d: HasilRow[]; arus: Arus[] } {
-	const { n, kb, butuh, prioritas, pusArr, kab, prov, lon, lat, cosLat } = ctx;
+	const { n, kb, butuh, prioritas, pusArr, kab, prov, waktu, barisWaktu, kolomWaktu } = ctx;
+	const nWaktu = waktu.n;
+	const menitWaktu = waktu.menit;
 	const bup = new Float64Array(n);
 	const aktif = new Float64Array(n);
 	const pasca = new Int32Array(n);
@@ -269,13 +275,11 @@ function satuHorizon(basis: Kecamatan[], ctx: Konteks, lingkup: number, tahun: n
 		for (let s = 0; s < n; s++) {
 			let persediaan = sisaDonor[s];
 			if (persediaan <= 0) continue;
-			const dxBase = cosLat[s];
-			const lonS = lon[s];
-			const latS = lat[s];
+			const barisS = barisWaktu[s] * nWaktu;
 			while (persediaan > 0) {
 				let terbaik = -1;
 				let terPrioritas = 0;
-				let terJarak = Infinity;
+				let terWaktu = Infinity;
 				let terRasio = -Infinity;
 				let terPus = -Infinity;
 				for (let k = 0; k < n; k++) {
@@ -283,9 +287,7 @@ function satuHorizon(basis: Kecamatan[], ctx: Konteks, lingkup: number, tahun: n
 					if (j === 1 && kab[k] !== kab[s]) continue;
 					if (j === 2 && prov[k] !== prov[s]) continue;
 					const pri = prioritas[k] ? 1 : 0;
-					const dx = (lon[k] - lonS) * dxBase;
-					const dy = lat[k] - latS;
-					const jarak = Math.sqrt(dx * dx + dy * dy);
+					const waktuTempuh = menitWaktu[barisS + kolomWaktu[k]];
 					const rasio = butuh[k] / Math.max(stok[k], 0.5);
 					const p = pusArr[k];
 					let lebihBaik = false;
@@ -293,8 +295,8 @@ function satuHorizon(basis: Kecamatan[], ctx: Konteks, lingkup: number, tahun: n
 						lebihBaik = true;
 					} else if (pri !== terPrioritas) {
 						lebihBaik = pri > terPrioritas;
-					} else if (jarak !== terJarak) {
-						lebihBaik = jarak < terJarak;
+					} else if (waktuTempuh !== terWaktu) {
+						lebihBaik = waktuTempuh < terWaktu;
 					} else if (rasio !== terRasio) {
 						lebihBaik = rasio > terRasio;
 					} else if (p !== terPus) {
@@ -305,7 +307,7 @@ function satuHorizon(basis: Kecamatan[], ctx: Konteks, lingkup: number, tahun: n
 					if (lebihBaik) {
 						terbaik = k;
 						terPrioritas = pri;
-						terJarak = jarak;
+						terWaktu = waktuTempuh;
 						terRasio = rasio;
 						terPus = p;
 					}
@@ -355,13 +357,21 @@ function satuHorizon(basis: Kecamatan[], ctx: Konteks, lingkup: number, tahun: n
 	return { d, arus };
 }
 
-export function hitung(basis: Kecamatan[], pus: number, desa: number, lingkup: number, tahun: number): Model {
+export function hitung(
+	basis: Kecamatan[],
+	pus: number,
+	desa: number,
+	lingkup: number,
+	tahun: number,
+	waktu: MatriksWaktu
+): Model {
 	if (pus < RENTANG_PUS[0] || pus > RENTANG_PUS[1]) throw new Error(`PUS di luar rentang: ${pus}`);
 	if (desa < RENTANG_DESA[0] || desa > RENTANG_DESA[1]) throw new Error(`Desa di luar rentang: ${desa}`);
 	if (![0, 1, 2, 3].includes(lingkup)) throw new Error(`Lingkup tidak valid: ${lingkup}`);
 	if (tahun < 2027 || tahun > 2031 || !Number.isInteger(tahun)) throw new Error(`Tahun tidak valid: ${tahun}`);
+	if (!waktu) throw new Error('Matriks waktu tempuh belum dimuat');
 
-	const ctx = siapkanKonteks(basis, pus, desa);
+	const ctx = siapkanKonteks(basis, pus, desa, waktu);
 	const th: number[] = [];
 	for (let t = 2027; t <= tahun; t++) th.push(t);
 	const kolomTahun = th.length + 1;

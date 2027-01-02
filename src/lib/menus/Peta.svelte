@@ -505,15 +505,17 @@
 					{/if}
 
 					<details class="rincian-lipat">
-						<summary>Dasar perhitungan kebutuhan minimum</summary>
+						<summary>Cara menghitung kebutuhan minimum</summary>
 						<div class="isi-rincian">
-							<div class="lintasan"><span>Kebutuhan menurut PUS</span><strong>{angka(detail.sumber.pus)} ÷ {angka(app.pus)} = {angka(detail.sumber.pus / app.pus, 2)} → {angka(detail.hitungAsn.dariPus)} ASN</strong></div>
-							<div class="lintasan"><span>Kebutuhan menurut desa setara</span><strong>{angka(detail.desaSetaraNilai, 2)} ÷ {angka(app.desa)} = {angka(detail.desaSetaraNilai / app.desa, 2)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
-							<div class="lintasan"><span>Nilai tertinggi</span><strong>max(1; {angka(detail.hitungAsn.dariPus)}; {angka(detail.hitungAsn.dariDesa)}) = {angka(Math.max(1, detail.hitungAsn.dariPus, detail.hitungAsn.dariDesa))} ASN</strong></div>
-							<div class="lintasan"><span>Batas kapasitas desa/kelurahan</span><strong>min({angka(detail.sumber.desa)}; {angka(Math.max(1, detail.hitungAsn.dariPus, detail.hitungAsn.dariDesa))}) = {angka(detail.hitungAsn.minimum)} ASN</strong></div>
-							<div class="keterangan">Desa setara {angka(detail.desaSetaraNilai, 2)} adalah jumlah bobot dari {angka(detail.sumber.desa)} desa/kelurahan. Bobot tiap desa = PUS desa ÷ ({angka(app.pus)} ÷ {angka(app.desa)}) = PUS desa ÷ {angka(app.pus / app.desa, 0)}, dibatasi minimal {Math.round(W_MIN_DESA * 100)}% dan maksimal 100%.</div>
+							<div class="lintasan"><span>Dari jumlah PUS</span><strong>{angka(detail.sumber.pus)} ÷ {angka(app.pus)} = {angka(detail.sumber.pus / app.pus, 2)} → {angka(detail.hitungAsn.dariPus)} ASN</strong></div>
+							<div class="lintasan"><span>Dari jumlah desa (dibobot PUS)</span><strong>{angka(detail.desaSetaraNilai, 2)} ÷ {angka(app.desa)} = {angka(detail.desaSetaraNilai / app.desa, 2)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
+							<div class="lintasan"><span>Dipakai angka terbesar</span><strong>{angka(Math.max(1, detail.hitungAsn.dariPus, detail.hitungAsn.dariDesa))} ASN</strong></div>
+							<div class="lintasan"><span>Kebutuhan minimum</span><strong>{angka(detail.hitungAsn.minimum)} ASN</strong></div>
+							<div class="keterangan">
+								Kebutuhan minimum <strong>{angka(detail.hitungAsn.minimum)} ASN</strong>. Angka {angka(detail.desaSetaraNilai, 2)} adalah jumlah {angka(detail.sumber.desa)} desa/kelurahan setelah dibobot jumlah PUS-nya: desa dengan PUS sedikit dihitung minimal {Math.round(W_MIN_DESA * 100)}% dari satu desa, desa dengan PUS banyak dihitung maksimal satu desa penuh (acuan {angka(app.pus / app.desa, 0)} PUS per desa).
+							</div>
 							{#if detail.hitungAsn.terbatas}
-								<div class="keterangan"><i class="bi bi-info-circle"></i>Prioritas kapasitas PUS: kebutuhan menurut PUS ({angka(detail.hitungAsn.dariPus)}) melebihi jumlah desa/kelurahan ({angka(detail.sumber.desa)}), sehingga satu desa/kelurahan maksimal dihitung satu ASN dan kebutuhan minimum dibatasi menjadi {angka(detail.hitungAsn.minimum)} ASN.</div>
+								<div class="keterangan"><i class="bi bi-info-circle"></i>Kebutuhan dari PUS ({angka(detail.hitungAsn.dariPus)} ASN) melebihi jumlah desa/kelurahan ({angka(detail.sumber.desa)}), sehingga kebutuhan dibatasi menjadi {angka(detail.hitungAsn.minimum)} ASN (paling banyak satu ASN per desa/kelurahan).</div>
 							{/if}
 						</div>
 					</details>

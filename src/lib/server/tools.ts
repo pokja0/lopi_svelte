@@ -17,7 +17,7 @@ function simulasi(data: DataBundle, pus: number, desa: number, tahun: number): M
 		simCache.set(key, ada);
 		return ada;
 	}
-	const m = [0, 1, 2, 3].map((i) => hitung(data.basis, pus, desa, i, tahun));
+	const m = [0, 1, 2, 3].map((i) => hitung(data.basis, pus, desa, i, tahun, data.waktu));
 	while (simCache.size >= SIM_CACHE_MAX) {
 		const tertua = simCache.keys().next().value;
 		if (tertua === undefined) break;
@@ -252,7 +252,7 @@ export function rincianKecamatan(args: any = {}) {
 			dari_pus: kb.dariPus, dari_desa: kb.dariDesa, desa_setara: bulat(ds, 2),
 			bobot_min_desa: W_MIN_DESA, minimum: kb.minimum,
 			prioritas_kapasitas: kb.terbatas,
-			penjelasan: `Kebutuhan menurut PUS: ceil(${sumber.pus}/${p.pus})=${kb.dariPus} ASN. Kebutuhan menurut desa setara: ${bulat(ds, 2)} ÷ ${p.desa}=${kb.dariDesa} ASN (desa setara = jumlah bobot ${sumber.desa} desa/kelurahan; bobot tiap desa = PUS desa ÷ (${p.pus} ÷ ${p.desa}), minimal ${Math.round(W_MIN_DESA * 100)}%). Nilai tertinggi: max(1, ${kb.dariPus}, ${kb.dariDesa})=${Math.max(1, kb.dariPus, kb.dariDesa)} ASN. Batas kapasitas desa/kelurahan: min(${sumber.desa}, ${Math.max(1, kb.dariPus, kb.dariDesa)})=${kb.minimum} ASN.`
+			penjelasan: `Kebutuhan minimum ${kb.minimum} ASN. Dari jumlah PUS: ${sumber.pus} ÷ ${p.pus} = ${bulat(sumber.pus / p.pus, 2)} → ${kb.dariPus} ASN. Dari jumlah desa (dibobot PUS): ${bulat(ds, 2)} ÷ ${p.desa} = ${bulat(ds / p.desa, 2)} → ${kb.dariDesa} ASN; angka ${bulat(ds, 2)} adalah jumlah ${sumber.desa} desa/kelurahan setelah dibobot PUS-nya (minimal ${Math.round(W_MIN_DESA * 100)}% dan maksimal 100% per desa; acuan ${bulat(p.pus / p.desa, 0)} PUS per desa). Dipakai angka terbesar: ${Math.max(1, kb.dariPus, kb.dariDesa)} ASN. Dibatasi jumlah desa/kelurahan (paling banyak satu ASN per desa): ${kb.minimum} ASN.${kb.terbatas ? ` Karena kebutuhan dari PUS (${kb.dariPus} ASN) melebihi jumlah desa/kelurahan (${sumber.desa}), kebutuhan dibatasi menjadi ${kb.minimum} ASN.` : ''}`
 		},
 		simulasi: {
 			kebutuhan_minimum: row.perlu,
@@ -317,7 +317,7 @@ export function cekKemampuanKecamatan(args: any = {}) {
 	}
 	const models = skenario === null
 		? simulasi(data, p.pus, p.desa, p.tahun)
-		: [0, 1, 2, 3].map((i) => hitung(basis, p.pus, p.desa, i, p.tahun));
+		: [0, 1, 2, 3].map((i) => hitung(basis, p.pus, p.desa, i, p.tahun, data.waktu));
 	const k = kemampuanKecamatan(target, p.pus, p.desa, p.tahun, models);
 	const ringkasLingkup = (l: (typeof k.lingkup)[number]) => ({
 		lingkup: l.lingkup,

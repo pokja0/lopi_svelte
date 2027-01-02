@@ -55,7 +55,7 @@ class AppState {
 	semua = $derived.by((): Model[] | null => {
 		if (!this.data) return null;
 		const basis = this.data.basis;
-		return [0, 1, 2, 3].map((i) => hitung(basis, this.pus, this.desa, i, this.periode));
+		return [0, 1, 2, 3].map((i) => hitung(basis, this.pus, this.desa, i, this.periode, this.data!.waktu));
 	});
 
 	model = $derived.by((): Model | null => (this.semua ? this.semua[this.lingkup] : null));

@@ -1161,7 +1161,7 @@
         "sisa": 401,
         "lebih_pasca": 827,
         "lebih_akhir": 678,
-        "kecamatan_sisa_pos": 204
+        "kecamatan_sisa_pos": 203
       }
     },
     {
@@ -1182,7 +1182,7 @@
         "sisa": 168,
         "lebih_pasca": 827,
         "lebih_akhir": 445,
-        "kecamatan_sisa_pos": 108
+        "kecamatan_sisa_pos": 109
       }
     },
     {
@@ -1224,7 +1224,7 @@
         "sisa": 155,
         "lebih_pasca": 632,
         "lebih_akhir": 0,
-        "kecamatan_sisa_pos": 83
+        "kecamatan_sisa_pos": 81
       }
     },
     {
@@ -1266,7 +1266,7 @@
         "sisa": 771,
         "lebih_pasca": 433,
         "lebih_akhir": 0,
-        "kecamatan_sisa_pos": 339
+        "kecamatan_sisa_pos": 328
       }
     }
   ]

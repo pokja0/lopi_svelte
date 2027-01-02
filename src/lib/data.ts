@@ -3,17 +3,24 @@ import { parseCsv, bangunData, NAMA_CSV, type DataBundle } from './data-core';
 
 export * from './data-core';
 
-async function muatCsv(nama: string): Promise<Record<string, string>[]> {
+async function muatTeks(nama: string): Promise<string> {
 	const res = await fetch(asset(`data/csv/${nama}` as never));
 	if (!res.ok) throw new Error(`Gagal memuat data/csv/${nama} (${res.status})`);
-	return parseCsv(await res.text());
+	return res.text();
+}
+
+async function muatCsv(nama: string): Promise<Record<string, string>[]> {
+	return parseCsv(await muatTeks(nama));
 }
 
 export async function muatData(): Promise<DataBundle> {
-	const daftar = await Promise.all(NAMA_CSV.map((nama) => muatCsv(`${nama}.csv`)));
+	const [daftar, waktuTeks] = await Promise.all([
+		Promise.all(NAMA_CSV.map((nama) => muatCsv(`${nama}.csv`))),
+		muatTeks('waktu_tempuh.csv')
+	]);
 	const raw: Record<string, Record<string, string>[]> = {};
 	NAMA_CSV.forEach((nama, i) => (raw[nama] = daftar[i]));
-	return bangunData(raw);
+	return bangunData(raw, waktuTeks);
 }
 
 let geoCache: Promise<{ kec: any; prov: any }> | null = null;
