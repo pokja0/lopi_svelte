@@ -166,7 +166,7 @@ i.bi { line-height: 1; }
 	margin: 0 0 7px; color: var(--deep); line-height: 1.18;
 }
 #cakupan {
-	display: flex; align-items: center; flex-wrap: wrap; row-gap: 6px;
+	display: none; align-items: center; flex-wrap: wrap; row-gap: 6px;
 	font-size: 14px; color: var(--muted);
 }
 #cakupan span { display: inline-flex; align-items: center; gap: 6px; }
@@ -1087,7 +1087,7 @@ i.bi { line-height: 1; }
 		align-items: flex-end;
 	}
 	body:not(.cetak-chat) .heading h1 { font-size: 18pt; margin: 0 0 2px; letter-spacing: -0.3px; }
-	body:not(.cetak-chat) #cakupan { font-size: 8.2pt; row-gap: 2px; }
+	body:not(.cetak-chat) #cakupan { display: flex !important; font-size: 8.2pt; row-gap: 2px; }
 	body:not(.cetak-chat) #cakupan span + span::before { margin: 0 4px 0 8px; height: 10px; }
 
 	body:not(.cetak-chat) .menu-pane { display: block !important; }
