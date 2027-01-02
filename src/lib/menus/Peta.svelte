@@ -444,7 +444,7 @@
 							{#if detail.lingkupAktif.alih > 0}
 								<div class="lintasan"><span>{LABEL_FORMASI.alih}</span><strong>{angka(detail.lingkupAktif.alih)} ASN</strong></div>
 								{#if detail.lingkupAktif.tujuan.length}
-									<div class="keterangan">Kemungkinan tujuan penempatan: {detail.lingkupAktif.tujuan.slice(0, 6).map((t) => `${t.kecamatan} (${angka(t.jumlah)})`).join(', ')}{detail.lingkupAktif.tujuan.length > 6 ? `, +${detail.lingkupAktif.tujuan.length - 6} kecamatan lain` : ''}. Rekomendasi ini memerlukan kesediaan pegawai dan persetujuan pejabat berwenang.</div>
+									<div class="keterangan">Kemungkinan tujuan penempatan: {detail.lingkupAktif.tujuan.slice(0, 6).map((t) => `${t.kecamatan} (${angka(t.jumlah)})`).join(', ')}{detail.lingkupAktif.tujuan.length > 6 ? `, +${detail.lingkupAktif.tujuan.length - 6} kecamatan lain` : ''}.</div>
 								{/if}
 							{:else}
 								<div class="keterangan">Pada lingkup {LINGKUP_NAMA[app.lingkup]}, belum tersedia kecamatan tujuan yang dapat dijangkau untuk penempatan ASN.</div>
@@ -461,7 +461,7 @@
 							{/if}
 						</div>
 						<h3>Kemungkinan dukungan ASN dari kecamatan lain</h3>
-						<div class="keterangan">Setiap lingkup dihitung tersendiri dan tidak dijumlahkan; dukungan bersifat indikatif dan memerlukan persetujuan serta kesediaan pegawai.</div>
+						<div class="keterangan">Setiap lingkup dihitung tersendiri dan tidak dijumlahkan.</div>
 						{#each detail.kemampuan.lingkup as l}
 							{#if l.lingkup > 0}
 								<div class="lintasan">

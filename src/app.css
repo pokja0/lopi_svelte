@@ -449,13 +449,6 @@ i.bi { line-height: 1; }
 .keputusan-tiga .k-label { font-size: 14px; }
 .keputusan-tiga .k-sub { font-size: 13px; }
 
-.catatan-rekomendasi {
-	display: flex; align-items: flex-start; gap: 8px;
-	margin: 0 0 var(--gap); padding: 10px 13px; border-radius: 11px; border: 1px solid var(--line);
-	background: var(--paper); color: var(--muted); font-size: 13px; line-height: 1.5;
-}
-.catatan-rekomendasi i { color: var(--brand); flex: none; margin-top: 2px; }
-
 /* ============ Legenda, keterangan, detail ============ */
 .legenda {
 	display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
@@ -1113,10 +1106,6 @@ i.bi { line-height: 1; }
 	body:not(.cetak-chat) .legenda { font-size: 7.5pt; gap: 3px 12px; min-height: 0; }
 	body:not(.cetak-chat) .legenda i { width: 8px; height: 8px; }
 	body:not(.cetak-chat) .chart-kosong { min-height: 70px !important; font-size: 9pt; padding: 8px; }
-	body:not(.cetak-chat) .catatan-rekomendasi {
-		padding: 4px 8px !important; margin: 0 0 8px !important; font-size: 7.5pt; line-height: 1.35;
-		border-radius: 6px !important; break-inside: avoid;
-	}
 
 	/* Kartu keputusan: kartu utama ringkas + 3 KPI sebaris */
 	body:not(.cetak-chat) .keputusan-utama { display: block !important; }

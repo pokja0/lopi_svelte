@@ -328,11 +328,6 @@
 			{/if}
 		</div>
 
-		<div class="catatan-rekomendasi" role="note">
-			<i class="bi bi-info-circle"></i>
-			<span>Rekomendasi bersifat indikatif dan tidak mengikat. Keputusan mutasi kepegawaian tetap mempertimbangkan kesediaan pegawai, kondisi keluarga (terutama pegawai yang sudah berkeluarga), kesesuaian jabatan, jarak dan akses, serta ketentuan kepegawaian yang berlaku.</span>
-		</div>
-
 		{#if app.data}
 			{#if app.menu === 'utama'}
 				<Ikhtisar />
@@ -348,7 +343,7 @@
 		{/if}
 		<div class="cetak-kaki-laporan">
 			<span><strong>LOPI PKB</strong> · {app.menuAktif.label} · Dicetak {tanggalCetak}</span>
-			<span>Sumber: SIGA K/0 23 Desember 2026; TAPIS Juni 2026; SSCASN 28 Desember 2026; Peta Jabatan 203/KEP/B2/2026; batas wilayah MIT. Rekomendasi bersifat indikatif dan tidak mengikat; keputusan mutasi mempertimbangkan kesediaan pegawai, kondisi keluarga, kesesuaian jabatan, dan ketentuan kepegawaian. Verifikasi angka penting melalui SIASN.</span>
+			<span>Sumber: SIGA K/0 23 Desember 2026; TAPIS Juni 2026; SSCASN 28 Desember 2026; Peta Jabatan 203/KEP/B2/2026; batas wilayah MIT. Verifikasi angka penting melalui SIASN.</span>
 		</div>
 </main>
 
@@ -374,7 +369,7 @@
 			<p><strong>Tanpa pemindahan</strong> berarti tidak ada ASN yang dapat dipindahkan; sisa kekurangan sama dengan kekurangan setelah pensiun. Lingkup lain menguji pemindahan ASN aktif dari kecamatan berlebih ke kecamatan kekurangan secara bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, jarak terdekat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data.</p>
 			<h4>4. Parameter kebutuhan minimum dan batas data</h4>
 			<p>Gunakan tombol Atur Simulasi untuk menetapkan ambang pasangan usia subur (PUS) dan desa/kelurahan per ASN. Kebutuhan minimum adalah nilai terbesar dari jumlah PUS dibagi ambang PUS, jumlah desa/kelurahan dibagi ambang desa, dan satu ASN, dibulatkan ke atas, lalu dibatasi jumlah desa/kelurahan. Kecamatan diprioritaskan jika kebutuhan menurut PUS melebihi jumlah desa/kelurahan.</p>
-			<p>Pada data petugas SIGA (K/0), label PNS mencakup PPPK. Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP. BUP Ahli Madya 60 tahun, Ahli Utama 65 tahun, dan jenjang lain 58 tahun. Tahun 2027 mencakup 146 catatan BUP hingga 2026 yang perlu verifikasi melalui SIASN, termasuk status dan jenjang. Sebanyak 19 kecamatan perlu verifikasi dikeluarkan dari simulasi. Data Non-ASN tidak mengurangi kebutuhan formasi ASN. Tanda — berarti data atau hasil tidak tersedia. Rekomendasi bersifat indikatif dan tidak mengikat; rekomendasi akhir perlu mempertimbangkan kesediaan pegawai, kondisi keluarga (terutama pegawai yang sudah berkeluarga), kesesuaian jabatan, jarak dan akses, serta hasil verifikasi SIASN dan ketentuan kepegawaian yang berlaku.</p>
+			<p>Pada data petugas SIGA (K/0), label PNS mencakup PPPK. Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP. BUP Ahli Madya 60 tahun, Ahli Utama 65 tahun, dan jenjang lain 58 tahun. Tahun 2027 mencakup 146 catatan BUP hingga 2026 yang perlu verifikasi melalui SIASN, termasuk status dan jenjang. Sebanyak 19 kecamatan perlu verifikasi dikeluarkan dari simulasi. Data Non-ASN tidak mengurangi kebutuhan formasi ASN. Tanda — berarti data atau hasil tidak tersedia.</p>
 			<h4>5. Sumber data dan batas interpretasi</h4>
 			<ul>
 				<li><strong>Petugas, pensiun, dan layanan:</strong> SIGA K/0 23 Desember 2026; layanan KB Januari–November 2026. <strong>Desa dan PUS:</strong> TAPIS Juni 2026 dan PUS November 2026.</li>

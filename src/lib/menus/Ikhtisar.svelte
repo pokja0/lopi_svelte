@@ -499,7 +499,7 @@
 			<div class="keputusan-pendukung">
 				<div class="kumpulan keputusan-tiga">
 					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="dasar pertimbangan pemindahan" icon="bi-people" tone="biru" hint="Kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum pemindahan ASN." />
-					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="sesuai lingkup pemindahan" icon="bi-arrow-left-right" tone="emas" hint="Rekomendasi penempatan ASN aktif yang dapat dipindahkan dari kecamatan yang setelah dikurangi pensiun masih berlebih ke kecamatan yang kekurangan sesuai lingkup terpilih; pelaksanaannya memerlukan kesediaan pegawai dan persetujuan pejabat berwenang." />
+					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="sesuai lingkup pemindahan" icon="bi-arrow-left-right" tone="emas" hint="Rekomendasi penempatan ASN aktif yang dapat dipindahkan dari kecamatan yang setelah dikurangi pensiun masih berlebih ke kecamatan yang kekurangan sesuai lingkup terpilih." />
 					<Kpi label={LABEL_TERATASI} value={persen(ring.pasca - ring.sisa, ring.pasca)} sub="dari kekurangan setelah pensiun" icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang dapat diterima dari kecamatan lain; — bila kekurangan setelah pensiun nol." />
 				</div>
 			</div>

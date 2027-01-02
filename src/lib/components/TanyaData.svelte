@@ -435,9 +435,9 @@
 				</button>
 			{/if}
 		</form>
-		<div class="tanya-kaki">Rekomendasi bersifat indikatif dan tidak mengikat; verifikasi angka di dasbor dan pertimbangkan kesediaan pegawai serta kondisi keluarga. Jangan masukkan data pribadi.</div>
+		<div class="tanya-kaki">Jawaban AI dapat keliru; verifikasi angka penting di dasbor. Jangan masukkan data pribadi.</div>
 		<div class="cetak-kaki">
-			Dibuat dengan dasbor LOPI PKB — Tanya Data · Data agregat Non-PII · Rekomendasi bersifat indikatif dan tidak mengikat; verifikasi angka di dasbor serta pertimbangkan kesediaan pegawai dan kondisi keluarga.
+			Dibuat dengan dasbor LOPI PKB — Tanya Data · Data agregat Non-PII · Jawaban AI dapat keliru; verifikasi angka penting di dasbor.
 		</div>
 	</div>
 {/if}
