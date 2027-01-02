@@ -487,12 +487,12 @@
 			<div class="keputusan-inti tone-jingga">
 				<div class="keputusan-eyebrow">Rekomendasi · {LINGKUP_NAMA[app.lingkup]}</div>
 				<div class="keputusan-label">{LABEL_FORMASI.sisa}</div>
-				<div class="keputusan-nilai">{angka(ring.sisa)}</div>
+				<div class="keputusan-nilai {ring.sisa === 0 ? 'nilai-terpenuhi' : ''}">{ring.sisa === 0 ? 'Terpenuhi' : angka(ring.sisa)}</div>
 				<div class="keputusan-sub">
 					{#if ring.sisa > 0}
 						{angka(ring.nSisa)} kecamatan memerlukan pemenuhan ASN pada lingkup ini
 					{:else}
-						Kebutuhan minimum ASN pada cakupan ini telah terpenuhi
+						Tidak ada kecamatan yang masih kekurangan setelah rekomendasi penempatan ASN
 					{/if}
 				</div>
 			</div>

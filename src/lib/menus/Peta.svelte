@@ -447,8 +447,9 @@
 						{#if detail.kemampuan.mampu}
 							<strong style="color:var(--hijau)">Kelebihan {angka(detail.kemampuan.lebih_pasca)} ASN</strong>
 						{:else}
-							<strong style={detail.lingkupAktif && detail.lingkupAktif.sisa === 0 ? 'color:var(--hijau)' : 'color:var(--jingga)'}>
-								Sisa kekurangan {angka(detail.lingkupAktif ? detail.lingkupAktif.sisa : detail.kemampuan.pasca)} ASN
+							{@const sisaAktif = detail.lingkupAktif ? detail.lingkupAktif.sisa : detail.kemampuan.pasca}
+							<strong style={sisaAktif === 0 ? 'color:var(--hijau)' : 'color:var(--jingga)'}>
+								{sisaAktif === 0 ? 'Tidak ada sisa kekurangan' : `Sisa kekurangan ${angka(sisaAktif)} ASN`}
 							</strong>
 						{/if}
 					</div>
@@ -487,7 +488,7 @@
 						{#each ringkasanLingkup as g}
 							<div class="lintasan">
 								<span>{g.label}</span>
-								<strong>{g.masuk > 0 ? `${angka(g.masuk)} ASN dapat diterima · sisa kekurangan ${angka(g.sisa)}` : `Belum tersedia · sisa kekurangan ${angka(g.sisa)}`}</strong>
+								<strong>{g.masuk > 0 ? `${angka(g.masuk)} ASN dapat diterima · ${g.sisa === 0 ? 'kebutuhan terpenuhi' : `sisa kekurangan ${angka(g.sisa)}`}` : `Belum tersedia · sisa kekurangan ${angka(g.sisa)}`}</strong>
 							</div>
 						{/each}
 						{#if detail.lingkupAktif?.pendonor?.length}

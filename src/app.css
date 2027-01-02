@@ -441,6 +441,7 @@ i.bi { line-height: 1; }
 	font-size: clamp(52px, 4.8vw, 78px); font-weight: 680; letter-spacing: -2.6px;
 	line-height: 1; color: var(--deep); margin: 6px 0 8px;
 }
+.keputusan-nilai.nilai-terpenuhi { font-size: clamp(36px, 3.2vw, 52px); letter-spacing: -1.4px; line-height: 1.08; }
 .keputusan-sub { font-size: 15px; color: var(--muted); }
 .keputusan-pendukung { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .kumpulan.keputusan-tiga { grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1; }
@@ -735,6 +736,7 @@ i.bi { line-height: 1; }
 	.k-sub, .legenda { font-size: 13px; }
 	.keputusan-inti { padding: 16px 14px 15px; }
 	.keputusan-nilai { font-size: 52px; }
+	.keputusan-nilai.nilai-terpenuhi { font-size: 38px; }
 	.kumpulan.keputusan-tiga { grid-template-columns: minmax(0, 1fr); }
 	.judul-blok h2 { font-size: 17px; }
 	.blok.card > .card-header { padding: 14px var(--tepi) 0; }
