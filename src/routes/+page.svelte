@@ -41,7 +41,7 @@
 		app.bacaUrl();
 		const mulaiMuat = performance.now();
 		const tungguMinimal = async () => {
-			const sisa = 2000 - (performance.now() - mulaiMuat);
+			const sisa = 1200 - (performance.now() - mulaiMuat);
 			if (sisa > 0) await new Promise((r) => setTimeout(r, sisa));
 		};
 		try {
