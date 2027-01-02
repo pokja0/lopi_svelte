@@ -228,6 +228,7 @@
 			f, sumber, bup, tahunBup, barisTahun, hitungAsn, verifikasi, kemampuan, desaSetaraNilai,
 			totalBup: pensiunKumulatif(sumber, app.periode),
 			lingkupAktif: kemampuan ? kemampuan.lingkup[app.lingkup] : null,
+			sisaAktif: kemampuan ? (kemampuan.lingkup[app.lingkup]?.sisa ?? kemampuan.pasca) : null,
 			lingkupBantuan: kemampuan ? kemampuan.lingkup.find((l) => l.masuk > 0) : null
 		};
 	});
@@ -447,9 +448,8 @@
 						{#if detail.kemampuan.mampu}
 							<strong style="color:var(--hijau)">Kelebihan {angka(detail.kemampuan.lebih_pasca)} ASN</strong>
 						{:else}
-							{@const sisaAktif = detail.lingkupAktif ? detail.lingkupAktif.sisa : detail.kemampuan.pasca}
-							<strong style={sisaAktif === 0 ? 'color:var(--hijau)' : 'color:var(--jingga)'}>
-								{sisaAktif === 0 ? 'Tidak ada sisa kekurangan' : `Sisa kekurangan ${angka(sisaAktif)} ASN`}
+							<strong style={detail.sisaAktif === 0 ? 'color:var(--hijau)' : 'color:var(--jingga)'}>
+								{detail.sisaAktif === 0 ? 'Tidak ada sisa kekurangan' : `Sisa kekurangan ${angka(detail.sisaAktif)} ASN`}
 							</strong>
 						{/if}
 					</div>
