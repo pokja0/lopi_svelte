@@ -485,7 +485,7 @@
 	{:else}
 		<div class="keputusan-utama">
 			<div class="keputusan-inti tone-jingga">
-				<div class="keputusan-eyebrow">Rekomendasi Profesional · {LINGKUP_NAMA[app.lingkup]}</div>
+				<div class="keputusan-eyebrow">Rekomendasi · {LINGKUP_NAMA[app.lingkup]}</div>
 				<div class="keputusan-label">{LABEL_FORMASI.sisa}</div>
 				<div class="keputusan-nilai">{angka(ring.sisa)}</div>
 				<div class="keputusan-sub">

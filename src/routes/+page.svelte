@@ -181,7 +181,7 @@
 				<path d="M0 27 Q 25 15 50 27 T 100 27 T 150 27 T 200 27 V 40 H 0 Z" />
 			</svg>
 		</div>
-		<div class="muat-indikator"><span class="spinner"></span> Menyusun rekomendasi penataan ASN</div>
+		<div class="muat-indikator"><span class="spinner"></span> Berlayar Menuju Optimalisasi</div>
 	</div>
 {:else if app.error}
 	<div class="muat-layar" transition:fade={{ duration: 250 }}>
