@@ -6,7 +6,7 @@
 	import { muatGeo } from '../data';
 	import {
 		LABEL_FORMASI, LINGKUP_NAMA, angka, judul, saring, ringkas, keputusan,
-		bupTahunan, kebutuhanAsn, urutSisa, kemampuanKecamatan, pensiunKumulatif
+		bupTahunan, kebutuhanAsn, desaSetara, W_MIN_DESA, urutSisa, kemampuanKecamatan, pensiunKumulatif
 	} from '../engine';
 	import {
 		WARNA, WARNA_PETA, PILIHAN_TINGKAT, MODE_SIMULASI, LABEL_VERIFIKASI, unduhCsv
@@ -223,8 +223,9 @@
 		}
 		const verifikasi = sumber.verifikasi !== '';
 		const kemampuan = verifikasi ? null : kemampuanKecamatan(sumber, app.pus, app.desa, app.periode, app.semua);
+		const desaSetaraNilai = verifikasi ? 0 : desaSetara(sumber, app.pus, app.desa);
 		return {
-			f, sumber, bup, tahunBup, barisTahun, hitungAsn, verifikasi, kemampuan,
+			f, sumber, bup, tahunBup, barisTahun, hitungAsn, verifikasi, kemampuan, desaSetaraNilai,
 			totalBup: pensiunKumulatif(sumber, app.periode),
 			lingkupAktif: kemampuan ? kemampuan.lingkup[app.lingkup] : null,
 			lingkupBantuan: kemampuan ? kemampuan.lingkup.find((l) => l.masuk > 0) : null
@@ -487,8 +488,8 @@
 						<summary>Dasar perhitungan kebutuhan minimum</summary>
 						<div class="isi-rincian">
 							<div class="lintasan"><span>PUS</span><strong>{angka(detail.sumber.pus)} ÷ {angka(app.pus)} → {angka(detail.hitungAsn.dariPus)} ASN</strong></div>
-							<div class="lintasan"><span>Desa/kelurahan</span><strong>{angka(detail.sumber.desa)} ÷ {angka(app.desa)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
-							<div class="keterangan">Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN.</div>
+							<div class="lintasan"><span>Desa setara berbobot</span><strong>{angka(detail.desaSetaraNilai, 2)} ÷ {angka(app.desa)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
+							<div class="keterangan">Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN. Bobot tiap desa mengikuti PUS desa terhadap acuan {angka(app.pus)} PUS per {app.desa} desa, dengan lantai {Math.round(W_MIN_DESA * 100)}% per desa.</div>
 							{#if detail.hitungAsn.terbatas}
 								<div class="keterangan">Prioritas kapasitas PUS.</div>
 							{/if}

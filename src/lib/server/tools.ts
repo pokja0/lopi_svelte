@@ -1,8 +1,8 @@
 import { dataServer } from './data.server';
 import {
-	hitung, saring, ringkas, bupTahunan, kebutuhanAsn, colSumsKurang, judul,
+	hitung, saring, ringkas, bupTahunan, kebutuhanAsn, desaSetara, colSumsKurang, judul,
 	kemampuanKecamatan, ubahPensiunTahun, pensiunTahun, pensiunKumulatif,
-	LINGKUP_NAMA, type Model
+	LINGKUP_NAMA, W_MIN_DESA, type Model
 } from '../engine';
 import type { DataBundle } from '../data-core';
 
@@ -123,7 +123,7 @@ export function hitungSimulasi(args: any = {}) {
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		sumber: 'Simulasi LOPI PKB atas agregat SIGA K/0 23 Desember 2026',
 		batasan: 'Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP; verifikasi status, jenjang, dan BUP melalui SIASN.',
-		kerangka: 'Pensiun mengurangi ASN yang tersedia. ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dapat dipindahkan ke kecamatan yang kekurangan sesuai lingkup. Pensiunan tidak termasuk ASN yang dapat dipindahkan; kecamatan asal tidak turun di bawah kebutuhan minimum.'
+		kerangka: 'Pensiun mengurangi ASN yang tersedia. Kebutuhan minimum memakai desa setara berbobot PUS tiap desa (bobot minimum 25% per desa). ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dapat dipindahkan ke kecamatan yang kekurangan sesuai lingkup. Pensiunan tidak termasuk ASN yang dapat dipindahkan; kecamatan asal tidak turun di bawah kebutuhan minimum.'
 	};
 	const nVerif = f.lok.filter((r) => r.verifikasi !== '').length;
 	if (!hasil.length) {
@@ -243,14 +243,16 @@ export function rincianKecamatan(args: any = {}) {
 	const model = models[p.lingkup];
 	const row = model.d.find((r) => r.kode === sumber.kode);
 	const kb = kebutuhanAsn(sumber, p.pus, p.desa);
+	const ds = desaSetara(sumber, p.pus, p.desa);
 	if (!row) return { ...dasar, status: 'tidak_ada_hasil' };
 	return {
 		...dasar,
 		status: 'dalam_simulasi',
 		perhitungan_kebutuhan_minimum: {
-			dari_pus: kb.dariPus, dari_desa: kb.dariDesa, minimum: kb.minimum,
+			dari_pus: kb.dariPus, dari_desa: kb.dariDesa, desa_setara: bulat(ds, 2),
+			bobot_min_desa: W_MIN_DESA, minimum: kb.minimum,
 			prioritas_kapasitas: kb.terbatas,
-			penjelasan: `ceil(${sumber.pus}/${p.pus})=${kb.dariPus}; ceil(${sumber.desa}/${p.desa})=${kb.dariDesa}; minimum=min(desa, max(1, keduanya))=${kb.minimum}.`
+			penjelasan: `ceil(${sumber.pus}/${p.pus})=${kb.dariPus}; desa setara berbobot=${bulat(ds, 2)} (bobot minimum ${Math.round(W_MIN_DESA * 100)}% per desa) ÷ ${p.desa}=${kb.dariDesa}; minimum=min(desa, max(1, keduanya))=${kb.minimum}.`
 		},
 		simulasi: {
 			kebutuhan_minimum: row.perlu,

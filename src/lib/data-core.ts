@@ -43,8 +43,12 @@ export function validasiMentah(raw: Record<string, Record<string, string>[]>) {
 	pastikanKolom('peta_jabatan_provinsi', raw.peta_jabatan_provinsi, ['prov', 'cpns_pkbplkb', 'peta_B', 'peta_K', 'peta_selisih']);
 	pastikanKolom('jenjang_jabatan', raw.jenjang_jabatan, ['jabatan']);
 	pastikanKolom('beban_kb', raw.beban_kb, ['prov', 'kab', 'kec', 'kode', 'pus', 'baru', 'kelompok_desa', 'kelompok_pus']);
+	pastikanKolom('pus_desa_kecamatan', raw.pus_desa_kecamatan, ['kode', 'pus_desa']);
 	if (raw.kecamatan_1026.length < 1000) {
 		throw new Error(`Jumlah kecamatan tidak wajar: ${raw.kecamatan_1026.length} baris`);
+	}
+	if (raw.pus_desa_kecamatan.length !== raw.kecamatan_1026.length) {
+		throw new Error(`Jumlah baris pus_desa_kecamatan tidak sama dengan kecamatan_1026: ${raw.pus_desa_kecamatan.length} vs ${raw.kecamatan_1026.length}`);
 	}
 }
 
@@ -80,7 +84,8 @@ export interface DataBundle {
 export const NAMA_CSV = [
 	'kecamatan_1026', 'rawan_desa', 'desa_non_asn', 'profil_petugas', 'pensiun_jenjang',
 	'mutu_desa', 'sdm', 'sdm_usia', 'capaian_kecamatan', 'domisili', 'capaian_domisili',
-	'model_domisili', 'cpns_2026', 'peta_jabatan_provinsi', 'jenjang_jabatan', 'beban_kb'
+	'model_domisili', 'cpns_2026', 'peta_jabatan_provinsi', 'jenjang_jabatan', 'beban_kb',
+	'pus_desa_kecamatan'
 ] as const;
 
 /** Membangun seluruh DataBundle dari baris CSV mentah (dipakai klien dan server). */
@@ -91,15 +96,24 @@ export function bangunData(raw: Record<string, Record<string, string>[]>): DataB
 		pensiun_jenjang: pensiunR, mutu_desa: mutuR, sdm: sdmR, sdm_usia: usiaR,
 		capaian_kecamatan: capaianKecR, domisili: domisiliR, capaian_domisili: capaianR,
 		model_domisili: modelR, cpns_2026: cpnsR, peta_jabatan_provinsi: petaR,
-		jenjang_jabatan: jenjangR, beban_kb: bebanR
+		jenjang_jabatan: jenjangR, beban_kb: bebanR, pus_desa_kecamatan: pusDesaR
 	} = raw;
+
+	const petaPusDesa = new Map<string, number[]>();
+	for (const r of pusDesaR) {
+		const daftar = s(r.pus_desa)
+			.split(';')
+			.filter((x) => x !== '')
+			.map((x) => Number(x) || 0);
+		petaPusDesa.set(s(r.kode), daftar);
+	}
 
 	const wilayah: Kecamatan[] = kecR.map((r) => ({
 		prov: s(r.prov), kab: s(r.kab), kec: s(r.kec), desa: n(r.desa), pus: n(r.pus), asn: n(r.asn),
 		non: n(r.non), k26: n(r.k26), k27: n(r.k27), k28: n(r.k28), k29: n(r.k29), k30: n(r.k30),
 		k31: n(r.k31), faskes: n(r.faskes), rs: n(r.rs), baru: n(r.baru), kbpp: n(r.kbpp),
 		modern: n(r.modern), unmet: n(r.unmet), verifikasi: s(r.verifikasi), kode: s(r.kode),
-		lon: n(r.lon), lat: n(r.lat)
+		lon: n(r.lon), lat: n(r.lat), pus_desa: petaPusDesa.get(s(r.kode)) ?? []
 	}));
 	const basis = wilayah.filter((r) => r.verifikasi === '');
 

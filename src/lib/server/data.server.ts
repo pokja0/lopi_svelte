@@ -16,6 +16,7 @@ import cpns from '../../../static/data/csv/cpns_2026.csv?raw';
 import petaJabatan from '../../../static/data/csv/peta_jabatan_provinsi.csv?raw';
 import jenjang from '../../../static/data/csv/jenjang_jabatan.csv?raw';
 import beban from '../../../static/data/csv/beban_kb.csv?raw';
+import pusDesa from '../../../static/data/csv/pus_desa_kecamatan.csv?raw';
 
 let cache: DataBundle | null = null;
 
@@ -38,7 +39,8 @@ export function dataServer(): DataBundle {
 			cpns_2026: parseCsv(cpns),
 			peta_jabatan_provinsi: parseCsv(petaJabatan),
 			jenjang_jabatan: parseCsv(jenjang),
-			beban_kb: parseCsv(beban)
+			beban_kb: parseCsv(beban),
+			pus_desa_kecamatan: parseCsv(pusDesa)
 		});
 	}
 	return cache;

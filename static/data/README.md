@@ -2,13 +2,14 @@
 
 Folder ini berisi seluruh data yang dibaca aplikasi, semuanya **agregat wilayah Non-PII**: tidak ada nama, NIP, NIK, tanggal lahir, nomor register, atau data pribadi lain. Data mentah SIGA/K/0 tidak disertakan dan tidak boleh ditambahkan ke repositori ini.
 
-Sumber: `dashboard-shiny/data/` commit `0990b30`, diekspor ulang dengan `tools/ekspor_data_svelte.R`.
+Sumber: `dashboard-shiny/data/` commit `0990b30`, diekspor ulang dengan `tools/ekspor_data_svelte.R`; `pus_desa_kecamatan.csv` dibangun dengan `tools/ekspor_pus_desa.ts` dari `master_desa.csv` (PUS November 2026).
 
 ## CSV agregat (`csv/`)
 
 | Berkas | Baris | Isi pokok |
 |---|---:|---|
 | `kecamatan_1026.csv` | 1.026 | Tabel dasar kecamatan; `k26`–`k31` = ASN mencapai BUP 2026–2031; `verifikasi` terisi untuk 19 kecamatan yang ditahan dari simulasi; `lon`/`lat` untuk pemilihan tujuan terdekat |
+| `pus_desa_kecamatan.csv` | 1.026 | Daftar PUS tiap desa/kelurahan per kecamatan (`kode`, `pus_desa` dipisahkan `;`); 10.580 desa, berasal dari PUS November 2026 (`master_desa.csv` ide-03), dipakai untuk bobot desa setara (bobot minimum 25%); 3 desa tanpa baris PUS diisi 0 |
 | `beban_kb.csv` | 1.026 | Agregat beban petugas per kecamatan: `pus`, `baru`, `kelompok_desa`, `kelompok_pus` (dari `konteks.rds$beban_kb`) |
 | `rawan_desa.csv` | 3.060 | Desa yang memerlukan petugas pengganti per periode TAPIS: `kode`, `tahun`, `rawan`, `pus` |
 | `desa_non_asn.csv` | 821 | `desa_non` (desa hanya dibina Non-ASN), `mandiri` (PUS) per kecamatan, cakupan Juni 2026 |

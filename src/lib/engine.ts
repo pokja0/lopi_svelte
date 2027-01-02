@@ -5,6 +5,8 @@
 
 export const RENTANG_PUS: readonly [number, number] = [700, 2000];
 export const RENTANG_DESA: readonly [number, number] = [1, 10];
+/** Bobot minimum satu desa pada perhitungan desa setara berbobot (25%). */
+export const W_MIN_DESA = 0.25;
 export const LINGKUP_NAMA = ['Tanpa pemindahan', 'Dalam kabupaten/kota', 'Dalam provinsi', 'Antarprovinsi'] as const;
 export const JALUR = ['Satu kabupaten/kota', 'Lintas kabupaten/kota', 'Lintas provinsi'] as const;
 export const PIHAK = [
@@ -56,6 +58,8 @@ export interface Kecamatan {
 	kode: string;
 	lon: number;
 	lat: number;
+	/** Jumlah PUS tiap desa/kelurahan (opsional; dipakai untuk bobot desa setara). */
+	pus_desa?: number[];
 }
 
 export interface Kebutuhan {
@@ -140,9 +144,39 @@ export function saring<T extends Record<string, any>>(rows: T[], w: FilterWilaya
 	return rows.filter((r) => aktif.every((k) => r[k] === w[k]));
 }
 
-export function kebutuhanAsn(row: Pick<Kecamatan, 'pus' | 'desa'>, pus: number, desa: number): Kebutuhan {
+/**
+ * Jumlah desa setara berbobot. Tiap desa berbobot PUS_desa / (pus/desa) dengan
+ * lantai W_MIN_DESA; desa tanpa daftar PUS memakai rasio rata-rata kecamatan.
+ */
+export function desaSetara(
+	row: Pick<Kecamatan, 'pus' | 'desa' | 'pus_desa'>,
+	pus: number,
+	desa: number,
+	wMin = W_MIN_DESA
+): number {
+	const acuan = pus / desa;
+	const daftar = row.pus_desa ?? [];
+	if (daftar.length) {
+		let total = daftar.reduce((s, nilai) => {
+			const p = Number.isFinite(Number(nilai)) ? Number(nilai) : 0;
+			return s + (acuan > 0 ? Math.max(wMin, Math.min(1, p / acuan)) : 1);
+		}, 0);
+		if (daftar.length < row.desa) total += (row.desa - daftar.length) * wMin;
+		return total;
+	}
+	const rasio = row.desa > 0 ? row.pus / row.desa : 0;
+	const bobot = acuan > 0 ? Math.max(wMin, Math.min(1, rasio / acuan)) : 1;
+	return row.desa * bobot;
+}
+
+export function kebutuhanAsn(
+	row: Pick<Kecamatan, 'pus' | 'desa' | 'pus_desa'>,
+	pus: number,
+	desa: number,
+	wMin = W_MIN_DESA
+): Kebutuhan {
 	const dariPus = Math.ceil(row.pus / pus);
-	const dariDesa = Math.ceil(row.desa / desa);
+	const dariDesa = Math.ceil(desaSetara(row, pus, desa, wMin) / desa);
 	const minimum = Math.min(row.desa, Math.max(1, dariPus, dariDesa));
 	return { dariPus, dariDesa, minimum, terbatas: dariPus > row.desa };
 }

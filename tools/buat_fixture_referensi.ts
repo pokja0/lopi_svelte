@@ -7,6 +7,13 @@ import { hitung, judul, ringkas, type Kecamatan } from '../src/lib/engine';
 const teks = await Bun.file('static/data/csv/kecamatan_1026.csv').text();
 const parsed = Papa.parse<Record<string, string>>(teks, { header: true, skipEmptyLines: true });
 if (parsed.errors.length) throw new Error(`CSV tidak valid: ${parsed.errors[0].message}`);
+const teksPusDesa = await Bun.file('static/data/csv/pus_desa_kecamatan.csv').text();
+const pusDesaMap = new Map(
+	Papa.parse<Record<string, string>>(teksPusDesa, { header: true, skipEmptyLines: true }).data.map((r) => [
+		r.kode,
+		String(r.pus_desa ?? '').split(';').filter((x) => x !== '').map(Number)
+	])
+);
 const num = (v: string | undefined) => (v === '' || v == null ? 0 : Number(v));
 const wilayah: Kecamatan[] = parsed.data.map((r) => ({
 	prov: r.prov,
@@ -31,7 +38,8 @@ const wilayah: Kecamatan[] = parsed.data.map((r) => ({
 	verifikasi: r.verifikasi ?? '',
 	kode: r.kode,
 	lon: num(r.lon),
-	lat: num(r.lat)
+	lat: num(r.lat),
+	pus_desa: pusDesaMap.get(r.kode) ?? []
 }));
 const basis = wilayah.filter((r) => r.verifikasi === '');
 

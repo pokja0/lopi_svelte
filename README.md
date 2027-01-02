@@ -23,7 +23,7 @@ Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu 
 
 ## Model simulasi
 
-1. Kebutuhan minimum tiap kecamatan dihitung dari ambang PUS dan desa/kelurahan per ASN: `min(desa, max(1, ceil(PUS/ambang_PUS), ceil(desa/ambang_desa)))`.
+1. Kebutuhan minimum tiap kecamatan dihitung dari ambang PUS dan desa/kelurahan per ASN dengan **desa setara berbobot** (bobot minimum `w_min = 25%`): bobot desa = `max(w_min, min(1, PUS_desa ÷ (ambang_PUS ÷ ambang_desa)))`; `desa_setara = Σ bobot`; `kebutuhan = min(desa, max(1, ceil(PUS/ambang_PUS), ceil(desa_setara/ambang_desa)))`. Desa kecil tidak dihitung penuh; desa tanpa data PUS memakai bobot minimum. PUS per desa berasal dari `static/data/csv/pus_desa_kecamatan.csv` (PUS November 2026).
 2. Pensiun kumulatif dihitung dari 2027 sampai tahun terpilih. Tahun 2027 memasukkan tunggakan BUP hingga 2026.
 3. ASN tersisa setelah pensiun = `ASN tercatat − pensiun kumulatif`.
 4. Kecamatan sumber: ASN aktif yang dapat dipindahkan = `ASN tersisa − kebutuhan minimum` bila positif.
@@ -31,7 +31,7 @@ Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu 
 6. Pemindahan dilakukan bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, jarak terdekat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data.
 7. Sisa kekurangan = `kekurangan setelah pensiun − ASN yang dapat diterima dari kecamatan lain`. Kecamatan asal tidak turun di bawah kebutuhan minimum; penerima tidak melebihi kebutuhan minimum. Rekomendasi bersifat indikatif dan tidak mengikat; keputusan mutasi tetap mempertimbangkan kesediaan pegawai, kondisi keluarga, kesesuaian jabatan, jarak dan akses, serta ketentuan kepegawaian.
 
-Yang dipindahkan adalah **ASN aktif**, bukan pegawai yang pensiun. Simulasi tidak mengubah data mentah dan hanya memakai agregat Non-PII di `static/data/`.
+Yang dapat dipindahkan adalah **ASN aktif**, bukan pegawai yang pensiun. Simulasi tidak mengubah data mentah dan hanya memakai agregat Non-PII di `static/data/`.
 
 ## Kelima menu
 
@@ -71,12 +71,13 @@ lopi_svelte/
 │   │   └── menus/            # Ikhtisar, Peta, Pengaman, Analisis, NonAsn
 │   └── routes/               # +layout, +page (shell, navigasi, filter, panduan), api/chat/+server.ts
 ├── static/
-│   ├── data/csv/             # 16 CSV agregat Non-PII (termasuk beban_kb.csv)
+│   ├── data/csv/             # 17 CSV agregat Non-PII (termasuk beban_kb.csv dan pus_desa_kecamatan.csv)
 │   ├── data/geojson/         # batas kecamatan dan provinsi
 │   ├── data/sumber/          # dokumen sumber batas wilayah dan CPNS 2026
 │   ├── fonts/                # Rubik + lisensi OFL
 │   └── logo/lopi.svg
 ├── tools/ekspor_data_svelte.R # penyalin data + ekspor beban_kb (tanpa fixture model lama)
+├── tools/ekspor_pus_desa.ts   # pembentuk pus_desa_kecamatan.csv dari master_desa.csv
 ├── tools/buat_fixture_referensi.ts # penulis tests/fixtures dari engine model baru
 ├── tests/engine.test.ts      # uji model pemindahan ASN aktif + pensiun
 ├── tests/tools.test.ts       # uji tools Tanya Data + validasi payload
@@ -88,17 +89,18 @@ lopi_svelte/
 
 ## Sumber data dan angka acuan
 
-- Data petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII). Layanan KB: SIGA Januari–November 2026. Peta Jabatan 2026: 203/KEP/B2/2026. CPNS 2026: SSCASN 28 Desember 2026. Batas wilayah: `cahyadsn/wilayah_boundaries` dan `ardian28/GeoJson-Indonesia-38-Provinsi` (MIT).
+- Data petugas: SIGA K/0 23 Desember 2026 (agregat Non-PII). PUS per desa: SIGA November 2026 (`master_desa.csv` ide-03; total 10.580 desa 6 provinsi). Layanan KB: SIGA Januari–November 2026. Peta Jabatan 2026: 203/KEP/B2/2026. CPNS 2026: SSCASN 28 Desember 2026. Batas wilayah: `cahyadsn/wilayah_boundaries` dan `ardian28/GeoJson-Indonesia-38-Provinsi` (MIT).
 - **Hanya agregat wilayah Non-PII** yang ada di repositori ini. Data mentah SIGA/K/0 yang memuat data pribadi tidak disertakan dan tidak boleh ditambahkan.
 - `bun test` memeriksa 1.007 kecamatan dalam basis (1.026 baris wilayah, 19 kecamatan perlu verifikasi), invarian model (ASN tidak di bawah kebutuhan di sumber, penerima tidak melebihi kebutuhan, total akhir = ASN − pensiun, total dipindahkan = total diterima), angka acuan, penilaian kemampuan kecamatan, skenario, arus tahap, `bupTahunan`, `judul()`, 8 kasus fixture referensi model pemindahan ASN aktif, parser CSV, serta tools Tanya Data dan validasi payload. Seluruh **34 tes lulus**.
-- Angka acuan utama:
-  - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: ASN 3.747; kebutuhan 4.136; kekurangan awal 1.014; pensiun 736; ASN tersisa 3.011; kekurangan setelah pensiun 1.451; dipindahkan 326; diterima 326; sisa kekurangan 1.125 di 454 kecamatan; kelebihan setelah pemindahan 0.
-  - Sisa kekurangan menurut lingkup pada pengaturan awal: tanpa pemindahan 1.451; dalam kabupaten/kota 1.294; dalam provinsi 1.202; antarprovinsi 1.125. Jumlah dipindahkan: 0; 157; 249; 326.
-  - Skenario pembanding 1.000 PUS / 5 desa, antarprovinsi, 2031: kebutuhan 3.490; kekurangan awal 593; kekurangan setelah pensiun 981; pensiun 736; dipindahkan 502; sisa 479 di 237 kecamatan.
-  - Sulawesi Barat default 2031: ASN 406; kebutuhan 278; pensiun 51; ASN tersisa 355; kekurangan setelah pensiun 24; dipindahkan 101; diterima 24; sisa 0. Sulawesi Barat satu-satunya provinsi pengirim neto (77 ASN ke luar provinsi).
-  - Tabongo (Gorontalo): 3 ASN; pensiun 2 s.d. 2031 (1 pada 2027 termasuk tunggakan 2026, 1 pada 2030); kebutuhan minimum 3.
+- Angka acuan utama (desa setara berbobot, bobot minimum 25%):
+  - Pengaturan awal 1.250 PUS / 3 desa, lingkup antarprovinsi, hingga 2031: ASN 3.747; kebutuhan 2.734; kekurangan awal 270; pensiun 736; ASN tersisa 3.011; kekurangan setelah pensiun 550; dapat dipindahkan 550; dapat diterima 550; sisa kekurangan 0; kelebihan setelah pensiun 827; kelebihan setelah pemindahan 277.
+  - Sisa kekurangan menurut lingkup pada pengaturan awal: tanpa pemindahan 550; dalam kabupaten/kota 401; dalam provinsi 168; antarprovinsi 0. Jumlah dapat dipindahkan: 0; 149; 382; 550.
+  - Skenario pembanding 1.000 PUS / 5 desa, antarprovinsi, 2031: kebutuhan 3.166; kekurangan awal 430; kekurangan setelah pensiun 787; pensiun 736; dapat dipindahkan 632; sisa 155 di 83 kecamatan. Sisa menurut lingkup: 787; 630; 455; 155.
+  - Sulawesi Barat default 2031: ASN 406; kebutuhan 211; pensiun 51; ASN tersisa 355; kekurangan setelah pensiun 7; dapat dipindahkan 151; dapat diterima 7; sisa 0. Sulawesi Barat dan Sulawesi Selatan menjadi provinsi pengirim neto.
+  - Tabongo (Gorontalo): 3 ASN; pensiun 2 s.d. 2031 (1 pada 2027 termasuk tunggakan 2026, 1 pada 2030).
   - Biringkanaya 2027: 2 pensiun; ASN 10 → tersisa 8; kebutuhan minimum 11 → perlu bantuan 3 ASN; lingkup dalam kabupaten/kota belum ada pendonor, lingkup dalam provinsi/antarprovinsi menerima 3 ASN dari Tompo Bulu.
-  - Pamboang 2027: 2 pensiun; ASN 15 → tersisa 13; kebutuhan minimum 5 → masih mampu, kelebihan 8 ASN.
+  - Pamboang 2027: 2 pensiun; ASN 15 → tersisa 13; kebutuhan minimum 3 → masih mampu, kelebihan 10 ASN.
+  - Kepulauan Talaud (18 kecamatan basis; 144 desa; 10.153 PUS; 20 ASN): kebutuhan minimum 21 ASN dengan desa setara berbobot (sebelumnya 53 dengan rumus tanpa bobot desa); sensitivitas `w_min` 20–40% menghasilkan 21–30 ASN.
 - Istilah resmi UI: **kekurangan awal**, **pensiun s.d. tahun**, **ASN tersisa setelah pensiun**, **kekurangan setelah pensiun**, **kelebihan setelah pensiun**, **dapat dipindahkan ke kecamatan lain**, **dapat diterima dari kecamatan lain**, **sisa kekurangan**, **kekurangan yang teratasi**, dan lingkup **tanpa pemindahan**, **dalam kabupaten/kota**, **dalam provinsi**, **antarprovinsi**. Gunakan bahasa rekomendasi yang indikatif dan tidak mengikat; keputusan mutasi mempertimbangkan kesediaan pegawai, kondisi keluarga, kesesuaian jabatan, dan ketentuan kepegawaian.
 - **Cetak/PDF dasbor:** tombol **Cetak** memakai tata letak A4 dengan kepala laporan, kartu ringkas, grafik yang diskalakan, tabel lengkap (bukan hanya halaman aktif), fallback tabel untuk Sankey, serta catatan sumber dan batas interpretasi. PDF percakapan Tanya Data tetap memakai gaya `.cetak-chat`.
 
