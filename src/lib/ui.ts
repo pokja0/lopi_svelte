@@ -27,11 +27,11 @@ export const MODE_SIMULASI = [
 	{ value: 'sisa', label: 'Sesudah' }
 ];
 
-export const PESAN_VERIFIKASI = 'Wilayah perlu verifikasi. Lihat Peta dan Rincian.';
-export const PESAN_TANPA_USULAN = 'Tidak ada pemindahan ASN dari atau ke wilayah terpilih.';
+export const PESAN_VERIFIKASI = 'Data wilayah memerlukan verifikasi. Buka menu Peta dan Rincian untuk meninjau.';
+export const PESAN_TANPA_USULAN = 'Tidak terdapat rekomendasi pemindahan ASN dari atau ke wilayah terpilih.';
 export const LABEL_TERATASI = 'Kekurangan yang teratasi';
-export const LABEL_TANPA_CATATAN = 'Belum ada catatan petugas di K/0';
-export const LABEL_TANPA_NONASN = 'Belum ada catatan petugas Non-ASN di K/0';
+export const LABEL_TANPA_CATATAN = 'Belum tersedia catatan petugas pada K/0';
+export const LABEL_TANPA_NONASN = 'Belum tersedia catatan petugas Non-ASN pada K/0';
 export const LABEL_VERIFIKASI = 'Perlu verifikasi';
 export const LABEL_DESA_NON = 'Desa yang hanya dibina Non-ASN';
 

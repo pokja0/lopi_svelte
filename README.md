@@ -29,7 +29,7 @@ Untuk mencoba Tanya Data secara lokal, salin `.env.example` menjadi `.env` lalu 
 4. Kecamatan sumber: ASN aktif yang dapat dipindahkan = `ASN tersisa − kebutuhan minimum` bila positif.
 5. Kecamatan tujuan: kekurangan setelah pensiun = `kebutuhan minimum − ASN tersisa` bila positif.
 6. Pemindahan dilakukan bertahap: dalam kabupaten/kota, lalu dalam provinsi, lalu antarprovinsi. Semua kemungkinan pada tahap yang lebih dekat diselesaikan lebih dahulu. Tujuan dipilih berdasarkan prioritas kapasitas PUS, jarak terdekat, rasio kebutuhan terhadap stok, jumlah PUS, lalu urutan data.
-7. Sisa kekurangan = `kekurangan setelah pensiun − ASN yang diterima dari kecamatan lain`. Kecamatan asal tidak turun di bawah kebutuhan minimum; penerima tidak melebihi kebutuhan minimum.
+7. Sisa kekurangan = `kekurangan setelah pensiun − ASN yang dapat diterima dari kecamatan lain`. Kecamatan asal tidak turun di bawah kebutuhan minimum; penerima tidak melebihi kebutuhan minimum. Rekomendasi bersifat indikatif dan tidak mengikat; keputusan mutasi tetap mempertimbangkan kesediaan pegawai, kondisi keluarga, kesesuaian jabatan, jarak dan akses, serta ketentuan kepegawaian.
 
 Yang dipindahkan adalah **ASN aktif**, bukan pegawai yang pensiun. Simulasi tidak mengubah data mentah dan hanya memakai agregat Non-PII di `static/data/`.
 
@@ -99,7 +99,8 @@ lopi_svelte/
   - Tabongo (Gorontalo): 3 ASN; pensiun 2 s.d. 2031 (1 pada 2027 termasuk tunggakan 2026, 1 pada 2030); kebutuhan minimum 3.
   - Biringkanaya 2027: 2 pensiun; ASN 10 → tersisa 8; kebutuhan minimum 11 → perlu bantuan 3 ASN; lingkup dalam kabupaten/kota belum ada pendonor, lingkup dalam provinsi/antarprovinsi menerima 3 ASN dari Tompo Bulu.
   - Pamboang 2027: 2 pensiun; ASN 15 → tersisa 13; kebutuhan minimum 5 → masih mampu, kelebihan 8 ASN.
-- Istilah resmi UI: **kekurangan awal**, **pensiun s.d. tahun**, **ASN tersisa setelah pensiun**, **kekurangan setelah pensiun**, **kelebihan setelah pensiun**, **dipindahkan ke kecamatan lain**, **diterima dari kecamatan lain**, **sisa kekurangan**, **kekurangan yang teratasi**, dan lingkup **tanpa pemindahan**, **dalam kabupaten/kota**, **dalam provinsi**, **antarprovinsi**.
+- Istilah resmi UI: **kekurangan awal**, **pensiun s.d. tahun**, **ASN tersisa setelah pensiun**, **kekurangan setelah pensiun**, **kelebihan setelah pensiun**, **dapat dipindahkan ke kecamatan lain**, **dapat diterima dari kecamatan lain**, **sisa kekurangan**, **kekurangan yang teratasi**, dan lingkup **tanpa pemindahan**, **dalam kabupaten/kota**, **dalam provinsi**, **antarprovinsi**. Gunakan bahasa rekomendasi profesional yang indikatif dan tidak mengikat; keputusan mutasi mempertimbangkan kesediaan pegawai, kondisi keluarga, kesesuaian jabatan, dan ketentuan kepegawaian.
+- **Cetak/PDF dasbor:** tombol **Cetak** memakai tata letak A4 dengan kepala laporan, kartu ringkas, grafik yang diskalakan, tabel lengkap (bukan hanya halaman aktif), fallback tabel untuk Sankey, serta catatan sumber dan batas interpretasi. PDF percakapan Tanya Data tetap memakai gaya `.cetak-chat`.
 
 ## Deploy Vercel
 

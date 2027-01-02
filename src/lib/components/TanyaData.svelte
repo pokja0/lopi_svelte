@@ -9,8 +9,8 @@
 
 	const SARAN = [
 		'Berapa sisa kekurangan ASN di Sulawesi Barat?',
-		'Jika Pamboang ada 2 pensiun pada 2027, masih mampu?',
-		'Kecamatan mana dengan sisa kekurangan terbesar?',
+		'Bagaimana kemampuan ASN Pamboang pada 2027 jika ada 2 pensiun?',
+		'Kecamatan prioritas dengan sisa kekurangan terbesar?',
 		'Bandingkan capaian Non-ASN dan ASN'
 	];
 
@@ -315,7 +315,7 @@
 				<span class="tanya-ikon"><img src={asset('logo/lopi.svg')} alt="" width="32" height="32" /></span>
 				<div>
 					<h2>Tanya Data</h2>
-					<span>Asisten LOPI PKB · data agregat Non-PII</span>
+					<span>Asisten analisis LOPI PKB · data agregat Non-PII</span>
 				</div>
 			</div>
 			<div class="tanya-aksi">
@@ -365,8 +365,8 @@
 			{#if !chat.messages.length}
 				<div class="tanya-kosong">
 					<span class="tanya-kosong-ikon"><i class="bi bi-chat-square-text"></i></span>
-					<h3>Tanya tentang data LOPI PKB</h3>
-					<p>Jawaban disusun dari data agregat Non-PII dan mesin simulasi yang sama dengan dasbor. Angka penting tetap periksa di dasbor.</p>
+					<h3>Tanya data dan rekomendasi LOPI PKB</h3>
+					<p>Jawaban disusun dari data agregat Non-PII dan mesin simulasi yang sama dengan dasbor. Verifikasi angka utama di dasbor sebelum digunakan dalam rekomendasi resmi.</p>
 					<div class="tanya-saran">
 						{#each SARAN as s}
 							<button type="button" onclick={() => kirimTeks(s)}>{s}</button>
@@ -420,7 +420,7 @@
 				bind:value={input}
 				rows="1"
 				maxlength="2000"
-				placeholder="Tanya tentang pemindahan ASN, wilayah, Non-ASN…"
+				placeholder="Tanyakan rekomendasi penataan ASN, wilayah, atau Non-ASN…"
 				aria-label="Pertanyaan untuk Tanya Data"
 				onkeydown={onKeydown}
 				disabled={false}
@@ -435,9 +435,9 @@
 				</button>
 			{/if}
 		</form>
-		<div class="tanya-kaki">Jawaban AI dapat keliru; verifikasi angka penting di dasbor. Jangan masukkan data pribadi.</div>
+		<div class="tanya-kaki">Rekomendasi bersifat indikatif dan tidak mengikat; verifikasi angka di dasbor dan pertimbangkan kesediaan pegawai serta kondisi keluarga. Jangan masukkan data pribadi.</div>
 		<div class="cetak-kaki">
-			Dibuat dengan dasbor LOPI PKB — Tanya Data · Data agregat Non-PII · Jawaban AI dapat keliru; verifikasi angka penting di dasbor.
+			Dibuat dengan dasbor LOPI PKB — Tanya Data · Data agregat Non-PII · Rekomendasi bersifat indikatif dan tidak mengikat; verifikasi angka di dasbor serta pertimbangkan kesediaan pegawai dan kondisi keluarga.
 		</div>
 	</div>
 {/if}

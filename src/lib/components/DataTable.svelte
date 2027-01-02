@@ -10,7 +10,7 @@
 		searchable = true,
 		rowClass = null,
 		cellClass = null,
-		emptyText = 'Tidak ada hasil untuk pilihan ini.',
+		emptyText = 'Tidak tersedia data untuk pilihan ini.',
 		totalRow = null
 	} = $props();
 
@@ -122,6 +122,39 @@
 					<tr><td colspan={columns.length} class="kosong-sel">{emptyText}</td></tr>
 				{:else}
 					{#each potongan as r}
+						<tr class={rowClass ? rowClass(r) : ''}>
+							{#each columns as c}
+								<td class="{c.align === 'right' ? 'num' : ''} {cellClass ? cellClass(r, c) : ''}">{tampil(r, c)}</td>
+							{/each}
+						</tr>
+					{/each}
+				{/if}
+			</tbody>
+			{#if totalRow}
+				<tfoot>
+					<tr class="baris-total">
+						{#each columns as c}
+							<td class={c.align === 'right' ? 'num' : ''}>{tampil(totalRow, c)}</td>
+						{/each}
+					</tr>
+				</tfoot>
+			{/if}
+		</table>
+	</div>
+	<div class="cetak-saja">
+		<table class="gt_table">
+			<thead>
+				<tr>
+					{#each columns as c}
+						<th class={c.align === 'right' ? 'num' : ''}>{c.label}</th>
+					{/each}
+				</tr>
+			</thead>
+			<tbody>
+				{#if !tersaring.length}
+					<tr><td colspan={columns.length} class="kosong-sel">{emptyText}</td></tr>
+				{:else}
+					{#each tersaring as r}
 						<tr class={rowClass ? rowClass(r) : ''}>
 							{#each columns as c}
 								<td class="{c.align === 'right' ? 'num' : ''} {cellClass ? cellClass(r, c) : ''}">{tampil(r, c)}</td>

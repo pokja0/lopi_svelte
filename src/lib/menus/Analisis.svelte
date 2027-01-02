@@ -277,21 +277,21 @@
 <div class="menu-pane">
 	<div class="kumpulan">
 		<Kpi label="Pasangan usia subur (PUS)" value={angka(ringLayanan.pus)} sub="{angka(lok.length)} kecamatan · Nov 2026" icon="bi-people" tone="biru" />
-		<Kpi label={LABEL_LAYANAN.modern} value={persen(ringLayanan.modern, ringLayanan.pus, 2)} sub="dari PUS · Nov 2026" icon="bi-percent" tone="hijau" hint="Persentase PUS yang menggunakan kontrasepsi modern." />
-		<Kpi label="KB baru" value={angka(ringLayanan.baru)} sub="fasilitas kesehatan · Jan–Nov 2026" icon="bi-hospital" tone="emas" hint="Jumlah peserta menurut lokasi fasilitas kesehatan. Nilai nol tidak membuktikan tidak adanya layanan." />
-		<Kpi label={LABEL_LAYANAN.kbpp} value={angka(ringLayanan.kbpp)} sub="fasilitas kesehatan · Jan–Nov 2026" icon="bi-heart-pulse" tone="hijau" hint="Peserta KB pascapersalinan dihitung menurut lokasi fasilitas kesehatan. Rujukan rumah sakit dapat melintasi wilayah asal peserta." />
+		<Kpi label={LABEL_LAYANAN.modern} value={persen(ringLayanan.modern, ringLayanan.pus, 2)} sub="dari PUS · Nov 2026" icon="bi-percent" tone="hijau" hint="Capaian penggunaan KB modern terhadap PUS; menjadi indikator efektivitas layanan dan dasar prioritas pembinaan." />
+		<Kpi label="KB baru" value={angka(ringLayanan.baru)} sub="fasilitas kesehatan · Jan–Nov 2026" icon="bi-hospital" tone="emas" hint="Jumlah peserta baru menurut lokasi fasilitas kesehatan; nilai nol tidak membuktikan tidak adanya layanan sehingga perlu konfirmasi lapangan." />
+		<Kpi label={LABEL_LAYANAN.kbpp} value={angka(ringLayanan.kbpp)} sub="fasilitas kesehatan · Jan–Nov 2026" icon="bi-heart-pulse" tone="hijau" hint="Peserta KB pascapersalinan dihitung menurut lokasi fasilitas kesehatan; rujukan rumah sakit dapat melintasi wilayah asal peserta." />
 	</div>
 
 	<div class="pasang atas">
-		<Panel title="Peta Jabatan dan CPNS 2026" hint="Peta Jabatan 203/KEP/B2/2026 masih perlu dicocokkan dengan 3.773 ASN K/0. Lokasi CPNS SSCASN hingga unit kerja provinsi.">
+		<Panel title="Peta Jabatan dan CPNS 2026" hint="Peta Jabatan 203/KEP/B2/2026 belum direkonsiliasi dengan 3.773 ASN K/0; gunakan sebagai konteks perencanaan formasi. Lokasi CPNS SSCASN tercatat hingga unit kerja provinsi.">
 			{#snippet action()}<span class="tanda">Konteks</span>{/snippet}
 			<PlainTable columns={kolomFormasi} rows={formasiData.rows} totalRows={formasiData.totalRows} />
 			<div class="keterangan"><i class="bi bi-geo-alt"></i>Cakupan tabel: {cakupanProvinsi}.</div>
 		</Panel>
 
-		<Panel title="Domisili dan wilayah tugas" hint="Alamat K/0 dibandingkan dengan wilayah tugas; alamat tercatat bisa berbeda dari domisili kini.">
+		<Panel title="Domisili dan wilayah tugas" hint="Kesesuaian alamat K/0 dengan wilayah tugas menjadi dasar pertimbangan penempatan; alamat tercatat dapat berbeda dari domisili saat ini.">
 			{#if !domisili.length}
-				<div class="chart-kosong" style="height:230px">Data domisili tidak tersedia</div>
+				<div class="chart-kosong" style="height:230px">Data domisili belum tersedia untuk cakupan ini</div>
 			{:else}
 				<EChart option={opsiDomisili} height={230} ariaLabel="Domisili dan wilayah tugas" />
 				<details class="rincian-lipat">
@@ -303,17 +303,17 @@
 	</div>
 
 	<div class="pasang setara">
-		<Panel title="Formasi CPNS menurut kategori" hint="Formasi CPNS 2026 belum masuk hitungan ASN K/0. Kolom CPNS pada tabel provinsi hanya PKB/PLKB.">
+		<Panel title="Formasi CPNS menurut kategori" hint="Formasi CPNS 2026 belum termasuk dalam stok ASN K/0 dan menjadi peluang pemenuhan kebutuhan; kolom CPNS pada tabel provinsi hanya memuat PKB/PLKB.">
 			<PlainTable columns={kolomCpns} rows={cpnsData.rows} totalRows={cpnsData.totalRows} />
 			<div class="keterangan"><i class="bi bi-building"></i>{cpnsData.dasar}.</div>
 		</Panel>
 
-		<Panel title="Domisili dan capaian KB" hint="Ringkasan memakai kecamatan dalam analisis domisili. Buka model Sulawesi untuk estimasi hubungan.">
+		<Panel title="Domisili dan capaian KB" hint="Ringkasan memakai kecamatan dalam analisis domisili; hubungan bersifat deskriptif dan bukan sebab-akibat. Buka model Sulawesi untuk estimasi hubungan.">
 			{#if capaianRingkas}
 				<PlainTable columns={kolomRingkasModel} rows={capaianRingkas.rows} />
 				<div class="keterangan"><i class="bi bi-info-circle"></i>Memakai {angka(capaianRingkas.n)} dari {angka(capaianRingkas.totalLok)} kecamatan terpilih yang masuk analisis domisili.</div>
 			{:else}
-				<div class="kosong"><i class="bi bi-info-circle"></i><span>Wilayah terpilih tidak tercakup dalam analisis domisili.</span></div>
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Wilayah terpilih belum tercakup dalam analisis domisili.</span></div>
 			{/if}
 			<details class="rincian-model">
 				<summary>Model hubungan domisili dan capaian KB — Sulawesi{modelData.n ? ` (n=${angka(modelData.n)}; ${angka(modelData.kluster)} kluster)` : ''}</summary>
@@ -324,7 +324,7 @@
 
 	<Panel
 		title="KB baru menurut beban petugas"
-		hint="Beban dihitung dalam desa per FTE (ASN dan Non-ASN) mengikuti filter wilayah; analisis AGV mencakup 1.026 kecamatan Sulawesi."
+		hint="Beban dihitung dalam desa per FTE (ASN dan Non-ASN) mengikuti filter wilayah; menjadi dasar penentuan prioritas penambahan atau pemerataan petugas. Analisis AGV mencakup 1.026 kecamatan Sulawesi."
 		cls="analisis-beban penuh"
 	>
 		<div class="legenda legenda-beban">
@@ -333,7 +333,7 @@
 			<span><i style="background:{WARNA_ZONA.Kritis}"></i>Kritis (&gt;3 desa atau belum ada catatan petugas di K/0)</span>
 		</div>
 		{#if !bebanData.length}
-			<div class="chart-kosong" style="height:290px">Data beban petugas tidak tersedia untuk wilayah ini</div>
+			<div class="chart-kosong" style="height:290px">Data beban petugas belum tersedia untuk cakupan ini</div>
 		{:else}
 			<EChart option={opsiBeban} height={290} ariaLabel="KB baru menurut beban petugas" />
 		{/if}

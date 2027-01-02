@@ -17,8 +17,8 @@ export const LABEL_FORMASI = {
 	asn: 'ASN tercatat',
 	perlu: 'Kebutuhan minimum',
 	pensiun: 'Pensiun s.d. tahun',
-	alih: 'Dipindahkan ke kecamatan lain',
-	masuk: 'Diterima dari kecamatan lain',
+	alih: 'Dapat dipindahkan ke kecamatan lain',
+	masuk: 'Dapat diterima dari kecamatan lain',
 	awal: 'Kekurangan awal',
 	pasca: 'Kekurangan setelah pensiun',
 	sisa: 'Sisa kekurangan'

@@ -11,6 +11,7 @@
 	import Panel from '../components/Panel.svelte';
 	import Kpi from '../components/Kpi.svelte';
 	import EChart from '../components/EChart.svelte';
+	import PlainTable from '../components/PlainTable.svelte';
 	import DataTable from '../components/DataTable.svelte';
 
 	const tooltipDasar = (trigger = 'axis') => ({
@@ -484,28 +485,34 @@
 	{:else}
 		<div class="keputusan-utama">
 			<div class="keputusan-inti tone-jingga">
-				<div class="keputusan-eyebrow">Keputusan utama · {LINGKUP_NAMA[app.lingkup]}</div>
+				<div class="keputusan-eyebrow">Rekomendasi Profesional · {LINGKUP_NAMA[app.lingkup]}</div>
 				<div class="keputusan-label">{LABEL_FORMASI.sisa}</div>
 				<div class="keputusan-nilai">{angka(ring.sisa)}</div>
-				<div class="keputusan-sub">{angka(ring.nSisa)} kecamatan masih kekurangan</div>
+				<div class="keputusan-sub">
+					{#if ring.sisa > 0}
+						{angka(ring.nSisa)} kecamatan memerlukan pemenuhan ASN pada lingkup ini
+					{:else}
+						Kebutuhan minimum ASN pada cakupan ini telah terpenuhi
+					{/if}
+				</div>
 			</div>
 			<div class="keputusan-pendukung">
 				<div class="kumpulan keputusan-tiga">
-					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="sebelum pemindahan ASN" icon="bi-people" tone="biru" hint="Kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum pemindahan ASN." />
-					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="ASN aktif dipindahkan" icon="bi-arrow-left-right" tone="emas" hint="ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih, dipindahkan ke kecamatan yang kekurangan sesuai lingkup." />
-					<Kpi label={LABEL_TERATASI} value={persen(ring.pasca - ring.sisa, ring.pasca)} sub="dari kekurangan setelah pensiun" icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang diterima dari kecamatan lain; — bila kekurangan setelah pensiun nol." />
+					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="dasar pertimbangan pemindahan" icon="bi-people" tone="biru" hint="Dasar pertimbangan: kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum pemindahan ASN." />
+					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="sesuai lingkup pemindahan" icon="bi-arrow-left-right" tone="emas" hint="Rekomendasi penempatan ASN aktif yang dapat dipindahkan dari kecamatan yang setelah dikurangi pensiun masih berlebih ke kecamatan yang kekurangan sesuai lingkup terpilih; pelaksanaannya memerlukan kesediaan pegawai dan persetujuan pejabat berwenang." />
+					<Kpi label={LABEL_TERATASI} value={persen(ring.pasca - ring.sisa, ring.pasca)} sub="dari kekurangan setelah pensiun" icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang dapat diterima dari kecamatan lain; — bila kekurangan setelah pensiun nol." />
 				</div>
 			</div>
 		</div>
 	{/if}
 
 	<div class="pasang atas">
-		<Panel title="Sisa kekurangan menurut lingkup pemindahan" hint="Pilih batang untuk mengganti lingkup pemindahan. Batang lebih pendek berarti sisa kekurangan lebih kecil." cls="panel-banding">
+		<Panel title="Sisa kekurangan menurut lingkup pemindahan" hint="Gunakan grafik ini untuk menetapkan lingkup pemindahan. Pilih batang untuk mengganti lingkup; batang yang lebih pendek menunjukkan sisa kekurangan yang lebih kecil." cls="panel-banding">
 			{#snippet action()}
 				<span class="tanda">ASN</span>
 			{/snippet}
 			{#if kosongVerifikasi}
-				<div class="chart-kosong" style="height:232px">Wilayah perlu verifikasi</div>
+				<div class="chart-kosong" style="height:232px">Data memerlukan verifikasi</div>
 			{:else}
 				<div class="klik-baris">
 					<EChart
@@ -521,9 +528,9 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Sisa kekurangan per tahun" hint="2026 = kekurangan awal; garis putus-putus = tanpa pemindahan.">
+		<Panel title="Sisa kekurangan per tahun" hint="2026 menggambarkan kekurangan awal; garis putus-putus menunjukkan skenario tanpa pemindahan.">
 			{#if kosongVerifikasi || !opsiTren}
-				<div class="chart-kosong" style="height:201px">Wilayah perlu verifikasi</div>
+				<div class="chart-kosong" style="height:201px">Data memerlukan verifikasi</div>
 			{:else}
 				<EChart option={opsiTren} height={201} ariaLabel="Sisa kekurangan per tahun" />
 			{/if}
@@ -536,8 +543,8 @@
 
 	<Panel
 		title="Kekurangan dan kelebihan menurut wilayah"
-		hint="Sebelum = K/0 2026; Sesudah = setelah pensiun dan pemindahan ASN."
-		cls="penuh"
+		hint="Sebelum: kondisi K/0 2026. Sesudah: setelah pensiun dan pemindahan ASN. Gunakan tabel lengkap untuk menetapkan prioritas wilayah."
+		cls="penuh panel-divergen"
 	>
 		{#snippet action()}
 			<div class="kendali-panel">
@@ -582,7 +589,7 @@
 				{#if opsiDivergen}
 					<EChart option={opsiDivergen} height={540} ariaLabel="Kekurangan dan kelebihan menurut wilayah" />
 				{:else}
-					<div class="chart-kosong" style="height:540px">Tidak ada kekurangan atau kelebihan pada wilayah ini</div>
+					<div class="chart-kosong" style="height:540px">Tidak terdapat kekurangan maupun kelebihan ASN pada cakupan ini</div>
 				{/if}
 			{/if}
 			{#if divergenView === 'tabel'}
@@ -593,8 +600,8 @@
 
 	<Panel
 		title="Asal dan tujuan pemindahan ASN"
-		hint="Lebar pita menunjukkan jumlah ASN aktif yang dipindahkan dari wilayah asal ke wilayah tujuan. Tabel lengkap memuat tahun, jalur, dan koordinasi."
-		cls="penuh"
+		hint="Lebar pita menunjukkan jumlah ASN aktif yang dapat dipindahkan dari wilayah asal ke wilayah tujuan sebagai bahan pertimbangan. Tabel lengkap memuat tahun, jalur, dan koordinasi sebagai dasar tindak lanjut."
+		cls="penuh panel-sankey"
 	>
 		{#snippet action()}
 			<div class="kendali-panel">
@@ -627,7 +634,7 @@
 					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey asal dan tujuan pemindahan ASN" />
 				</div>
 			{:else}
-				<div class="chart-kosong" style="height:480px">Tidak ada pemindahan ASN ke kecamatan lain pada wilayah ini</div>
+				<div class="chart-kosong" style="height:480px">Belum terdapat rekomendasi pemindahan ASN pada cakupan ini</div>
 			{/if}
 		{/if}
 
@@ -638,5 +645,12 @@
 				<div class="keterangan">{PESAN_TANPA_USULAN}</div>
 			{/if}
 		{/if}
+		<div class="cetak-saja">
+			{#if dataSankey && dataSankey.tabel.length}
+				<PlainTable columns={kolomSankey} rows={dataSankey.tabel} />
+			{:else}
+				<div class="keterangan">{PESAN_TANPA_USULAN}</div>
+			{/if}
+		</div>
 	</Panel>
 </div>

@@ -17,7 +17,7 @@ export function pasangTooltipGlobal() {
 			if (!isi) return;
 			el.setAttribute('data-tip', isi);
 			el.removeAttribute('title');
-			el.setAttribute('aria-label', `Keterangan: ${isi}`);
+			el.setAttribute('aria-label', `Dasar pertimbangan: ${isi}`);
 		});
 	}
 

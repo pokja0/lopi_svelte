@@ -34,6 +34,8 @@
 	let kunciProv = null;
 	let kunciFit = null;
 	let dibuang = false;
+	let mqCetak = null;
+	let tanganiMediaCetak = null;
 
 	function gayaKec(r, modeAktif) {
 		const v = r ? r[modeAktif] : undefined;
@@ -63,6 +65,15 @@
 			ro.observe(elPeta);
 			elPeta._ro = ro;
 			petaSiap = true;
+			mqCetak = window.matchMedia?.('print') ?? null;
+			tanganiMediaCetak = () => {
+				if (!peta) return;
+				peta.invalidateSize();
+				if (layerKec?.getLayers().length) {
+					peta.fitBounds(layerKec.getBounds(), { padding: [6, 6] });
+				}
+			};
+			mqCetak?.addEventListener?.('change', tanganiMediaCetak);
 		}
 		try {
 			const g = await muatGeo();
@@ -77,6 +88,7 @@
 
 	onDestroy(() => {
 		dibuang = true;
+		if (mqCetak && tanganiMediaCetak) mqCetak.removeEventListener?.('change', tanganiMediaCetak);
 		if (elPeta?._ro) elPeta._ro.disconnect();
 		if (peta) {
 			peta.remove();
@@ -238,15 +250,15 @@
 
 	const kolomProv = [
 		'Provinsi', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
-		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
 	];
 	const kolomKab = [
 		'Provinsi', 'Kabupaten/kota', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
-		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
 	];
 	const kolomKec = [
 		'Provinsi', 'Kabupaten/kota', 'Kecamatan', 'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun',
-		'Dipindahkan ke kecamatan lain', 'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan', 'Verifikasi'
+		LABEL_FORMASI.alih, LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan', 'Verifikasi'
 	];
 	const kolomCek = ['Provinsi', 'Kabupaten/kota', 'Kecamatan', 'Keterangan'];
 
@@ -288,6 +300,10 @@
 			}));
 	});
 
+	const namaTampilan = $derived(
+		{ kab: 'Rekap kabupaten/kota', prov: 'Rincian Provinsi', kec: 'Rincian kecamatan', cek: 'Perlu verifikasi' }[jenis]
+	);
+
 	const daftarCari = $derived.by(() => {
 		const q = cari.trim().toLowerCase();
 		if (!q) return daftar;
@@ -311,8 +327,8 @@
 	const kolomTabel = $derived.by(() => {
 		const labels = jenis === 'prov' ? kolomProv : jenis === 'kab' ? kolomKab : jenis === 'kec' ? kolomKec : kolomCek;
 		const numerik = new Set([
-			'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun', 'Dipindahkan ke kecamatan lain',
-			'Diterima dari kecamatan lain', 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
+			'ASN tercatat', 'Kebutuhan minimum', 'Pensiun s.d. tahun', LABEL_FORMASI.alih,
+			LABEL_FORMASI.masuk, 'Kekurangan awal', 'Kekurangan setelah pensiun', 'Sisa kekurangan'
 		]);
 		return labels.map((l) => ({
 			key: l,
@@ -350,8 +366,8 @@
 <div class="menu-pane">
 	<div class="pasang peta-grid">
 		<Panel
-			title="Kekurangan per kecamatan"
-			hint="“Sebelum” = kekurangan awal K/0 2026; “Sesudah” = sisa kekurangan setelah pensiun dan pemindahan ASN. Pilih kecamatan pada peta untuk rincian."
+			title="Peta kekurangan ASN per kecamatan"
+			hint="“Sebelum”: kekurangan awal K/0 2026. “Sesudah”: sisa kekurangan setelah pensiun dan pemindahan ASN. Pilih kecamatan pada peta untuk meninjau dasar rekomendasi."
 			cls="peta-panel"
 		>
 			{#snippet action()}
@@ -368,7 +384,7 @@
 				{#if geoLoading}
 					<div class="peta-status"><span class="spinner"></span> Memuat batas wilayah…</div>
 				{:else if geoErr}
-					<div class="peta-status error">Gagal memuat peta: {geoErr}</div>
+					<div class="peta-status error">Peta tidak dapat dimuat: {geoErr}</div>
 				{/if}
 			</div>
 			<div class="legenda legenda-peta">
@@ -377,18 +393,18 @@
 				{/each}
 			</div>
 			<div class="keterangan">
-				<i class="bi bi-info-circle"></i>Batas wilayah: cahyadsn/wilayah_boundaries dan ardian28/GeoJson-Indonesia-38-Provinsi (MIT).
+				<i class="bi bi-info-circle"></i>Sumber batas wilayah: cahyadsn/wilayah_boundaries dan ardian28/GeoJson-Indonesia-38-Provinsi (MIT).
 			</div>
 		</Panel>
 
 		<Panel
 			title="Kemampuan ASN kecamatan"
-			hint="Status mampu/perlu bantuan setelah pensiun."
+			hint="Status kemampuan memenuhi kebutuhan minimum setelah pensiun beserta rekomendasi pemenuhan dari kecamatan lain."
 			cls="peta-detail"
 		>
 			{#if detail}
 				<div class="ket-atas">
-					{kodeAktif === null && app.lok.length > 1 ? 'Kecamatan dengan sisa kekurangan terbesar' : 'Wilayah terpilih'}
+					{kodeAktif === null && app.lok.length > 1 ? 'Prioritas utama: kecamatan dengan sisa kekurangan terbesar' : 'Kecamatan terpilih'}
 				</div>
 				<div class="nama-kec">{judul(detail.f.kec)}</div>
 				<div class="keterangan">{judul(detail.f.kab)} · {judul(detail.f.prov)}</div>
@@ -397,7 +413,7 @@
 					<div class="kosong kecil"><i class="bi bi-info-circle"></i><span>{LABEL_VERIFIKASI} · {detail.f.verifikasi}</span></div>
 					<div class="lintasan"><span>{LABEL_FORMASI.asn}</span><strong>{angka(detail.sumber.asn)}</strong></div>
 					<details class="rincian-lipat">
-						<summary>Data wilayah</summary>
+						<summary>Data wilayah dan dasar verifikasi</summary>
 						<div class="isi-rincian">
 							<div class="lintasan"><span>Pasangan usia subur (PUS)</span><strong>{angka(detail.sumber.pus)}</strong></div>
 							<div class="lintasan"><span>Desa/kelurahan</span><strong>{angka(detail.sumber.desa)}</strong></div>
@@ -407,10 +423,10 @@
 					<div class="perubahan">
 						<span>Kebutuhan minimum {angka(detail.kemampuan.kebutuhan_minimum)} ASN · tersedia {angka(detail.kemampuan.asn_tersisa)} ASN setelah pensiun</span>
 						{#if detail.kemampuan.mampu}
-							<strong style="color:var(--hijau)">Lebih {angka(detail.kemampuan.lebih_pasca)} ASN</strong>
+							<strong style="color:var(--hijau)">Kelebihan {angka(detail.kemampuan.lebih_pasca)} ASN</strong>
 						{:else}
 							<strong style={detail.lingkupAktif && detail.lingkupAktif.sisa === 0 ? 'color:var(--hijau)' : 'color:var(--jingga)'}>
-								Kekurangan {angka(detail.lingkupAktif ? detail.lingkupAktif.sisa : detail.kemampuan.pasca)} ASN
+								Sisa kekurangan {angka(detail.lingkupAktif ? detail.lingkupAktif.sisa : detail.kemampuan.pasca)} ASN
 							</strong>
 						{/if}
 					</div>
@@ -421,54 +437,54 @@
 
 					{#if detail.kemampuan.mampu}
 						<div class="keterangan">
-							<i class="bi bi-check-circle"></i>Masih mampu ditangani ASN tersisa.
-							{#if detail.kemampuan.lebih_pasca > 0}Kelebihan {angka(detail.kemampuan.lebih_pasca)} ASN setelah pensiun.{:else}Jumlahnya pas kebutuhan minimum.{/if}
+							<i class="bi bi-check-circle"></i>Kebutuhan minimum masih terpenuhi oleh ASN tersisa.
+							{#if detail.kemampuan.lebih_pasca > 0}Terdapat kelebihan {angka(detail.kemampuan.lebih_pasca)} ASN setelah pensiun.{:else}Jumlah ASN tersisa sesuai kebutuhan minimum.{/if}
 						</div>
 						{#if detail.kemampuan.lebih_pasca > 0 && detail.lingkupAktif}
 							{#if detail.lingkupAktif.alih > 0}
 								<div class="lintasan"><span>{LABEL_FORMASI.alih}</span><strong>{angka(detail.lingkupAktif.alih)} ASN</strong></div>
 								{#if detail.lingkupAktif.tujuan.length}
-									<div class="keterangan">Tujuan: {detail.lingkupAktif.tujuan.slice(0, 6).map((t) => `${t.kecamatan} (${angka(t.jumlah)})`).join(', ')}{detail.lingkupAktif.tujuan.length > 6 ? `, +${detail.lingkupAktif.tujuan.length - 6} kecamatan lain` : ''}.</div>
+									<div class="keterangan">Kemungkinan tujuan penempatan: {detail.lingkupAktif.tujuan.slice(0, 6).map((t) => `${t.kecamatan} (${angka(t.jumlah)})`).join(', ')}{detail.lingkupAktif.tujuan.length > 6 ? `, +${detail.lingkupAktif.tujuan.length - 6} kecamatan lain` : ''}. Rekomendasi ini memerlukan kesediaan pegawai dan persetujuan pejabat berwenang.</div>
 								{/if}
 							{:else}
-								<div class="keterangan">Pada lingkup {LINGKUP_NAMA[app.lingkup]}, belum ada tujuan pemindahan yang terjangkau.</div>
+								<div class="keterangan">Pada lingkup {LINGKUP_NAMA[app.lingkup]}, belum tersedia kecamatan tujuan yang dapat dijangkau untuk penempatan ASN.</div>
 							{/if}
 						{/if}
 					{:else}
 						<div class="keterangan">
 							{#if detail.lingkupAktif && detail.lingkupAktif.masuk > 0 && detail.lingkupAktif.sisa === 0}
-								<i class="bi bi-check-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun, sudah dipenuhi bantuan {angka(detail.lingkupAktif.masuk)} ASN dari kecamatan lain.
+								<i class="bi bi-check-circle"></i>Kekurangan {angka(detail.kemampuan.pasca)} ASN setelah pensiun telah dipenuhi melalui penerimaan {angka(detail.lingkupAktif.masuk)} ASN dari kecamatan lain.
 							{:else if detail.lingkupAktif && detail.lingkupAktif.masuk > 0}
-								<i class="bi bi-exclamation-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun; menerima {angka(detail.lingkupAktif.masuk)} ASN, kekurangan {angka(detail.lingkupAktif.sisa)} ASN.
+								<i class="bi bi-exclamation-circle"></i>Kekurangan setelah pensiun {angka(detail.kemampuan.pasca)} ASN; tersedia penerimaan {angka(detail.lingkupAktif.masuk)} ASN sehingga sisa kekurangan {angka(detail.lingkupAktif.sisa)} ASN.
 							{:else}
-								<i class="bi bi-exclamation-circle"></i>Kurang {angka(detail.kemampuan.pasca)} ASN setelah pensiun dan belum ada bantuan pada lingkup ini.
+								<i class="bi bi-exclamation-circle"></i>Kekurangan setelah pensiun {angka(detail.kemampuan.pasca)} ASN; belum tersedia penerimaan ASN pada lingkup ini sehingga diperlukan usulan formasi atau perluasan lingkup.
 							{/if}
 						</div>
-						<h3>Bantuan dari kecamatan lain</h3>
-						<div class="keterangan">Salah satu lingkup, tidak dijumlahkan.</div>
+						<h3>Kemungkinan dukungan ASN dari kecamatan lain</h3>
+						<div class="keterangan">Setiap lingkup dihitung tersendiri dan tidak dijumlahkan; dukungan bersifat indikatif dan memerlukan persetujuan serta kesediaan pegawai.</div>
 						{#each detail.kemampuan.lingkup as l}
 							{#if l.lingkup > 0}
 								<div class="lintasan">
-									<span>Jika lingkup: {l.nama}</span>
-									<strong>{l.masuk > 0 ? `${angka(l.masuk)} ASN diterima · kekurangan ${angka(l.sisa)}` : `Belum ada · kekurangan ${angka(l.sisa)}`}</strong>
+									<span>Pada lingkup {l.nama}</span>
+									<strong>{l.masuk > 0 ? `${angka(l.masuk)} ASN dapat diterima · sisa kekurangan ${angka(l.sisa)}` : `Belum tersedia · sisa kekurangan ${angka(l.sisa)}`}</strong>
 								</div>
 							{/if}
 						{/each}
 						{#if detail.lingkupAktif?.pendonor?.length}
 							<div class="keterangan">
-								Diterima dari: {detail.lingkupAktif.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupAktif.pendonor.length > 6 ? `, +${detail.lingkupAktif.pendonor.length - 6} kecamatan lain` : ''}.
+								Kemungkinan pendukung: {detail.lingkupAktif.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupAktif.pendonor.length > 6 ? `, +${detail.lingkupAktif.pendonor.length - 6} kecamatan lain` : ''}.
 							</div>
 						{:else if detail.lingkupBantuan}
 							<div class="keterangan">
-								Pada lingkup {detail.lingkupBantuan.nama}, menerima {angka(detail.lingkupBantuan.masuk)} ASN dari {detail.lingkupBantuan.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupBantuan.pendonor.length > 6 ? `, +${detail.lingkupBantuan.pendonor.length - 6} kecamatan lain` : ''}. Perluas lingkup untuk memakai bantuan ini.
+								Pada lingkup {detail.lingkupBantuan.nama} tersedia kemungkinan penerimaan {angka(detail.lingkupBantuan.masuk)} ASN dari {detail.lingkupBantuan.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupBantuan.pendonor.length > 6 ? `, +${detail.lingkupBantuan.pendonor.length - 6} kecamatan lain` : ''}. Perluas lingkup pemindahan untuk memanfaatkan dukungan tersebut.
 							</div>
 						{:else}
-							<div class="keterangan">Tidak ada ASN dari kecamatan lain yang dapat dipindahkan pada semua lingkup.</div>
+							<div class="keterangan">Belum tersedia ASN dari kecamatan lain yang dapat dipindahkan pada seluruh lingkup; lanjutkan dengan usulan formasi baru.</div>
 						{/if}
 					{/if}
 
 					<details class="rincian-lipat">
-						<summary>Cara menghitung kebutuhan minimum</summary>
+						<summary>Dasar perhitungan kebutuhan minimum</summary>
 						<div class="isi-rincian">
 							<div class="lintasan"><span>PUS</span><strong>{angka(detail.sumber.pus)} ÷ {angka(app.pus)} → {angka(detail.hitungAsn.dariPus)} ASN</strong></div>
 							<div class="lintasan"><span>Desa/kelurahan</span><strong>{angka(detail.sumber.desa)} ÷ {angka(app.desa)} → {angka(detail.hitungAsn.dariDesa)} ASN</strong></div>
@@ -481,20 +497,20 @@
 				{/if}
 
 				<button type="button" class="btn tautan" onclick={telusuri}>
-					<i class="bi bi-arrow-down"></i> Tampilkan di tabel
+					<i class="bi bi-arrow-down"></i> Tampilkan rincian di tabel
 				</button>
 			{:else}
-				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada wilayah pada filter ini.</span></div>
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia wilayah pada filter ini.</span></div>
 			{/if}
 		</Panel>
 
 		<Panel
 			title="Kemampuan ASN per tahun"
-			hint="Pensiun kumulatif dan ASN tersisa per tahun."
+			hint="Proyeksi kemampuan ASN per tahun hingga batas tahun terpilih."
 			cls="peta-tahun"
 		>
 			{#if !detail}
-				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada wilayah pada filter ini.</span></div>
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia wilayah pada filter ini.</span></div>
 			{:else if detail.verifikasi}
 				<div class="kosong kecil"><i class="bi bi-info-circle"></i><span>{LABEL_VERIFIKASI}</span></div>
 			{:else}
@@ -506,7 +522,8 @@
 
 	<Panel
 		title="Lembar Keputusan"
-		hint="CSV mengikuti tampilan dan pencarian."
+		hint="Unduhan CSV mengikuti tampilan dan pencarian aktif. Tabel memuat dasar rekomendasi penataan ASN per wilayah."
+		cls="panel-keputusan"
 	>
 		{#snippet action()}
 			<button type="button" class="btn unduh" onclick={unduh}>
@@ -540,10 +557,22 @@
 			</div>
 		</div>
 
-		{#if !daftarCari.length}
-			<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada hasil untuk pilihan ini.</span></div>
-		{:else}
-			<PlainTable columns={kolomTabel} rows={potongan} />
-		{/if}
+		<div class="tabel-layar">
+			{#if !daftarCari.length}
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia data untuk pilihan ini.</span></div>
+			{:else}
+				<PlainTable columns={kolomTabel} rows={potongan} />
+			{/if}
+		</div>
+		<div class="cetak-saja">
+			<div class="keterangan">
+				Tampilan: {namaTampilan} · {angka(daftar.length)} baris.
+			</div>
+			{#if daftar.length}
+				<PlainTable columns={kolomTabel} rows={daftar} />
+			{:else}
+				<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak tersedia data untuk pilihan ini.</span></div>
+			{/if}
+		</div>
 	</Panel>
 </div>

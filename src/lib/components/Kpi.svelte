@@ -6,7 +6,7 @@
 	<div class="k-label">
 		<span>{label}</span>
 		{#if hint}
-			<button type="button" class="info" title={hint} aria-label="Keterangan">
+			<button type="button" class="info" title={hint} aria-label="Dasar pertimbangan">
 				<i class="bi bi-info-circle"></i>
 			</button>
 		{/if}

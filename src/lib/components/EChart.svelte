@@ -24,7 +24,7 @@
 		};
 		terapkanPreferensi();
 		mq?.addEventListener?.('change', terapkanPreferensi);
-		chart = echarts.init(el, null, { renderer: 'svg' });
+		chart = echarts.init(el, null, { renderer: 'svg', useViewBox: true });
 		chart.setOption(opsiAman(option));
 		if (onclick) chart.on('click', (p) => onclick(p));
 		if (onZrClick) {

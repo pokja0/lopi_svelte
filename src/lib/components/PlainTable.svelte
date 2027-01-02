@@ -24,7 +24,7 @@
 		</thead>
 		<tbody>
 			{#if !rows.length}
-				<tr><td colspan={columns.length} class="kosong-sel">Tidak ada baris untuk pilihan ini.</td></tr>
+				<tr><td colspan={columns.length} class="kosong-sel">Tidak tersedia data untuk pilihan ini.</td></tr>
 			{:else}
 				{#each rows as r, i}
 					<tr class={totalRows.includes(i) ? 'baris-total' : ''}>

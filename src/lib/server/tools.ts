@@ -123,7 +123,7 @@ export function hitungSimulasi(args: any = {}) {
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		sumber: 'Simulasi LOPI PKB atas agregat SIGA K/0 23 Desember 2026',
 		batasan: 'Simulasi mengasumsikan kontrak PPPK diperpanjang sampai BUP; verifikasi status, jenjang, dan BUP melalui SIASN.',
-		kerangka: 'Pensiun mengurangi ASN yang tersedia. ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dipindahkan ke kecamatan yang kekurangan sesuai lingkup. Pensiunan tidak dipindahkan; kecamatan asal tidak turun di bawah kebutuhan minimum.'
+		kerangka: 'Pensiun mengurangi ASN yang tersedia. ASN aktif dari kecamatan yang setelah dikurangi pensiun masih berlebih dapat dipindahkan ke kecamatan yang kekurangan sesuai lingkup. Pensiunan tidak termasuk ASN yang dapat dipindahkan; kecamatan asal tidak turun di bawah kebutuhan minimum. Rekomendasi bersifat indikatif dan tidak mengikat.'
 	};
 	const nVerif = f.lok.filter((r) => r.verifikasi !== '').length;
 	if (!hasil.length) {
@@ -297,7 +297,7 @@ export function cekKemampuanKecamatan(args: any = {}) {
 			pensiun_tahun_dipakai: skenario ?? pensiunAktualTahun
 		},
 		sumber: 'SIGA K/0 23 Desember 2026; simulasi LOPI PKB',
-		catatan: 'Tahun 2027 memasukkan tunggakan BUP hingga 2026. Jika pensiun_tahun diisi, angka itu menggantikan jumlah pensiun tahun terpilih; tahun lain memakai data K/0.'
+		catatan: 'Tahun 2027 memasukkan tunggakan BUP hingga 2026. Jika pensiun_tahun diisi, angka itu menggantikan jumlah pensiun tahun terpilih; tahun lain memakai data K/0. Rekomendasi bersifat indikatif dan pelaksanaan mutasi mempertimbangkan kesediaan pegawai serta kondisi keluarga.'
 	};
 	if (sumber.verifikasi !== '') {
 		return {
@@ -381,7 +381,7 @@ export function peringkatWilayah(args: any = {}) {
 		tingkat, urut_menurut: ukuran, batas,
 		parameter: { pus_per_asn: p.pus, desa_per_asn: p.desa, lingkup: LINGKUP_NAMA[p.lingkup], hingga_tahun: p.tahun },
 		daftar: r,
-		catatan: 'Diurutkan dari nilai terbesar. ASN yang dipindahkan ke kecamatan lain dihitung di kecamatan asal; yang diterima dari kecamatan lain dihitung di kecamatan tujuan.'
+		catatan: 'Diurutkan dari nilai terbesar. ASN yang dapat dipindahkan ke kecamatan lain dihitung di kecamatan asal; yang dapat diterima dari kecamatan lain dihitung di kecamatan tujuan.'
 	};
 }
 

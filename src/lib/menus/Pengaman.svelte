@@ -171,7 +171,7 @@
 			sub={xNon.length ? `${angka(jumlah(xNon, 'mandiri'))} PUS · Juni 2026 · ${xNon.length} kecamatan` : 'Di luar cakupan 821 kecamatan'}
 			icon="bi-houses"
 			tone="emas"
-			hint="Semua petugas yang tercatat membina desa ini berstatus Non-ASN. Data penugasan desa mencakup 821 kecamatan pada Juni 2026."
+			hint="Desa dengan seluruh petugas tercatat berstatus Non-ASN; menjadi dasar prioritas pembinaan dan usulan PPPK. Cakupan data penugasan desa 821 kecamatan per Juni 2026."
 		/>
 		<Kpi
 			label="Kecamatan dengan data penugasan desa"
@@ -183,7 +183,7 @@
 		<Kpi
 			label="Kecamatan yang perlu verifikasi"
 			value={angka(lok.filter((r) => r.verifikasi !== '').length)}
-			sub="Di luar simulasi · K/0"
+			sub="Dikecualikan dari simulasi · K/0"
 			icon="bi-clipboard-check"
 			tone={lok.some((r) => r.verifikasi !== '') ? 'jingga' : 'hijau'}
 		/>
@@ -192,7 +192,7 @@
 			value={profil.total ? angka(profil.periksa) : '—'}
 			sub={!profil.total ? LABEL_TANPA_CATATAN : totalPensiun === 0 ? 'Tidak ada pensiun tercatat hingga 2031' : `dari ${angka(totalPensiun)} pensiun hingga 2031`}
 			icon="bi-file-earmark-check"
-			hint="Pensiun terkait kecamatan yang perlu verifikasi. Catatan ini dikeluarkan dari simulasi."
+			hint="Catatan pensiun pada kecamatan yang memerlukan verifikasi; dikecualikan dari simulasi sampai data SIASN terkonfirmasi."
 			tone={profil.total && profil.periksa > 0 ? 'jingga' : 'netral'}
 		/>
 	</div>
@@ -200,11 +200,11 @@
 	<div class="pasang setara">
 		<Panel
 			title="Desa yang memerlukan petugas pengganti"
-			hint="Desa yang semua petugas tercatatnya mencapai BUP pada periode dipilih; PUS November 2026 dihitung sekali per desa."
+			hint="Desa dengan seluruh petugas tercatat mencapai BUP pada periode terpilih; menjadi dasar prioritas penempatan petugas pengganti. PUS November 2026 dihitung sekali per desa."
 		>
 			{#snippet action()}<span class="tanda">TAPIS</span>{/snippet}
 			{#if !risiko.length}
-				<div class="chart-kosong" style="height:215px">Data desa belum tertaut</div>
+				<div class="chart-kosong" style="height:215px">Data penugasan desa belum tersedia untuk cakupan ini</div>
 			{:else}
 				<EChart option={opsiRawan} height={215} ariaLabel="Desa yang memerlukan petugas pengganti" />
 			{/if}
@@ -213,7 +213,7 @@
 			{/if}
 		</Panel>
 
-		<Panel title="Pensiun menurut jenjang jabatan" hint="Termasuk catatan pensiun yang perlu verifikasi. Jenjang jabatan harus cocok dengan formasi.">
+		<Panel title="Pensiun menurut jenjang jabatan" hint="Proyeksi pensiun hingga 2031 termasuk catatan yang memerlukan verifikasi. Kesesuaian jenjang jabatan perlu dipastikan dengan formasi yang tersedia.">
 			{#if !profil.total}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{LABEL_TANPA_CATATAN}</span></div>
 			{:else}
@@ -231,18 +231,18 @@
 	</div>
 
 	<div class="pasang setara">
-		<Panel title="Pelatihan dan perlengkapan petugas" hint="KIP/Konseling yang tidak tercantum di kolom Pelatihan Teknis belum dapat dipastikan.">
+		<Panel title="Pelatihan dan perlengkapan petugas" hint="KIP/Konseling yang tidak tercantum pada kolom Pelatihan Teknis belum dapat dipastikan; gunakan sebagai dasar pemetaan kebutuhan pengembangan kapasitas.">
 			{#if !profil.total}
 				<div class="kosong"><i class="bi bi-info-circle"></i><span>{LABEL_TANPA_CATATAN}</span></div>
 			{:else}
 				<PlainTable columns={kolomAlat} rows={alatRows} />
 				{#if !profil.non}
-					<div class="keterangan">Belum ada catatan petugas Non-ASN di K/0.</div>
+					<div class="keterangan">Belum tersedia catatan petugas Non-ASN pada K/0.</div>
 				{/if}
 			{/if}
 		</Panel>
 
-		<Panel title="Data yang perlu verifikasi" hint="Satu catatan dapat masuk ke beberapa kategori; jangan dijumlahkan antarbaris.">
+		<Panel title="Data yang perlu verifikasi" hint="Satu catatan dapat masuk ke beberapa kategori dan tidak dijumlahkan antarbaris; selesaikan verifikasi sebelum menetapkan rekomendasi.">
 			<PlainTable columns={kolomCek} rows={cekRows} />
 		</Panel>
 	</div>

@@ -7,7 +7,7 @@
 		<div class="judul-blok">
 			<h2>{title}</h2>
 			{#if hint}
-				<button type="button" class="info" title={hint} aria-label="Keterangan">
+				<button type="button" class="info" title={hint} aria-label="Dasar pertimbangan">
 					<i class="bi bi-info-circle"></i>
 				</button>
 			{/if}

@@ -232,7 +232,7 @@
 		const bawahAsn = asn.nBand[0] + asn.nBand[1];
 		const anomNon = nilaiStatus('Non-ASN', 'usia_anomali');
 		const anomAsn = nilaiStatus('ASN', 'usia_anomali');
-		return `Median usia Non-ASN ${angka(non.median, 1)} tahun (n=${angka(non.n)}) dan ASN ${angka(asn.median, 1)} tahun (n=${angka(asn.n)}). Di bawah 35 tahun: ${persen(bawahNon, non.n)} untuk Non-ASN dan ${persen(bawahAsn, asn.n)} untuk ASN. Usia <20 tahun dan tanggal lahir pengganti 2007 dikecualikan (${angka(anomNon)} Non-ASN dan ${angka(anomAsn)} ASN).`;
+		return `Median usia Non-ASN ${angka(non.median, 1)} tahun (n=${angka(non.n)}) dan ASN ${angka(asn.median, 1)} tahun (n=${angka(asn.n)}). Di bawah 35 tahun: ${persen(bawahNon, non.n)} untuk Non-ASN dan ${persen(bawahAsn, asn.n)} untuk ASN. Usia <20 tahun dan tanggal lahir pengganti 2007 dikecualikan (${angka(anomNon)} Non-ASN dan ${angka(anomAsn)} ASN). Implikasi kebijakan: sebaran usia ini menjadi dasar pemetaan regenerasi dan prioritas usulan PPPK.`;
 	});
 
 	// --- Keahlian ---
@@ -292,7 +292,7 @@
 		const nbNon = nilaiStatus('Non-ASN', 'nbina_total') / Math.max(nilaiStatus('Non-ASN', 'nbina_n'), 1);
 		const nbAsn = nilaiStatus('ASN', 'nbina_total') / Math.max(nilaiStatus('ASN', 'nbina_n'), 1);
 		const pct = (v) => (Number.isNaN(v) ? '—' : `${angka(v, 1)}%`);
-		return `Pendidikan D3 ke atas mencakup ${pct(x.non[0])} Non-ASN dan ${pct(x.asn[0])} ASN; program studi kesehatan mencakup ${pct(x.non[1])} Non-ASN dan ${pct(x.asn[1])} ASN. KIP/Konseling tercatat untuk ${pct(x.non[2])} Non-ASN dan ${pct(x.asn[2])} ASN; pelatihan fungsional untuk ${pct(x.non[3])} Non-ASN dan ${pct(x.asn[3])} ASN. Rata-rata desa binaan per petugas sebesar ${angka(nbNon, 1)} untuk Non-ASN dan ${angka(nbAsn, 1)} untuk ASN.`;
+		return `Pendidikan D3 ke atas mencakup ${pct(x.non[0])} Non-ASN dan ${pct(x.asn[0])} ASN; program studi kesehatan mencakup ${pct(x.non[1])} Non-ASN dan ${pct(x.asn[1])} ASN. KIP/Konseling tercatat untuk ${pct(x.non[2])} Non-ASN dan ${pct(x.asn[2])} ASN; pelatihan fungsional untuk ${pct(x.non[3])} Non-ASN dan ${pct(x.asn[3])} ASN. Rata-rata desa binaan per petugas sebesar ${angka(nbNon, 1)} untuk Non-ASN dan ${angka(nbAsn, 1)} untuk ASN. Rekomendasi: kualifikasi dan pelatihan tersebut menjadi dasar penyusunan program pengembangan kapasitas serta prioritas usulan PPPK.`;
 	});
 
 	// --- Tabel Non-ASN menurut wilayah ---
@@ -373,8 +373,8 @@
 	const satuanTingkat = $derived({ prov: 'provinsi', kab: 'kabupaten/kota', kec: 'kecamatan' }[tingkat]);
 	const keteranganCakupan = $derived.by(() => {
 		const w = app.w;
-		if (w.kode !== '*') return `Tabel hanya menghitung Kecamatan ${judul(app.lok[0]?.kec ?? '')}; nama wilayah induk diberi keterangan cakupan.`;
-		if (w.kab !== '*') return `Tabel hanya menghitung ${judul(w.kab)}; pada tingkat provinsi, nama wilayah induk diberi keterangan cakupan.`;
+		if (w.kode !== '*') return `Cakupan tabel: Kecamatan ${judul(app.lok[0]?.kec ?? '')}; nama wilayah induk diberi keterangan cakupan.`;
+		if (w.kab !== '*') return `Cakupan tabel: ${judul(w.kab)}; pada tingkat provinsi, nama wilayah induk diberi keterangan cakupan.`;
 		return '';
 	});
 	const kolomUsia = [
@@ -447,7 +447,7 @@
 			sub={ringkas.total > 0 ? `${persen(ringkas.nNon, ringkas.total)} dari ${angka(ringkas.total)} petugas · K/0 Des 2026` : LABEL_TANPA_CATATAN}
 			icon="bi-people"
 			tone="emas"
-			hint="Jumlah petugas Non-ASN yang tercatat di K/0. Data ini mendukung usulan prioritas PPPK dan tidak mengurangi kebutuhan formasi ASN."
+			hint="Jumlah petugas Non-ASN pada K/0; menjadi dasar usulan prioritas PPPK dan tidak mengurangi kebutuhan formasi ASN."
 		/>
 		<Kpi
 			label="Median usia Non-ASN"
@@ -455,7 +455,7 @@
 			sub={Number.isNaN(ringkas.medAsn) ? 'tahun · Median usia ASN belum tersedia' : `tahun · ASN ${angka(ringkas.medAsn, 1)} tahun`}
 			icon="bi-calendar-event"
 			tone="biru"
-			hint="Usia dihitung per 23 Desember 2026. Usia di bawah 20 tahun dan tanggal lahir pengganti tahun 2007 dikecualikan."
+			hint="Usia dihitung per 23 Desember 2026; usia di bawah 20 tahun dan tanggal lahir pengganti tahun 2007 dikecualikan. Sebaran usia menjadi dasar pemetaan regenerasi dan usulan PPPK."
 		/>
 		<Kpi
 			label="Pendidikan D3 ke atas"
@@ -463,7 +463,7 @@
 			sub={ringkas.nNon > 0 ? `${angka(ringkas.d3Non)} orang · ASN ${persen(ringkas.d3Asn, ringkas.nAsn)}` : LABEL_TANPA_NONASN}
 			icon="bi-mortarboard"
 			tone="hijau"
-			hint="Persentase Non-ASN berpendidikan D3, D4/S1, atau S2."
+			hint="Persentase Non-ASN berpendidikan D3, D4/S1, atau S2; menjadi dasar pertimbangan kualifikasi dalam usulan PPPK."
 		/>
 		<Kpi
 			label="KIP/Konseling"
@@ -471,7 +471,7 @@
 			sub={ringkas.nNon > 0 ? `${angka(ringkas.kipNon)} orang · ASN ${persen(ringkas.kipAsn, ringkas.nAsn)}` : LABEL_TANPA_NONASN}
 			icon="bi-patch-check"
 			tone="jingga"
-			hint="Persentase Non-ASN dengan catatan pelatihan KIP/Konseling pada kolom Pelatihan Teknis K/0."
+			hint="Persentase Non-ASN dengan catatan pelatihan KIP/Konseling pada kolom Pelatihan Teknis K/0; menjadi dasar prioritas penguatan kapasitas."
 		/>
 	</div>
 
@@ -483,10 +483,10 @@
 
 	<Panel
 		title="Capaian layanan menurut komposisi petugas"
-		hint="Kelompok dominan dari FTE; kecamatan seimbang tidak disertakan. Olahan AGV memasukkan 12 PLKB tanpa status ke FTE Non-ASN. Tiap baris membandingkan dua kelompok dengan skala tersendiri."
+		hint="Kelompok dominan ditentukan dari FTE; kecamatan seimbang tidak disertakan. Olahan AGV memasukkan 12 PLKB tanpa status ke FTE Non-ASN. Setiap baris membandingkan dua kelompok dengan skala tersendiri; capaian merupakan agregat faskes/kecamatan dan tidak menunjukkan kinerja per petugas atau sebab-akibat."
 	>
 		{#if !barisCapaian.length}
-			<div class="kosong"><i class="bi bi-info-circle"></i><span>Tidak ada kelompok pembanding Non-ASN dan ASN pada filter ini (kecamatan seimbang atau data belum tersedia).</span></div>
+			<div class="kosong"><i class="bi bi-info-circle"></i><span>Belum tersedia kelompok pembanding Non-ASN dan ASN pada cakupan ini (kecamatan seimbang atau data belum tersedia).</span></div>
 		{:else}
 			<div class="banding">
 				<div class="banding-kepala">
@@ -518,10 +518,10 @@
 	<div class="pasang atas">
 		<Panel
 			title="Usia petugas Non-ASN dan ASN"
-			hint="Persentase per kelompok usia, K/0 23 Desember 2026. Usia di bawah 20 tahun dan tanggal lahir pengganti tahun 2007 dikecualikan."
+			hint="Sebaran usia per kelompok, K/0 23 Desember 2026; usia di bawah 20 tahun dan tanggal lahir pengganti tahun 2007 dikecualikan. Gunakan untuk memetakan kebutuhan regenerasi dan usulan PPPK."
 		>
 			{#if !opsiUsia}
-				<div class="chart-kosong" style="height:320px">Data usia tidak tersedia untuk wilayah ini</div>
+				<div class="chart-kosong" style="height:320px">Data usia belum tersedia untuk cakupan ini</div>
 			{:else}
 				<EChart option={opsiUsia} height={320} ariaLabel="Usia petugas Non-ASN dan ASN" />
 				<p class="keterangan">{catatanUsia}</p>
@@ -534,10 +534,10 @@
 
 		<Panel
 			title="Pendidikan dan pelatihan Non-ASN dan ASN"
-			hint="Persentase terhadap seluruh Non-ASN atau ASN K/0. D3 ke atas: D3, D4/S1, S2; prodi kesehatan: Bidan, Perawat, Kesehatan Masyarakat."
+			hint="Persentase terhadap seluruh Non-ASN atau ASN K/0; D3 ke atas mencakup D3, D4/S1, dan S2; prodi kesehatan mencakup Bidan, Perawat, dan Kesehatan Masyarakat. Gunakan untuk menyusun prioritas pengembangan kapasitas."
 		>
 			{#if !opsiKeahlian}
-				<div class="chart-kosong" style="height:320px">Data pendidikan dan pelatihan tidak tersedia untuk wilayah ini</div>
+				<div class="chart-kosong" style="height:320px">Data pendidikan dan pelatihan belum tersedia untuk cakupan ini</div>
 			{:else}
 				<EChart option={opsiKeahlian} height={320} ariaLabel="Pendidikan dan pelatihan Non-ASN dan ASN" />
 				<p class="keterangan">{catatanKeahlian}</p>
@@ -551,7 +551,7 @@
 
 	<Panel
 		title="Non-ASN menurut wilayah"
-		hint={`Tabel mengikuti filter dan tingkat wilayah (${satuanTingkat}). Desa dan PUS Non-ASN dari cakupan 821 kecamatan Juni 2026; tanda — berarti data belum tersedia.`}
+		hint={`Tabel mengikuti filter dan tingkat wilayah (${satuanTingkat}). Desa dan PUS Non-ASN berasal dari cakupan 821 kecamatan Juni 2026; tanda — berarti data belum tersedia.`}
 	>
 		{#snippet action()}
 			<label class="kendali-mini">
@@ -572,7 +572,7 @@
 			<div class="keterangan"><i class="bi bi-info-circle"></i>{keteranganCakupan}</div>
 		{/if}
 		{#if !tabelData || !tabelData.length}
-			<div class="kosong"><i class="bi bi-info-circle"></i><span>Data Non-ASN tidak tersedia untuk wilayah ini.</span></div>
+			<div class="kosong"><i class="bi bi-info-circle"></i><span>Data Non-ASN belum tersedia untuk cakupan ini.</span></div>
 		{:else}
 			<DataTable columns={kolomTabel} rows={tabelData} pageSizeDefault={10} />
 		{/if}
