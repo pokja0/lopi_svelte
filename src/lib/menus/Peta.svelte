@@ -449,7 +449,7 @@
 							<strong style="color:var(--hijau)">Kelebihan {angka(detail.kemampuan.lebih_pasca)} ASN</strong>
 						{:else}
 							<strong style={detail.sisaAktif === 0 ? 'color:var(--hijau)' : 'color:var(--jingga)'}>
-								{detail.sisaAktif === 0 ? 'Tidak ada sisa kekurangan' : `Sisa kekurangan ${angka(detail.sisaAktif)} ASN`}
+								{detail.sisaAktif === 0 ? 'Dapat Terpenuhi' : `Sisa kekurangan ${angka(detail.sisaAktif)} ASN`}
 							</strong>
 						{/if}
 					</div>
