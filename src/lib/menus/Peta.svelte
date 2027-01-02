@@ -368,7 +368,7 @@
 	<div class="pasang peta-grid">
 		<Panel
 			title="Peta kekurangan ASN per kecamatan"
-			hint="“Sebelum”: kekurangan awal K/0 2026. “Sesudah”: sisa kekurangan setelah pensiun dan pemindahan ASN. Pilih kecamatan pada peta untuk meninjau dasar rekomendasi."
+			hint="“Sebelum”: kekurangan awal K/0 2026. “Sesudah”: sisa kekurangan setelah pensiun dan rekomendasi penempatan ASN. Pilih kecamatan pada peta untuk meninjau dasar rekomendasi."
 			cls="peta-panel"
 		>
 			{#snippet action()}
@@ -445,7 +445,7 @@
 							{#if detail.lingkupAktif.alih > 0}
 								<div class="lintasan"><span>{LABEL_FORMASI.alih}</span><strong>{angka(detail.lingkupAktif.alih)} ASN</strong></div>
 								{#if detail.lingkupAktif.tujuan.length}
-									<div class="keterangan">Kemungkinan tujuan penempatan: {detail.lingkupAktif.tujuan.slice(0, 6).map((t) => `${t.kecamatan} (${angka(t.jumlah)})`).join(', ')}{detail.lingkupAktif.tujuan.length > 6 ? `, +${detail.lingkupAktif.tujuan.length - 6} kecamatan lain` : ''}.</div>
+									<div class="keterangan">Rekomendasi tujuan penempatan: {detail.lingkupAktif.tujuan.slice(0, 6).map((t) => `${t.kecamatan} (${angka(t.jumlah)})`).join(', ')}{detail.lingkupAktif.tujuan.length > 6 ? `, +${detail.lingkupAktif.tujuan.length - 6} kecamatan lain` : ''}.</div>
 								{/if}
 							{:else}
 								<div class="keterangan">Pada lingkup {LINGKUP_NAMA[app.lingkup]}, belum tersedia kecamatan tujuan yang dapat dijangkau untuk penempatan ASN.</div>
@@ -454,14 +454,14 @@
 					{:else}
 						<div class="keterangan">
 							{#if detail.lingkupAktif && detail.lingkupAktif.masuk > 0 && detail.lingkupAktif.sisa === 0}
-								<i class="bi bi-check-circle"></i>Kekurangan {angka(detail.kemampuan.pasca)} ASN setelah pensiun telah dipenuhi melalui penerimaan {angka(detail.lingkupAktif.masuk)} ASN dari kecamatan lain.
+								<i class="bi bi-check-circle"></i>Kekurangan {angka(detail.kemampuan.pasca)} ASN setelah pensiun dapat dipenuhi dari {angka(detail.lingkupAktif.masuk)} ASN di kecamatan lain sesuai rekomendasi lingkup ini.
 							{:else if detail.lingkupAktif && detail.lingkupAktif.masuk > 0}
-								<i class="bi bi-exclamation-circle"></i>Kekurangan setelah pensiun {angka(detail.kemampuan.pasca)} ASN; tersedia penerimaan {angka(detail.lingkupAktif.masuk)} ASN sehingga sisa kekurangan {angka(detail.lingkupAktif.sisa)} ASN.
+								<i class="bi bi-exclamation-circle"></i>Kekurangan setelah pensiun {angka(detail.kemampuan.pasca)} ASN; tersedia {angka(detail.lingkupAktif.masuk)} ASN yang dapat diterima dari kecamatan lain sehingga sisa kekurangan {angka(detail.lingkupAktif.sisa)} ASN.
 							{:else}
-								<i class="bi bi-exclamation-circle"></i>Kekurangan setelah pensiun {angka(detail.kemampuan.pasca)} ASN; belum tersedia penerimaan ASN pada lingkup ini sehingga diperlukan usulan formasi atau perluasan lingkup.
+								<i class="bi bi-exclamation-circle"></i>Kekurangan setelah pensiun {angka(detail.kemampuan.pasca)} ASN; belum tersedia ASN dari kecamatan lain yang dapat diterima pada lingkup ini sehingga diperlukan usulan formasi atau perluasan lingkup.
 							{/if}
 						</div>
-						<h3>Kemungkinan dukungan ASN dari kecamatan lain</h3>
+						<h3>Rekomendasi dukungan ASN dari kecamatan lain</h3>
 						<div class="keterangan">Setiap lingkup dihitung tersendiri dan tidak dijumlahkan.</div>
 						{#each detail.kemampuan.lingkup as l}
 							{#if l.lingkup > 0}
@@ -473,11 +473,11 @@
 						{/each}
 						{#if detail.lingkupAktif?.pendonor?.length}
 							<div class="keterangan">
-								Kemungkinan pendukung: {detail.lingkupAktif.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupAktif.pendonor.length > 6 ? `, +${detail.lingkupAktif.pendonor.length - 6} kecamatan lain` : ''}.
+								Kemungkinan sumber dukungan ASN: {detail.lingkupAktif.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupAktif.pendonor.length > 6 ? `, +${detail.lingkupAktif.pendonor.length - 6} kecamatan lain` : ''}.
 							</div>
 						{:else if detail.lingkupBantuan}
 							<div class="keterangan">
-								Pada lingkup {detail.lingkupBantuan.nama} tersedia kemungkinan penerimaan {angka(detail.lingkupBantuan.masuk)} ASN dari {detail.lingkupBantuan.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupBantuan.pendonor.length > 6 ? `, +${detail.lingkupBantuan.pendonor.length - 6} kecamatan lain` : ''}. Perluas lingkup pemindahan untuk memanfaatkan dukungan tersebut.
+								Pada lingkup {detail.lingkupBantuan.nama} tersedia {angka(detail.lingkupBantuan.masuk)} ASN yang dapat diterima dari {detail.lingkupBantuan.pendonor.slice(0, 6).map((p) => `${p.kecamatan} (${angka(p.jumlah)})`).join(', ')}{detail.lingkupBantuan.pendonor.length > 6 ? `, +${detail.lingkupBantuan.pendonor.length - 6} kecamatan lain` : ''}. Perluas lingkup pemindahan untuk memanfaatkan dukungan tersebut.
 							</div>
 						{:else}
 							<div class="keterangan">Belum tersedia ASN dari kecamatan lain yang dapat dipindahkan pada seluruh lingkup; lanjutkan dengan usulan formasi baru.</div>

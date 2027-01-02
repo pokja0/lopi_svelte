@@ -28,7 +28,7 @@ export const MODE_SIMULASI = [
 ];
 
 export const PESAN_VERIFIKASI = 'Data wilayah memerlukan verifikasi. Buka menu Peta dan Rincian untuk meninjau.';
-export const PESAN_TANPA_USULAN = 'Tidak terdapat rekomendasi pemindahan ASN dari atau ke wilayah terpilih.';
+export const PESAN_TANPA_USULAN = 'Tidak terdapat rekomendasi penempatan ASN dari atau ke wilayah terpilih.';
 export const LABEL_TERATASI = 'Kekurangan yang teratasi';
 export const LABEL_TANPA_CATATAN = 'Belum tersedia catatan petugas pada K/0';
 export const LABEL_TANPA_NONASN = 'Belum tersedia catatan petugas Non-ASN pada K/0';

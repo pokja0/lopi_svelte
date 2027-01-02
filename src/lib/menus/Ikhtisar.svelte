@@ -173,7 +173,7 @@
 		if (!d.length) return null;
 		const mode = modeLebih;
 		const level = divergenLevel;
-		const label = mode === 'awal' ? 'Sebelum simulasi (K/0 2026)' : 'Sesudah simulasi (pensiun dan pemindahan ASN)';
+		const label = mode === 'awal' ? 'Sebelum simulasi (K/0 2026)' : 'Sesudah simulasi (pensiun dan rekomendasi penempatan ASN)';
 		const z = d.map((r) => ({
 			...r,
 			kurang: mode === 'awal' ? r.awal : r.sisa,
@@ -498,7 +498,7 @@
 			</div>
 			<div class="keputusan-pendukung">
 				<div class="kumpulan keputusan-tiga">
-					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="dasar pertimbangan pemindahan" icon="bi-people" tone="biru" hint="Kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum pemindahan ASN." />
+					<Kpi label={LABEL_FORMASI.pasca} value={angka(ring.pasca)} sub="dasar pertimbangan penempatan" icon="bi-people" tone="biru" hint="Kebutuhan minimum dikurangi ASN yang tersisa setelah pensiun sampai tahun terpilih, sebelum rekomendasi penempatan ASN." />
 					<Kpi label={LABEL_FORMASI.alih} value={angka(ring.alih)} sub="sesuai lingkup pemindahan" icon="bi-arrow-left-right" tone="emas" hint="Rekomendasi penempatan ASN aktif yang dapat dipindahkan dari kecamatan yang setelah dikurangi pensiun masih berlebih ke kecamatan yang kekurangan sesuai lingkup terpilih." />
 					<Kpi label={LABEL_TERATASI} value={persen(ring.pasca - ring.sisa, ring.pasca)} sub="dari kekurangan setelah pensiun" icon="bi-graph-down-arrow" tone="hijau" hint="Persentase kekurangan setelah pensiun yang dapat dipenuhi dari ASN yang dapat diterima dari kecamatan lain; — bila kekurangan setelah pensiun nol." />
 				</div>
@@ -543,7 +543,7 @@
 
 	<Panel
 		title="Kekurangan dan kelebihan menurut wilayah"
-		hint="Sebelum: kondisi K/0 2026. Sesudah: setelah pensiun dan pemindahan ASN. Gunakan tabel lengkap untuk menetapkan prioritas wilayah."
+		hint="Sebelum: kondisi K/0 2026. Sesudah: setelah pensiun dan rekomendasi penempatan ASN. Gunakan tabel lengkap untuk menetapkan prioritas wilayah."
 		cls="penuh panel-divergen"
 	>
 		{#snippet action()}
@@ -599,7 +599,7 @@
 	</Panel>
 
 	<Panel
-		title="Asal dan tujuan pemindahan ASN"
+		title="Rekomendasi asal dan tujuan penempatan ASN"
 		hint="Lebar pita menunjukkan jumlah ASN aktif yang dapat dipindahkan dari wilayah asal ke wilayah tujuan sebagai bahan pertimbangan. Tabel lengkap memuat tahun, jalur, dan koordinasi sebagai dasar tindak lanjut."
 		cls="penuh panel-sankey"
 	>
@@ -631,10 +631,10 @@
 		{#if sankeyView !== 'tabel'}
 			{#if dataSankey && opsiSankey}
 				<div class="sankey-gulir">
-					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey asal dan tujuan pemindahan ASN" />
+					<EChart option={opsiSankey} height={dataSankey.tinggi} ariaLabel="Diagram Sankey rekomendasi asal dan tujuan penempatan ASN" />
 				</div>
 			{:else}
-				<div class="chart-kosong" style="height:480px">Belum terdapat rekomendasi pemindahan ASN pada cakupan ini</div>
+				<div class="chart-kosong" style="height:480px">Belum terdapat rekomendasi penempatan ASN pada cakupan ini</div>
 			{/if}
 		{/if}
 
