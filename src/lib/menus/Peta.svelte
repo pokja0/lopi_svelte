@@ -232,6 +232,27 @@
 		};
 	});
 
+	const ringkasanLingkup = $derived.by(() => {
+		const lk = detail?.kemampuan?.lingkup?.filter((l) => l.lingkup > 0) ?? [];
+		const grup = [];
+		for (const l of lk) {
+			const akhir = grup[grup.length - 1];
+			if (akhir && akhir.masuk === l.masuk && akhir.sisa === l.sisa) {
+				akhir.nama.push(l.nama);
+			} else {
+				grup.push({ nama: [l.nama], masuk: l.masuk, sisa: l.sisa });
+			}
+		}
+		return grup.map((g) => ({
+			label:
+				g.nama.length === 3 ? 'Seluruh lingkup'
+				: g.nama.length === 2 ? `${g.nama[0]} dan ${g.nama[1]}`
+				: g.nama[0],
+			masuk: g.masuk,
+			sisa: g.sisa
+		}));
+	});
+
 	const kolomTahunDetail = [
 		{ key: 'tahun', label: 'Tahun' },
 		{ key: 'pensiun_tahun', label: 'Pensiun tahun itu', align: 'right' },
@@ -463,13 +484,11 @@
 						</div>
 						<h3>Rekomendasi dukungan ASN dari kecamatan lain</h3>
 						<div class="keterangan">Setiap lingkup dihitung tersendiri dan tidak dijumlahkan.</div>
-						{#each detail.kemampuan.lingkup as l}
-							{#if l.lingkup > 0}
-								<div class="lintasan">
-									<span>Pada lingkup {l.nama}</span>
-									<strong>{l.masuk > 0 ? `${angka(l.masuk)} ASN dapat diterima · sisa kekurangan ${angka(l.sisa)}` : `Belum tersedia · sisa kekurangan ${angka(l.sisa)}`}</strong>
-								</div>
-							{/if}
+						{#each ringkasanLingkup as g}
+							<div class="lintasan">
+								<span>{g.label}</span>
+								<strong>{g.masuk > 0 ? `${angka(g.masuk)} ASN dapat diterima · sisa kekurangan ${angka(g.sisa)}` : `Belum tersedia · sisa kekurangan ${angka(g.sisa)}`}</strong>
+							</div>
 						{/each}
 						{#if detail.lingkupAktif?.pendonor?.length}
 							<div class="keterangan">
